@@ -2,16 +2,17 @@ name: Analytics onchain update
 
 # Reads every game on starknet-gaming.com straight from its Starknet smart
 # contracts and commits analytics/data/onchain.json, which /analytics shows.
-#   Mondays 04:17 UTC     closes the week that just ended (Mon-Mon)
-#   1st of month 04:47 UTC closes the month that just ended
-# Closed weeks and months are kept as they are; the open week and month are
-# recounted on every run. Also runnable by hand from the Actions tab.
+#   Every day 03:23 UTC: adds yesterday, recounts the open week and month,
+#   and closes a week (on Mondays) or a month (on the 1st) that just ended.
+#   A second daily slot at 15:23 UTC catches up if GitHub skips a run.
+# Runs are incremental (analytics/data/days.json), so a day costs minutes.
+# Closed weeks and months are kept as they are. Also runnable by hand from the Actions tab.
 # Optional secret STARKNET_RPC_URL: your own mainnet RPC (Alchemy, Infura,
 # Blast...), comma separated for fallbacks. Without it a public RPC is used.
 on:
   schedule:
-    - cron: "17 4 * * 1"
-    - cron: "47 4 1 * *"
+    - cron: "23 3 * * *"
+    - cron: "23 15 * * *"
   workflow_dispatch:
     inputs:
       full:

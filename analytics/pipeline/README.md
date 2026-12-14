@@ -9,7 +9,7 @@ games' smart contracts** and refresh by themselves. Nobody runs a script and not
 ```text
 index.html (GAMES)  ─┐
 game-sources.json   ─┼─>  onchain.mjs  ─>  analytics/data/onchain.json  ─>  analytics/index.html
-OLI labels          ─┤      (GitHub Action, Mondays + 1st of month)
+OLI labels          ─┤      (GitHub Action, every day)            
 Starknet RPC        ─┤
 Herald (Realms)     ─┘
 ```
@@ -44,8 +44,10 @@ Herald (Realms)     ─┘
 
 `.github/workflows/analytics-onchain.yml` runs:
 
-- **every Monday at 04:17 UTC**, which closes the week that just ended;
-- **on the 1st of each month at 04:47 UTC**, which closes the month.
+- **every day at 03:23 UTC**, plus a catch-up run at **15:23 UTC** in case GitHub skips one.
+
+Each run is incremental: it reads only the days since the last run (cached in `days.json`),
+recounts the open week and month, and closes a week on Mondays and a month on the 1st.
 
 Closed periods are frozen and kept, so history keeps growing (up to 104 weeks and 36 months). The
 open week and month are recounted on every run. The job commits `onchain.json` to `main`, and Vercel

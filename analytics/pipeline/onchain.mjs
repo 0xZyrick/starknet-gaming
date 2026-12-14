@@ -20,7 +20,7 @@
      labelled gaming contracts automatically (via growthepie), so new game
      versions are followed without code changes.
 
-   Runs by itself every Monday and on the 1st of each month
+   Runs by itself every day, 03:23 and 15:23 UTC
    (.github/workflows/analytics-onchain.yml). Closed weeks and months are
    final and kept; the open week and month are recomputed on each run.
 
@@ -529,7 +529,7 @@ async function main() {
     method: "Starknet JSON-RPC: starknet_getEvents on each game contract; unique transactions and unique sender accounts per UTC day, week (Mon-Mon) and calendar month. Realms shard games: Herald.",
     rpc: RPCS.map(u => new URL(u).host),
     head_block: HEAD?.number ?? prev?.head_block ?? null,
-    schedule: "Every Monday 04:17 UTC and on the 1st of each month 04:47 UTC",
+    schedule: "Every day 03:23 and 15:23 UTC",
     periods: { weeks: P.weeks.map(p => iso(p.start)), months: P.months.map(p => iso(p.start)) },
     games: out
   };

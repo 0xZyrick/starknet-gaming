@@ -332,7 +332,7 @@ td .muted,.muted{color:var(--ink-3)}
 <script>
 /* =====================================================================
    Data: data/onchain.json, written by analytics/pipeline/onchain.mjs
-   (GitHub Action, every Monday and on the 1st of each month).
+   (GitHub Action, every day).
    Realms: Frontier is refreshed live from Herald in the browser.
    ===================================================================== */
 const DATA_URL = "data/onchain.json";
@@ -601,7 +601,7 @@ function viewOverview(v) {
   v.innerHTML = headHTML({
     kicker: "Onchain · Starknet",
     title: `Starknet gaming, <span class="hot">by the numbers</span>`,
-    lead: `Transactions and wallets for every game on starknet-gaming.com, read straight from their smart contracts. Updated automatically every Monday and on the 1st of each month.`
+    lead: `Transactions and wallets for every game on starknet-gaming.com, read straight from their smart contracts. Updated automatically every day.`
   }) + `
   <section class="grid kpis" aria-label="Key numbers">
     <div class="card kpi" style="--d:.05s"><div class="label">Wallets · last ${word}</div><div class="v">${fmt(T?.wallets)}</div>
@@ -875,7 +875,7 @@ function viewMethod(v) {
       <li><span><b>Realms: Frontier</b> lives on its own shard, so it comes from Herald, the shard's public indexer, and refreshes live on this page.</span></li>
     </ol></div>
     <div class="stack">
-      <div class="card"><h2 style="margin-bottom:6px">Schedule</h2><div class="prose"><p>Runs by itself <b>every Monday at 04:17 UTC</b> (closes the week) and on <b>the 1st of each month at 04:47 UTC</b> (closes the month), through a GitHub Action in the site's repository. Last run: <span class="code">${esc(niceDate(d?.generated_at))}</span>, chain head block <span class="code">${full(d?.head_block)}</span>.</p></div></div>
+      <div class="card"><h2 style="margin-bottom:6px">Schedule</h2><div class="prose"><p>Runs by itself <b>every day at 03:23 UTC</b>, with a catch-up run at 15:23 UTC. Each run adds the new day, recounts the open week and month, and closes a week on Mondays and a month on the 1st, through a GitHub Action in the site's repository. Last run: <span class="code">${esc(niceDate(d?.generated_at))}</span>, chain head block <span class="code">${full(d?.head_block)}</span>.</p></div></div>
       <div class="card"><h2 style="margin-bottom:6px">Read with care</h2><div class="prose">
         <p>Wallet totals add up each game's unique wallets, so a player active in two games counts twice there.</p>
         <p>Games that sponsor transactions through a relayer can show fewer wallets than players.</p>
