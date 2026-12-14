@@ -678,12 +678,12 @@ function frontierCard() {
   const today = g.daily?.length ? g.daily[g.daily.length - 1] : null;
   return `<div class="card frontier" style="--d:.3s">
     <div class="top">${logoHTML(g)}<div><b>Realms: Frontier</b><small>${esc(s.status || "Live")} · Season 1${s.day_index !== null && s.day_index !== undefined ? ` · day ${s.day_index + 1}${days ? " of " + days : ""}` : ""}</small></div>
-      <span class="chip live" style="margin-left:auto">${g.shard.live ? "Live" : "Snapshot"}</span></div>
+      ${/settled|ended|finished/i.test(s.status || "") ? `<span class="chip new" style="margin-left:auto">Season ended</span>` : `<span class="chip live" style="margin-left:auto">${g.shard.live ? "Live" : "Snapshot"}</span>`}</div>
     <div class="fstats">
       <div class="fstat"><div class="label">Players</div><div class="n">${full(s.players)}</div></div>
       <div class="fstat"><div class="label">Realms settled</div><div class="n">${full(s.realms)}</div></div>
       <div class="fstat"><div class="label">Season tx</div><div class="n">${fmt(s.tx_total)}</div></div>
-      <div class="fstat"><div class="label">Tx today</div><div class="n">${fmt(today?.tx)}</div></div>
+      <div class="fstat"><div class="label">${/settled|ended|finished/i.test(s.status || "") ? "Tx last day" : "Tx today"}</div><div class="n">${fmt(today?.tx)}</div></div>
     </div>
     <div class="chart" id="ch-frontier" style="margin-top:14px"></div>
     <div class="aspects">${Object.entries(ASPECTS).map(([id, [n, c]]) => `<div class="aspect"><span>${n}</span><span class="bar"><i style="width:${((+am[id] || 0) / amTot * 100).toFixed(1)}%;background:${c}"></i></span><em>${full(+am[id] || 0)}</em></div>`).join("")}</div>
