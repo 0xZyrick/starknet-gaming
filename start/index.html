@@ -566,6 +566,7 @@ function audioInit() {
   A.ctx = new AC();
   A.master = A.ctx.createGain(); A.master.connect(A.ctx.destination);
   A.sfxGain = A.ctx.createGain(); A.sfxGain.gain.value = .7; A.sfxGain.connect(A.master);
+  A.voiceGain = A.ctx.createGain(); A.voiceGain.gain.value = 1; A.voiceGain.connect(A.master);
   A.musGain = A.ctx.createGain(); A.musGain.gain.value = 0; A.musGain.connect(A.master);
 }
 async function buf(name) {
@@ -601,34 +602,42 @@ async function victory() {
 function radioChain(stage) {
   const c = A.ctx, inp = c.createGain(), out = c.createGain();
   const amt = Math.max(0, 1 - stage / 5);
-  const dry = c.createGain(); dry.gain.value = 1 - amt * .85;
+  const dry = c.createGain(); dry.gain.value = 1 - amt * .6;
   const bpf = c.createBiquadFilter(); bpf.type = "bandpass"; bpf.frequency.value = 1500; bpf.Q.value = .9;
-  const ws = c.createWaveShaper(); const n = 1024, k = 30 * amt + 1, curve = new Float32Array(n);
+  const ws = c.createWaveShaper(); const n = 1024, k = 12 * amt + 1, curve = new Float32Array(n);
   for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
-  ws.curve = curve; const wet = c.createGain(); wet.gain.value = amt * .9;
+  ws.curve = curve; const wet = c.createGain(); wet.gain.value = amt * .75;
   inp.connect(dry).connect(out); inp.connect(bpf).connect(ws).connect(wet).connect(out);
   return { inp, out };
 }
 let speakTok = 0;
-function voice(key, stage) {
-  if (S.sound !== "on") return;
-  const id = LINE_ID[key]; const tok = ++speakTok;
-  try { speechSynthesis.cancel(); } catch {}
+function stopVoice() {
+  speakTok++; try { speechSynthesis.cancel(); } catch {}
   if (A.voiceEl) { try { A.voiceEl.pause(); } catch {} A.voiceEl = null; }
-  if (id && A.voiceIds.has(id) && A.ctx) {
-    const el = new Audio(AUD + "voice/" + id + ".mp3"); el.crossOrigin = "anonymous"; A.voiceEl = el;
-    try { const src = A.ctx.createMediaElementSource(el); const ch = radioChain(stage); src.connect(ch.inp); ch.out.connect(A.sfxGain); } catch {}
-    duck(true); el.onended = () => { if (tok === speakTok) duck(false); talking(false); }; talking(true); el.play().catch(() => talking(false));
-    return;
-  }
-  if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(LINES[key].replace(/—/g, ",")); const vs = speechSynthesis.getVoices();
-  const pref = [/Samantha/i, /Google US English/i, /Aria/i, /Jenny/i, /Zira/i, /Karen/i, /Tessa/i, /Moira/i, /en-US/i];
-  let v = null; for (const p of pref) { v = vs.find(x => p.test(x.name) || p.test(x.lang)); if (v) break; }
-  if (v) u.voice = v; u.lang = (v && v.lang) || "en-US";
-  u.pitch = stage >= 5 ? 1.55 : .6 + stage * .16; u.rate = stage >= 5 ? 1.06 : .9 + stage * .03; u.volume = .9;
-  u.onstart = () => { duck(true); talking(true); }; u.onend = () => { if (tok === speakTok) { duck(false); talking(false); } };
-  try { speechSynthesis.speak(u); } catch {}
+  talking(false); duck(false);
+}
+function voice(key, stage) {
+  return new Promise(resolve => {
+    if (S.sound !== "on") return resolve();
+    const id = LINE_ID[key]; const tok = ++speakTok;
+    const done = () => { if (tok === speakTok) { duck(false); talking(false); } resolve(); };
+    setTimeout(resolve, 16000);
+    if (id && A.voiceIds.has(id) && A.ctx) {
+      const el = new Audio(AUD + "voice/" + id + ".mp3"); el.crossOrigin = "anonymous"; A.voiceEl = el;
+      try { const src = A.ctx.createMediaElementSource(el); const ch = radioChain(stage); src.connect(ch.inp); ch.out.connect(A.voiceGain); } catch {}
+      el.onended = done; el.onerror = done;
+      duck(true); talking(true); el.play().catch(done);
+      return;
+    }
+    if (A.voiceIds.size || !("speechSynthesis" in window) || !LINES[key]) return resolve();
+    const u = new SpeechSynthesisUtterance(LINES[key].replace(/—/g, ",")); const vs = speechSynthesis.getVoices();
+    const pref = [/Samantha/i, /Google US English/i, /Aria/i, /Jenny/i, /Zira/i, /Karen/i, /Tessa/i, /Moira/i, /en-US/i];
+    let v = null; for (const p of pref) { v = vs.find(x => p.test(x.name) || p.test(x.lang)); if (v) break; }
+    if (v) u.voice = v; u.lang = (v && v.lang) || "en-US";
+    u.pitch = stage >= 5 ? 1.55 : .6 + stage * .16; u.rate = stage >= 5 ? 1.06 : .9 + stage * .03; u.volume = .9;
+    u.onstart = () => { duck(true); talking(true); }; u.onend = done; u.onerror = done;
+    try { speechSynthesis.speak(u); } catch { resolve(); }
+  });
 }
 function talking(on) { $("#talk").classList.toggle("talk", on); }
 
@@ -698,13 +707,28 @@ function halo() {
 
 /* ------------------------------------------------------------ speech bubble */
 let typeTok = 0;
+const spoken = new Set();
 async function say(key, text) {
+  stopVoice(); if (key) spoken.add(key);
   const el = $("#say"), msg = text || LINES[key] || key, tok = ++typeTok;
   const stage = S.evolved ? 5 : doneCount();
-  if (key && LINES[key]) voice(key, stage);
-  if (RM) { el.textContent = msg; return; }
-  el.innerHTML = '<span></span><i class="cur"></i>'; const span = el.firstChild;
-  for (let i = 1; i <= msg.length; i++) { if (tok !== typeTok) return; span.textContent = msg.slice(0, i); await wait(msg[i - 1] === "." || msg[i - 1] === "!" ? 120 : 24); }
+  const voiced = !!(key && LINES[key]) && S.sound === "on";
+  const vp = voiced ? voice(key, stage) : Promise.resolve();
+  const typing = (async () => {
+    if (RM) { el.textContent = msg; return; }
+    el.innerHTML = '<span></span><i class="cur"></i>'; const span = el.firstChild;
+    for (let i = 1; i <= msg.length; i++) { if (tok !== typeTok) return; span.textContent = msg.slice(0, i); await wait(msg[i - 1] === "." || msg[i - 1] === "!" ? 120 : 24); }
+  })();
+  await Promise.all([vp, typing]);
+  if (!voiced || !A.voiceIds.has(LINE_ID[key])) await wait(Math.max(1400, msg.length * 38));
+  return tok === typeTok;
+}
+async function sayThen(keys, guard) {
+  for (const k of keys) {
+    if (guard && !guard()) return;
+    if (!(await say(k))) return;
+    await wait(450);
+  }
 }
 $("#say").addEventListener("click", () => { typeTok++; });
 
@@ -897,9 +921,8 @@ async function complete(i, el) {
   if (i < 4) {
     setTimeout(() => { sfx("sfx_energy", .8); glitch(); }, 450);
     setTimeout(() => { renderProofy(); }, 900);
-    setTimeout(() => { if (my === seq) say(["q1_done", "q2_done", "q3_done", "q4_done"][i]); }, 600);
+    setTimeout(() => { if (my === seq) sayThen([["q1_done", "q2_done", "q3_done", "q4_done"][i], ["q2", "q3", "q4", "q5"][i]].filter(k => !(k === "q3_done" && spoken.has(k))), () => my === seq); }, 600);
     setTimeout(() => { const nq = $(`#q${i + 1}`); if (nq) nq.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); }, 1300);
-    setTimeout(() => { if (my === seq) say(["q2", "q3", "q4", "q5"][i]); }, i === 0 ? 3600 : 4200);
   } else {
     setTimeout(evolve, 900);
   }
@@ -970,7 +993,7 @@ async function evolve() {
   const ov = $("#evo"), old = $("#evo-old"), sil = $("#evo-sil"), nw = $("#evo-new"), flash = $("#flash");
   evoSkip = false; ov.hidden = false; drawPixel(old, 4); old.style.opacity = 1; sil.style.opacity = 0; nw.classList.remove("in");
   $("#evo-k").textContent = "What?"; $("#evo-t").textContent = "Proofy is evolving…";
-  musicStop(); sfx("sfx_evolve"); say("evolve");
+  musicStop(); sfx("sfx_evolve"); const pv = say("evolve");
   if (!RM) {
     let gap = 420;
     for (let t = 0; t < 3400 && !evoSkip; t += gap) {
@@ -984,7 +1007,7 @@ async function evolve() {
   S.evolved = true; save(); pose = "party"; renderProofy(); renderHud();
   confetti(innerWidth * .28, innerHeight * .62, 120, 1.3); confetti(innerWidth * .72, innerHeight * .62, 120, 1.3);
   $("#evo-k").textContent = "Evolution complete"; $("#evo-t").textContent = "Proofy evolved into Proofy 2.0!";
-  setTimeout(() => say("evolved"), 700);
+  pv.then(() => wait(250)).then(() => say("evolved"));
   await wait(evoSkip ? 600 : 3200); ov.hidden = true;
   showFinale(true); setTimeout(() => { pose = "wave"; renderProofy(); if (S.music) musicStart(); }, 4000);
 }
@@ -1052,7 +1075,7 @@ function renderSnd() {
 }
 $("#btn-sfx").addEventListener("click", () => {
   S.sound = S.sound === "on" ? "off" : "on"; save(); renderSnd();
-  if (S.sound === "on") { audioInit(); sfx("sfx_click"); if (S.music) musicStart(); } else { musicStop(); try { speechSynthesis.cancel(); } catch {} if (A.voiceEl) A.voiceEl.pause(); talking(false); }
+  if (S.sound === "on") { audioInit(); sfx("sfx_click"); if (S.music) musicStart(); } else { musicStop(); stopVoice(); }
 });
 $("#btn-music").addEventListener("click", () => {
   if (S.sound !== "on") { S.sound = "on"; audioInit(); }
@@ -1082,10 +1105,10 @@ document.addEventListener("click", e => { const b = e.target.closest(".btn,.cls,
 function startExperience(withSound) {
   S.sound = withSound ? "on" : "off"; save(); $("#gate").hidden = true; renderSnd();
   if (withSound) { audioInit(); sfx("sfx_select"); musicStart(); }
-  const n = doneCount();
-  setTimeout(() => say(S.evolved ? "done_back" : n === 0 ? "intro" : "back"), 350);
-  if (!S.evolved && n > 0) setTimeout(() => say(["q1", "q2", "q3", "q4", "q5"][activeIndex()]), 5200);
-  else if (!S.evolved && n === 0) setTimeout(() => say("q1"), 9000);
+  const n = doneCount(), ai = activeIndex();
+  const seqKeys = S.evolved ? ["done_back"] : n === 0 ? ["intro", "q1"] : ai === -1 ? ["back"] : ["back", ["q1", "q2", "q3", "q4", "q5"][ai]];
+  const my = seq;
+  setTimeout(() => sayThen(seqKeys, () => my === seq), 350);
 }
 $("#gate-on").addEventListener("click", () => startExperience(true));
 $("#gate-off").addEventListener("click", () => startExperience(false));

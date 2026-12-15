@@ -17,5 +17,21 @@
     "sfx_tx",
     "sfx_xp"
   ],
-  "voice": []
+  "voice": [
+    "v_evolve",
+    "v_evolved",
+    "v_intro",
+    "v_poke1",
+    "v_poke2",
+    "v_poke3",
+    "v_q1",
+    "v_q1_done",
+    "v_q2",
+    "v_q2_done",
+    "v_q3",
+    "v_q3_done",
+    "v_q4",
+    "v_q4_done",
+    "v_q5"
+  ]
 }
