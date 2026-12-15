@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Start playing — Help Proofy evolve · Starknet Gaming</title>
+<meta name="description" content="Five quick quests from zero to your first onchain game on Starknet. Help Proofy evolve, earn your badges and claim your Bunker Pass.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://starknet-gaming.com/start/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starknet Gaming">
+<meta property="og:url" content="https://starknet-gaming.com/start/">
+<meta property="og:title" content="Start playing — Help Proofy evolve">
+<meta property="og:description" content="Five quick quests from zero to your first onchain game on Starknet.">
+<meta property="og:image" content="https://starknet-gaming.com/assets/brand/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@StarknetGaming">
+<meta name="twitter:title" content="Start playing — Help Proofy evolve">
+<meta name="twitter:description" content="Five quick quests from zero to your first onchain game on Starknet.">
+<meta name="twitter:image" content="https://starknet-gaming.com/assets/brand/social-card.jpg">
+<link rel="icon" href="../assets/brand/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="../assets/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../assets/proofy/v1.png">
+<style>
+:root{
+  --bg:#0a0a0b;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);
+  --ink:#f2f2f3;--ink-2:rgba(242,242,243,.68);--ink-3:rgba(242,242,243,.44);
+  --amber:#f2c39a;--amber-2:#ffe2c2;--live:#7ddca6;--new:#f2c39a;--beta:#b7b3c9;--steel:#8e9098;
+  --grad-amber:linear-gradient(90deg,#ffe6c4,#f39a5c);--grad-hot:linear-gradient(180deg,#ffffff 0%,#dcdce1 100%);
+  --f-display:"Inter Tight","Inter",system-ui,-apple-system,sans-serif;--f-body:"Inter",system-ui,-apple-system,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scrollbar-color:#2a2a2e transparent}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:rgba(242,195,154,.25);color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:10px}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto;position:relative}
+.backdrop{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(55% 45% at 85% -5%,rgba(242,195,154,.07),transparent 62%),radial-gradient(50% 50% at -5% 25%,rgba(128,41,122,.12),transparent 62%),linear-gradient(180deg,#0c0c0e 0%,var(--bg) 40%)}
+.grain{position:fixed;inset:-100%;z-index:90;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 7s steps(9) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-10%,5%)}40%{transform:translate(6%,-12%)}60%{transform:translate(12%,2%)}80%{transform:translate(-12%,4%)}}
+
+/* buttons & chips */
+.btn{--h:46px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:var(--h);padding:0 20px;border-radius:999px;border:1px solid transparent;font-family:var(--f-display);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;transition:transform .45s var(--ease),box-shadow .35s,background .25s,border-color .25s,opacity .25s;overflow:hidden;isolation:isolate}
+.btn svg{width:17px;height:17px;flex:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{color:#0b0b0c;background:var(--grad-hot);box-shadow:0 12px 32px -10px rgba(214,214,220,.34),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-amber{color:#1a0f07;background:var(--grad-amber);box-shadow:0 12px 34px -12px rgba(243,154,92,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-amber::after,.btn-primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn-amber:hover::after,.btn-primary:hover::after{transform:translateX(120%)}
+.btn-ghost{color:var(--ink);background:rgba(255,255,255,.04);border-color:var(--line-2)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.26)}
+.btn-sm{--h:38px;padding:0 15px;font-size:13.5px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.link-btn{background:none;border:0;color:var(--ink-3);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
+.link-btn:hover{color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:7px;height:22px;padding:0 9px;border-radius:999px;font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;background:rgba(10,10,12,.66);border:1px solid var(--line-2);white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.live{color:var(--live)}.chip.new{color:var(--new)}.chip.beta{color:var(--beta)}
+
+/* nav (scrolls away on this page) */
+.nav{padding:12px 0}
+.nav-inner{width:min(1240px,100% - 24px);margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:999px;background:rgba(14,14,16,.72);border:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:700;font-size:15px;white-space:nowrap}
+.brand img{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.nav-links{display:flex;align-items:center;gap:2px;margin-left:auto}
+.nav-links a{font-family:var(--f-display);font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:9px 13px;border-radius:999px}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+
+/* intro */
+.intro{padding:20px 0 18px}
+.intro-row{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);padding:7px 13px;border:1px solid var(--line);border-radius:999px}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 12px var(--live)}
+h1{margin-top:14px;font-family:var(--f-display);font-weight:800;font-size:clamp(38px,5.4vw,64px);line-height:.95;letter-spacing:-.045em}
+h1 .a{background:var(--grad-amber);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
+.lead{max-width:430px;color:var(--ink-2);font-size:15.5px}
+
+/* ============ the quest window ============ */
+.win{border-radius:28px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(22,20,26,.92),rgba(12,12,14,.96));box-shadow:0 40px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);margin-bottom:60px;position:relative}
+.win-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.steps{list-style:none;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.steps li{display:flex;align-items:center;gap:6px}
+.steps li+li::before{content:"";width:12px;height:2px;border-radius:2px;background:rgba(255,255,255,.1)}
+.steps li.done+li::before,.steps li.done::before{background:linear-gradient(90deg,#ffe2c2,#f39a5c)}
+.steps li:first-child::before{display:none}
+.step{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-family:var(--f-display);font-weight:600;font-size:13px;color:var(--ink-3);transition:all .35s var(--ease)}
+.step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:11px;background:rgba(255,255,255,.05)}
+.step .n svg{width:14px;height:14px}
+.step.done{color:var(--ink-2);border-color:rgba(125,220,166,.3)}
+.step.done .n{background:rgba(125,220,166,.14);color:var(--live)}
+.step.current{color:#1a0f07;background:var(--grad-amber);border-color:transparent;box-shadow:0 0 22px rgba(243,154,92,.4)}
+.step.current .n{background:rgba(26,15,7,.12);color:#1a0f07}
+.step.viewing:not(.current){border-color:rgba(255,255,255,.4);color:var(--ink)}
+.step.locked{cursor:default;opacity:.55}
+.step.entry{padding:5px}
+.step.entry .l{display:none}
+.win-tools{display:flex;align-items:center;gap:14px}
+.xpm{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.xpm #lvl{color:var(--amber);letter-spacing:.06em}
+.xpbar{width:120px;height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.xpbar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,#80297a,#ee7e42,#ffe2c2);box-shadow:0 0 14px rgba(238,126,66,.5);transition:width 1s var(--ease)}
+.snd{display:flex;gap:6px}
+.snd button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.04);display:grid;place-items:center;transition:background .2s,color .2s}
+.snd button svg{width:17px;height:17px}
+.snd button[aria-pressed="true"]{color:#1a0f07;background:var(--grad-amber);border-color:transparent}
+
+.win-body{display:grid;grid-template-columns:330px 1fr;min-height:560px}
+.dock{position:sticky;top:12px;align-self:start;padding:18px 18px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.stage{padding:22px 24px 26px;min-width:0}
+.win-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3)}
+
+/* Proofy chamber (inside the dock) */
+.chamber{position:relative;aspect-ratio:1/1;width:100%}
+.chamber canvas.halo{position:absolute;inset:0;width:100%;height:100%;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:4%;width:92%;height:92%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.4;stroke-linecap:round;transition:stroke .6s,filter .6s}
+.ring .seg{stroke:rgba(255,255,255,.1)}
+.ring .seg.on{stroke:url(#ringGrad);filter:drop-shadow(0 0 5px rgba(243,154,92,.8))}
+.pod{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(128,41,122,.35),rgba(26,11,46,.55) 55%,rgba(10,10,11,.9) 75%);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 0 50px rgba(238,126,66,.12),0 0 60px rgba(128,41,122,.25)}
+.pod::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);pointer-events:none;opacity:var(--scan,.9);transition:opacity 1s}
+.proofy{--ty:-52%;position:absolute;left:50%;top:50%;width:72%;aspect-ratio:1/1;transform:translate(-50%,var(--ty));border:0;background:none;padding:0;animation:float 4.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.proofy canvas,.proofy img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 14px 24px rgba(0,0,0,.55))}
+.proofy img{image-rendering:auto}
+.proofy.v1 canvas{border-radius:50%}
+.proofy:not(.v1){--ty:-57%;width:92%}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.proofy.wiggle{animation:wiggle .6s var(--spring)}
+@keyframes wiggle{0%{transform:translate(-50%,var(--ty)) rotate(0)}25%{transform:translate(-50%,var(--ty)) rotate(-9deg) scale(1.05)}50%{transform:translate(-50%,var(--ty)) rotate(7deg) scale(.97)}75%{transform:translate(-50%,var(--ty)) rotate(-3deg)}100%{transform:translate(-50%,var(--ty))}}
+.chamber.glitch .proofy{animation:glitch .9s steps(2) 1}
+@keyframes glitch{0%{filter:none}10%{transform:translate(-47%,var(--ty));filter:hue-rotate(60deg) brightness(1.6) drop-shadow(-6px 0 0 rgba(255,60,120,.7)) drop-shadow(6px 0 0 rgba(60,200,255,.7))}20%{transform:translate(-53%,var(--ty))}30%{transform:translate(-50%,calc(var(--ty) - 3%));filter:brightness(2.2)}45%{transform:translate(-49%,var(--ty));filter:hue-rotate(-40deg) drop-shadow(5px 0 0 rgba(255,60,120,.7)) drop-shadow(-5px 0 0 rgba(60,200,255,.7))}60%{filter:none;transform:translate(-50%,var(--ty))}100%{filter:none}}
+.dock-info{display:flex;flex-direction:column;gap:8px}
+.ver{align-self:center;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid var(--line-2);white-space:nowrap;color:var(--ink-2)}
+.ver b{color:var(--amber);font-weight:600}
+.ver .vs{display:none}
+.evo-meter{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.evo-meter .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.evo-meter .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#b54fa6,#ee7e42,#ffe2c2);transition:width 1s var(--ease)}
+.evo-meter b{color:var(--amber);font-weight:600}
+.bubble{position:relative;padding:12px 14px;border-radius:16px;background:rgba(26,24,30,.95);border:1px solid var(--line-2);min-height:86px}
+.bubble::before{content:"";position:absolute;left:50%;top:-7px;width:12px;height:12px;background:rgba(26,24,30,.95);border-left:1px solid var(--line-2);border-top:1px solid var(--line-2);transform:translateX(-50%) rotate(45deg)}
+.bubble .who{font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:8px}
+.bubble .who i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.bubble .who i.talk{animation:talk .35s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scale(1.8);opacity:.6}}
+.bubble .who small{margin-left:auto;color:var(--ink-3);letter-spacing:.1em}
+.bubble p{margin-top:3px;font-size:14.5px;line-height:1.48;color:var(--ink)}
+.bubble p .cur{display:inline-block;width:7px;height:1em;vertical-align:-2px;background:var(--amber);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.badges{display:flex;gap:8px;justify-content:center}
+.badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed rgba(255,255,255,.16);color:rgba(255,255,255,.22);position:relative;transition:all .5s var(--spring)}
+.badge svg{width:17px;height:17px}
+.badge.on{border:1.5px solid transparent;color:#1a0f07;background:var(--grad-amber);box-shadow:0 0 18px rgba(243,154,92,.45)}
+.badge.pop{animation:pop .7s var(--spring)}
+@keyframes pop{0%{transform:scale(.4) rotate(-30deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+
+/* stage content */
+.stage-in{animation:stageIn .55s var(--ease)}
+@keyframes stageIn{from{opacity:0;transform:translateX(18px)}}
+.q-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.q-head .qn{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.q-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.05;flex:1 1 100%;order:3}
+.xpchip{font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.08em;padding:4px 10px;border-radius:999px;color:var(--amber);border:1px solid rgba(243,154,92,.4);background:rgba(243,154,92,.06)}
+.xpchip.ok{color:var(--live);border-color:rgba(125,220,166,.4);background:rgba(125,220,166,.06)}
+.task{margin-top:10px;color:var(--ink-2);font-size:15px;max-width:680px}
+.task b{color:var(--ink)}
+.unlock{margin-top:14px;display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:14px;background:rgba(128,41,122,.12);border:1px solid rgba(155,123,255,.22)}
+.unlock svg{width:17px;height:17px;flex:none;color:#c9b6ff;margin-top:2px}
+.unlock div{font-size:13px;color:var(--ink-2)}
+.unlock div b{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#c9b6ff;font-weight:600;margin-bottom:1px}
+.actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lockchip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11px;color:var(--ink-3)}
+.lockchip svg{width:13px;height:13px}
+.classes{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cls{text-align:left;padding:12px;border-radius:15px;border:1.5px solid var(--line);background:rgba(255,255,255,.025);display:flex;gap:11px;align-items:center;transition:all .35s var(--spring)}
+.cls:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.cls .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.05);flex:none}
+.cls .ic svg{width:20px;height:20px}
+.cls b{display:block;font-family:var(--f-display);font-weight:700;font-size:14.5px}
+.cls small{display:block;color:var(--ink-3);font-size:11.5px;line-height:1.3}
+.cls[aria-pressed="true"]{border-color:rgba(243,154,92,.8);background:rgba(243,154,92,.08);box-shadow:0 0 0 4px rgba(243,154,92,.1)}
+.cls[aria-pressed="true"] .ic{background:var(--grad-amber);color:#1a0f07}
+.field{margin-top:14px;display:flex;flex-direction:column;gap:6px;max-width:420px}
+.field label{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.field input{height:44px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);padding:0 14px;font-size:15px;outline:none;transition:border-color .2s;min-width:0}
+.field input:focus{border-color:rgba(243,154,92,.7)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1;min-width:180px}
+.opts{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.opt{padding:12px 13px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:5px}
+.opt .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.opt b{font-family:var(--f-display);font-size:15px}
+.opt span.d{color:var(--ink-3);font-size:12.5px;line-height:1.4;flex:1}
+.opt a{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.04em;color:var(--amber);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.opt a svg{width:13px;height:13px}
+.opt .hint{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;color:var(--live)}
+.opt .hint svg{width:13px;height:13px}
+.opt.rec{border-color:rgba(243,154,92,.45);grid-column:1/-1}
+.opt.priv{border-color:rgba(155,123,255,.4)}
+.tag{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#1a0f07;background:var(--grad-amber);padding:3px 7px;border-radius:999px}
+.tag.v{background:linear-gradient(90deg,#d9c8ff,#9b7bff)}
+.check{margin-top:12px;padding:12px;border-radius:15px;border:1px dashed var(--line-2)}
+.res{margin-top:6px;font-size:13px;color:var(--ink-2);min-height:18px}
+.res.ok{color:var(--live)}.res.warn{color:var(--amber)}
+.demo{margin-top:12px;padding:14px;border-radius:17px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.demo .lbl{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);gap:8px}
+.lane{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}
+.lane .nd{position:relative;z-index:1;text-align:center;padding:10px 6px;border-radius:13px;background:#141417;border:1px solid var(--line-2);font-family:var(--f-display);font-weight:600;font-size:13.5px}
+.lane .nd small{display:block;font-family:var(--f-mono);font-weight:500;font-size:9.5px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+.lane .nd.hit{border-color:rgba(125,220,166,.6);box-shadow:0 0 20px rgba(125,220,166,.25)}
+.lane .wire{position:absolute;left:16%;right:16%;top:50%;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.lane .pkt{position:absolute;top:50%;left:16%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--grad-amber);box-shadow:0 0 18px rgba(243,154,92,.9);opacity:0;z-index:2}
+.receipt{margin-top:10px;display:none;grid-template-columns:repeat(3,1fr);gap:8px}
+.receipt.show{display:grid;animation:stageIn .5s var(--ease)}
+.receipt div{padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.receipt small{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.receipt b{font-family:var(--f-display);font-size:17px}
+.receipt b.g{color:var(--live)}
+.fuel{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.picks{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick{border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025);padding:12px;display:flex;flex-direction:column;gap:8px;transition:transform .4s var(--spring),border-color .3s}
+.pick:hover{transform:translateY(-3px);border-color:rgba(243,154,92,.45)}
+.pick .top{display:flex;gap:10px;align-items:center}
+.pick img{width:48px;height:48px;border-radius:13px;object-fit:cover;background:#18181b;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.pick b{display:block;font-family:var(--f-display);font-size:15.5px;line-height:1.2}
+.pick small{color:var(--ink-3);font-size:11.5px}
+.pick .chip{align-self:flex-start}
+.pick p{color:var(--ink-2);font-size:13px;line-height:1.42;flex:1}
+.pick .why{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.review{margin-top:12px;padding:14px;border-radius:15px;border:1px solid rgba(125,220,166,.25);background:rgba(125,220,166,.05);color:var(--ink-2);font-size:14.5px}
+.review b{color:var(--ink)}
+.pass{width:100%;aspect-ratio:1200/630;border-radius:18px;box-shadow:0 26px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);margin-top:14px}
+.next{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.next a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-decoration:none;font-family:var(--f-display);font-weight:600;font-size:14.5px}
+.next a:hover{border-color:var(--line-2);background:rgba(255,255,255,.06)}
+.next a small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--ink-3)}
+.next a svg{width:17px;height:17px;flex:none;color:var(--amber)}
+
+footer{padding:0 0 40px;color:var(--ink-3);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--ink-2);text-decoration:none}
+
+/* overlays */
+.gate,.evo{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 60% at 50% 40%,rgba(128,41,122,.28),rgba(5,5,7,.94) 70%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.gate-card{width:min(440px,100%);text-align:center;padding:28px 22px 22px;border-radius:26px;background:rgba(16,16,19,.94);border:1px solid var(--line-2);box-shadow:0 40px 100px rgba(0,0,0,.6);animation:stageIn .7s var(--ease)}
+.gate-card .pf{width:124px;height:124px;margin:0 auto 6px;image-rendering:pixelated;border-radius:50%;animation:float 3.6s ease-in-out infinite}
+.gate-card .press{font-family:var(--f-mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);animation:blink 1.4s steps(1) infinite}
+.gate-card h2{margin-top:8px;font-family:var(--f-display);font-weight:800;font-size:27px;letter-spacing:-.03em;line-height:1.1}
+.gate-card p{margin-top:8px;color:var(--ink-2);font-size:15px}
+.gate-card .actions{justify-content:center;margin-top:18px}
+.evo{background:radial-gradient(50% 50% at 50% 45%,rgba(238,126,66,.25),rgba(5,5,7,.97) 70%)}
+.evo-stage{position:relative;width:min(380px,80vw);aspect-ratio:1/1}
+.evo-stage img,.evo-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .08s}
+.evo-stage .old{image-rendering:pixelated;border-radius:50%;inset:12%;width:76%;height:76%}
+.evo-stage .sil{filter:brightness(0) invert(1) drop-shadow(0 0 30px #fff);opacity:0}
+.evo-stage .new{opacity:0;transform:scale(.6);transition:opacity .6s,transform .9s var(--spring)}
+.evo-stage .new.in{opacity:1;transform:none}
+.evo-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:101}
+.evo-text{position:absolute;left:0;right:0;bottom:9%;text-align:center;padding:0 20px}
+.evo-text b{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,40px);letter-spacing:-.03em}
+.evo-text span{font-family:var(--f-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+.evo .skip{position:absolute;right:20px;top:20px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110}
+.xp-pop{position:fixed;z-index:111;pointer-events:none;font-family:var(--f-display);font-weight:800;font-size:26px;color:var(--amber-2);text-shadow:0 0 20px rgba(243,154,92,.9);animation:xpUp 1.4s var(--ease) forwards}
+@keyframes xpUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-80px) scale(1)}}
+
+/* tablet & phone: one column, Proofy docked at the top of the window */
+@media (max-width:900px){
+  .win-body{grid-template-columns:1fr;min-height:0}
+  .dock{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:92px 1fr;grid-template-areas:"ch bub" "info bub";gap:4px 12px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);background:rgba(16,15,19,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:0}
+  .chamber{grid-area:ch;width:92px}
+  .dock-info{grid-area:info}
+  .dock-info .evo-meter{display:none}
+  .ver{font-size:9.5px;padding:4px 8px;letter-spacing:.06em}
+  .ver .vf{display:none}.ver .vs{display:inline}
+  .dock-info{justify-self:center;align-items:center}
+  .bubble{grid-area:bub;align-self:center;min-height:0;padding:10px 12px}
+  .bubble::before{left:-7px;top:50%;transform:translateY(-50%) rotate(-45deg)}
+  .bubble p{font-size:14px}
+  .badges{display:none}
+  .stage{padding:18px 16px 22px}
+  .step .l{display:none}
+  .step{padding:4px}
+  .steps li+li::before{width:10px}
+  .win-tools{width:100%;justify-content:space-between}
+  .xpbar{width:90px}
+}
+@media (max-width:620px){
+  .win-tools{gap:8px}
+  .xpm{flex:1;min-width:0;gap:7px;font-size:10.5px}
+  .xpbar{flex:1;width:auto;min-width:36px}
+  .snd button{width:34px;height:34px}
+  .classes{grid-template-columns:1fr 1fr}
+  .opts,.fuel,.picks,.next,.receipt.show{grid-template-columns:1fr}
+  .win{border-radius:22px}
+  .win-top{padding:12px}
+  .lane .nd{font-size:12.5px}
+  .nav-links{display:none}
+}
+@media (max-width:430px){.xpm .ln{display:none}}
+@media (max-width:380px){.classes{grid-template-columns:1fr}}
+
+/* checkpoint 00: spy check */
+.xh{display:flex;align-items:center;height:44px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);transition:border-color .2s}
+.xh:focus-within{border-color:rgba(243,154,92,.7)}
+.xh.bad{border-color:rgba(255,110,110,.65)}
+.xh span{padding:0 0 0 14px;font-family:var(--f-mono);color:var(--amber)}
+.xh input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0 14px 0 4px;font-size:15px;outline:none;color:var(--ink)}
+.checks{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.chk{position:relative;display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border-radius:15px;border:1.5px solid var(--line);background:rgba(255,255,255,.025);cursor:pointer;text-decoration:none;color:inherit;transition:border-color .3s,background .3s,transform .35s var(--spring)}
+.chk:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk .bx{width:22px;height:22px;flex:none;margin-top:1px;border-radius:7px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:transparent;transition:all .3s var(--spring)}
+.chk .bx svg{width:13px;height:13px}
+.chk input:focus-visible+.bx{outline:2px solid var(--amber);outline-offset:2px}
+.chk.on{border-color:rgba(125,220,166,.5);background:rgba(125,220,166,.06)}
+.chk.on .bx{background:var(--live);border-color:var(--live);color:#06210f;transform:scale(1.08)}
+.chk .tx{flex:1;min-width:0}
+.chk b{display:block;font-family:var(--f-display);font-size:14.5px}
+.chk small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink-3)}
+.chk .xl svg{width:15px;height:15px;color:var(--ink-2)}
+.scan{margin-top:16px;display:grid;grid-template-columns:minmax(0,250px) 1fr;gap:16px;align-items:start}
+.idcard{position:relative;overflow:hidden;padding:14px;border-radius:16px;border:1px solid rgba(243,154,92,.45);background:linear-gradient(160deg,rgba(243,154,92,.1),rgba(128,41,122,.14)),rgba(14,13,17,.92);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);transition:border-color .3s;animation:rowIn .45s var(--ease) both}
+.id-top{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.id-face{margin:14px auto 8px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px dashed var(--line-2);color:var(--ink-3)}
+.id-face svg{width:34px;height:34px}
+.id-h{text-align:center;font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.id-row{margin-top:10px;display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.id-row b{color:var(--amber);transition:color .3s}
+.laser{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#7ddca6,transparent);box-shadow:0 0 18px 4px rgba(125,220,166,.5);animation:laser 1.4s ease-in-out infinite alternate}
+@keyframes laser{from{top:0}to{top:calc(100% - 3px)}}
+.idcard.shake{animation:shake .45s ease 2;border-color:rgba(255,110,110,.75)}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-1deg)}75%{transform:translateX(6px) rotate(1deg)}}
+.idcard.granted{border-color:rgba(125,220,166,.65)}
+.idcard.granted .id-row b{color:var(--live)}
+.idcard.granted .laser{display:none}
+.stamp{position:absolute;left:50%;top:50%;padding:8px 14px;border:3px solid var(--live);border-radius:10px;background:rgba(8,20,13,.78);color:var(--live);font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-align:center;opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(2.6);pointer-events:none}
+.idcard.granted .stamp{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stamp{to{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}}
+.log{list-style:none;display:flex;flex-direction:column;gap:7px;font-family:var(--f-mono);font-size:12.5px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);animation:rowIn .35s var(--ease) both;transition:border-color .3s,background .3s}
+.log .q{color:var(--ink-2)}
+.log .a{color:var(--ink-3);white-space:nowrap}
+.log .dots::after{content:"";animation:dots 1s steps(1) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.log li.ok .dots{display:none}
+.log li.ok .a{color:var(--live)}
+.log li.ok .a::before{content:"✓ "}
+.log li.alarm{border-color:rgba(255,110,110,.65);background:rgba(255,80,80,.09)}
+.log li.alarm .a{color:#ff8a8a}
+@media (max-width:620px){
+  .checks,.scan{grid-template-columns:1fr}
+  .idcard{width:100%;max-width:300px;margin:0 auto;padding:12px}
+  .id-face{width:50px;height:50px;margin:8px auto 6px}
+  .id-face svg{width:24px;height:24px}
+  .id-h{font-size:18px}
+  .log{font-size:11.5px}
+  .log li{padding:7px 9px}
+}
+
+/* leaderboard + journey (after the pass) */
+.lb,.journey{margin-top:22px;padding:18px;border-radius:20px;border:1px solid var(--line-2)}
+.lb{background:linear-gradient(180deg,rgba(243,154,92,.06),rgba(255,255,255,.015) 40%)}
+.lb .qn,.journey .qn{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.lb h3,.journey h3{margin-top:3px;font-family:var(--f-display);font-weight:800;font-size:clamp(21px,2.2vw,26px);letter-spacing:-.025em;line-height:1.1}
+.lb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.lb-tabs{display:flex;gap:3px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+.lb-tabs button{height:32px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--ink-3);font-family:var(--f-display);font-weight:600;font-size:13px;transition:background .25s,color .25s}
+.lb-tabs button:hover{color:var(--ink)}
+.lb-tabs button[aria-selected="true"]{background:rgba(243,154,92,.18);color:var(--amber-2)}
+.lb-stats{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.st{padding:12px 13px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);min-height:88px;animation:rowIn .5s var(--ease) both}
+.st small{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.st b{display:block;margin-top:6px;font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1}
+.st em{display:block;margin-top:4px;font-style:normal;font-size:12px;color:var(--ink-3)}
+.st.hot{border-color:rgba(243,154,92,.5);background:radial-gradient(120% 120% at 0% 0%,rgba(243,154,92,.16),rgba(243,154,92,.04))}
+.st.hot b{background:var(--grad-amber);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lb-list{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:5px;counter-reset:none}
+.lb-list li{display:grid;grid-template-columns:32px minmax(0,1fr) auto 62px;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid transparent;animation:rowIn .5s var(--ease) both;animation-delay:calc(var(--i) * 45ms);transition:background .2s,border-color .2s,transform .25s var(--spring)}
+.lb-list li:hover{background:rgba(255,255,255,.06);transform:translateX(3px)}
+.lb-list .r{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3);background:rgba(255,255,255,.04)}
+.lb-list li[data-top] .r{color:#1a0f07;font-weight:600}
+.lb-list li[data-top="1"] .r{background:var(--grad-amber);box-shadow:0 0 14px rgba(243,154,92,.5)}
+.lb-list li[data-top="2"] .r{background:linear-gradient(90deg,#f4f4f6,#a9abb3)}
+.lb-list li[data-top="3"] .r{background:linear-gradient(90deg,#f1c7a4,#b8734a)}
+.lb-list .who{min-width:0}
+.lb-list .who b{display:block;font-family:var(--f-display);font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-list .who small{display:block;font-size:11.5px;color:var(--ink-3)}
+.lb-list .xp,.lb-list .tm{font-family:var(--f-mono);font-size:12px;color:var(--ink-2);text-align:right;transition:color .3s}
+.lb-list[data-tab="xp"] .xp,.lb-list[data-tab="time"] .tm{color:var(--amber)}
+.lb-list li.me{border-color:rgba(243,154,92,.6);background:rgba(243,154,92,.11)}
+.lb-list li.me .who b::after{content:"YOU";margin-left:8px;font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;padding:2px 6px;border-radius:999px;background:var(--grad-amber);color:#1a0f07;vertical-align:2px}
+.lb-list li.gap{display:block;background:none;padding:0;text-align:center;color:var(--ink-3);letter-spacing:.4em;line-height:1}
+.lb-foot{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2)}
+.lb-foot b{color:var(--ink)}
+.lb-foot .live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3)}
+.lb-foot .live i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live);animation:blink 1.6s steps(1) infinite}
+.lb-rename{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}
+.lb-rename input{height:38px;flex:1 1 180px;max-width:260px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);padding:0 13px;font-size:15px;outline:none}
+.lb-rename input:focus{border-color:rgba(243,154,92,.7)}
+.lb-empty,.lb-note{margin-top:14px;display:flex;gap:11px;align-items:flex-start;padding:14px;border-radius:15px;border:1px dashed var(--line-2);color:var(--ink-2);font-size:14px}
+.lb-empty svg{width:17px;height:17px;flex:none;color:var(--amber);margin-top:2px}
+.lb-empty b{color:var(--ink)}
+.lb-note{border-style:solid;align-items:center;flex-wrap:wrap}
+.skel{border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.03) 20%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.03) 80%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.lb-list .skel{height:46px}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}}
+.journey{border-color:rgba(155,123,255,.32);background:radial-gradient(90% 140% at 100% 0%,rgba(128,41,122,.24),transparent 60%),rgba(255,255,255,.02)}
+.journey p{margin-top:7px;color:var(--ink-2);font-size:14.5px;max-width:580px}
+.soon{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.sq{position:relative;overflow:hidden;padding:14px 13px;border-radius:15px;border:1px dashed rgba(155,123,255,.38);background:rgba(155,123,255,.05);display:flex;flex-direction:column;gap:3px}
+.sq::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(201,182,255,.14) 50%,transparent 65%);transform:translateX(-110%);animation:sweep 3.6s var(--ease) infinite;animation-delay:calc(var(--i) * .5s);pointer-events:none}
+@keyframes sweep{55%,100%{transform:translateX(110%)}}
+.sq .lk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(155,123,255,.15);color:#c9b6ff;margin-bottom:6px}
+.sq .lk svg{width:15px;height:15px}
+.sq .n{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.sq b{font-family:var(--f-display);font-size:16px;letter-spacing:.02em;color:var(--ink-2)}
+.chip.soon{color:#c9b6ff;align-self:flex-start;margin-top:8px;white-space:nowrap;flex:none}
+@media (max-width:620px){
+  .lb,.journey{padding:14px}
+  .lb-stats{gap:6px}
+  .st{padding:10px;min-height:0}
+  .st b{font-size:22px}
+  .st em{font-size:11px}
+  .lb-list li{grid-template-columns:28px minmax(0,1fr) auto 50px;gap:8px;padding:7px 9px}
+  .soon{grid-template-columns:1fr}
+  .sq{flex-direction:row;align-items:center;gap:10px}
+  .sq .lk{margin:0}
+  .sq b{flex:1}
+  .chip.soon{margin:0;align-self:center}
+}
+@keyframes nudge{0%{box-shadow:0 0 0 0 rgba(243,154,92,.6)}70%,100%{box-shadow:0 0 0 14px rgba(243,154,92,0)}}
+.btn.nudge{animation:nudge 1.5s ease-out .4s 4}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <canvas class="pf" id="gate-pf" width="132" height="132" aria-hidden="true"></canvas>
+    <p class="press">Press start</p>
+    <h2 id="gate-title">🎧 Best with sound on</h2>
+    <p>Proofy talks, the bunker hums and every quest has its own sound. Turn your sound on for the full experience.</p>
+    <div class="actions">
+      <button class="btn btn-amber" id="gate-on" type="button">Play with sound</button>
+      <button class="btn btn-ghost" id="gate-off" type="button">Continue muted</button>
+    </div>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../" aria-label="Starknet Gaming — home"><img src="../assets/brand/logo-192.png" alt="" width="36" height="36"><span>Starknet Gaming</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="../#games">Games</a>
+      <a href="../#why">Why Starknet</a>
+      <a href="../analytics/">Analytics</a>
+      <a href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener">Join</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro">
+    <div class="wrap intro-row">
+      <div>
+        <p class="kicker"><span class="dot"></span>Start playing · 5 quests · ~5 min</p>
+        <h1>Help Proofy <span class="a">evolve.</span></h1>
+      </div>
+      <p class="lead">Everything happens in this one window: Proofy guides you through five quick quests, from zero to your first onchain game, and evolves with every quest you finish.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="win" id="win">
+      <div class="win-top">
+        <ol class="steps" id="steps" aria-label="Quest progress"></ol>
+        <div class="win-tools">
+          <div class="xpm"><span id="lvl">Lv 1 · Rookie</span><div class="xpbar"><i id="xpbar"></i></div><span><b id="xp">0</b> / 250 XP</span></div>
+          <div class="snd">
+            <button type="button" id="btn-sfx" aria-pressed="false" aria-label="Sound effects and voice"></button>
+            <button type="button" id="btn-music" aria-pressed="false" aria-label="Music"></button>
+          </div>
+        </div>
+      </div>
+      <div class="win-body">
+        <aside class="dock" id="dock" aria-label="Proofy">
+          <div class="chamber" id="chamber">
+            <canvas class="halo" id="halo" width="720" height="720" aria-hidden="true"></canvas>
+            <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2c2"/><stop offset=".5" stop-color="#ee7e42"/><stop offset="1" stop-color="#b54fa6"/></linearGradient></defs>
+              <g id="ring"></g>
+            </svg>
+            <div class="pod" id="pod"></div>
+            <button class="proofy v1" id="proofy" type="button" aria-label="Poke Proofy"><canvas width="400" height="400"></canvas></button>
+          </div>
+          <div class="dock-info">
+            <span class="ver" id="ver">Proofy <b>v0.1</b> · legacy build</span>
+            <div class="evo-meter"><span>Evolution</span><div class="bar"><i id="evobar"></i></div><b id="energy">0%</b></div>
+          </div>
+          <div class="bubble" aria-live="polite">
+            <div class="who"><i id="talk"></i>Proofy<small>tap him</small></div>
+            <p id="say"></p>
+          </div>
+          <div class="badges" id="badges"></div>
+        </aside>
+        <div class="stage" id="stage" aria-live="polite"></div>
+      </div>
+      <div class="win-foot"><span>Progress is saved in this browser</span><button class="link-btn" type="button" id="reset">Start over</button></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Starknet Gaming · Community hub</span>
+    <span><a href="../">Home</a> · <a href="../analytics/">Analytics</a> · <a href="https://x.com/StarknetGaming" target="_blank" rel="noopener">X</a></span>
+  </div>
+</footer>
+
+<div class="evo" id="evo" hidden role="dialog" aria-modal="true" aria-label="Proofy is evolving">
+  <button class="btn btn-ghost btn-sm skip" id="evo-skip" type="button">Skip</button>
+  <div class="evo-stage">
+    <canvas class="old" id="evo-old" width="400" height="400"></canvas>
+    <img class="sil" id="evo-sil" src="../assets/proofy/v2-sil.webp" alt="">
+    <img class="new" id="evo-new" src="../assets/proofy/v2.webp" alt="Proofy 2.0">
+  </div>
+  <div class="evo-text"><span id="evo-k">What?</span><b id="evo-t">Proofy is evolving…</b></div>
+</div>
+<div class="evo-flash" id="flash"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const ICON = {
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  pad: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  shuffle: '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+  spark: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  vol: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  mute: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  castle: '<path d="M3 21h18"/><path d="M5 21V8l3 2V5h3v3h2V5h3v5l3-2v13"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>',
+  skull: '<circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>',
+  cards: '<rect x="3" y="5" width="11" height="15" rx="2"/><path d="M17 7.5l3.2 1.1a1.5 1.5 0 0 1 .9 1.9l-3.3 9.6a1.5 1.5 0 0 1-1.9.9L12 19.6"/><path d="M8.5 9.5 6.5 12.5l2 3 2-3z"/>',
+  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  puzzle: '<path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>',
+  plane: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>'
+};
+const ico = (n, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const XLOGO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+const QUESTS = [
+  { id: "class", title: "Pick your class", xp: 20, icon: "user", badge: "star", badgeName: "Recruit",
+    unlock: ["Fully onchain", "On Starknet, many games keep their rules, items and scores in smart contracts that anyone can verify."] },
+  { id: "keys", title: "Forge your keys", xp: 50, icon: "key", badge: "key", badgeName: "Keyholder",
+    unlock: ["Account abstraction", "Every Starknet account is a smart account, so you can sign in with a passkey or social login instead of a 24-word seed phrase."] },
+  { id: "fuel", title: "Fuel up — or don't", xp: 50, icon: "zap", badge: "zap", badgeName: "Gasless",
+    unlock: ["Paymasters & session keys", "Games can cover your gas, and session keys let you play without a wallet pop-up for every move."] },
+  { id: "game", title: "Choose your first game", xp: 50, icon: "pad", badge: "compass", badgeName: "Explorer",
+    unlock: ["Dojo & Cartridge", "Open-source tools that many Starknet games use to run their worlds fully onchain."] },
+  { id: "proof", title: "Proof of play", xp: 80, icon: "shield", badge: "shield", badgeName: "Proven",
+    unlock: ["STARK proofs", "Starknet proves its blocks with hash-based math that is considered resistant to quantum computers. That is the “post-quantum” in our name."] }
+];
+const LEVELS = ["Rookie", "Recruit", "Keyholder", "Gasless pilot", "Explorer", "Bunker Lord"];
+const VERS = ["v0.1", "v0.3", "v0.5", "v0.8", "v1.0", "v2.0"];
+const CLASSES = [
+  { id: "strategist", name: "Strategist", icon: "castle", cats: ["Strategy / MMO"], blurb: "Kingdoms, wars, long games", line: "A Strategist! Realms-style empires are calling your name." },
+  { id: "diver", name: "Dungeon Diver", icon: "skull", cats: ["Roguelike / Dungeon"], blurb: "Roguelikes, permadeath, loot", line: "A Dungeon Diver. Brave. Slightly reckless. I like it." },
+  { id: "shark", name: "Card Shark", icon: "cards", cats: ["Card Games"], blurb: "Combos, decks, big brain", line: "A Card Shark! Never play poker against you. Noted." },
+  { id: "brawler", name: "Brawler", icon: "swords", cats: ["Action / PvP"], blurb: "PvP, battles, tournaments", line: "A Brawler! Gloves on, let's find you an arena." },
+  { id: "manager", name: "Manager", icon: "trophy", cats: ["Sports / Fantasy"], blurb: "Football, squads, tactics", line: "A Manager! Tactics boards and onchain squads, here we go." },
+  { id: "chill", name: "Chill Gamer", icon: "puzzle", cats: ["Puzzle / Casual", "Creative / Social"], blurb: "Puzzles, pixels, good vibes", line: "A Chill Gamer. Same, honestly. Let's keep it cozy." }
+];
+const LINES = {
+  intro: "Hey! I'm Proofy. Well… an old version of me. Help me evolve — five quick quests, and you'll be playing onchain!",
+  q1: "First things first — what kind of player are you?",
+  q1_done: "Ooh, nice choice! I can feel myself upgrading!",
+  q2: "Now let's forge your keys. On Starknet you log in with a passkey — no scary seed phrase.",
+  q2_done: "Keys forged! My pixels are getting sharper!",
+  q3: "Here's a secret: lots of games pay your gas. Watch this!",
+  q3_done: "Zero fees! That's a paymaster doing the heavy lifting.",
+  q4: "I picked a few games just for you. Choose your first adventure!",
+  q4_done: "Great pick! Go make your first move — I'll wait right here.",
+  q5: "Did you play? Prove it!",
+  evolve: "Wait… something's happening… I'm evolving!",
+  evolved: "Woohoo! Proofy 2.0! Thanks for helping me evolve — here's your Bunker Pass!",
+  poke1: "Hey, that tickles!",
+  poke2: "Did you know? My proofs are post-quantum!",
+  poke3: "I run on STARK proofs and good vibes.",
+  back: "Welcome back! Let's keep evolving.",
+  done_back: "Proofy 2.0 reporting for duty. Your Bunker Pass is right here!",
+  share_nudge: "Now flex it. Share your pass with the bunker!",
+  thanks: "Thanks for getting to know us! This is only the beginning. New quests are coming soon.",
+  gate_hi: "But first: spy check! Bunker rules. Show me your papers."
+};
+const LINE_ID = { intro: "v_intro", q1: "v_q1", q1_done: "v_q1_done", q2: "v_q2", q2_done: "v_q2_done", q3: "v_q3", q3_done: "v_q3_done", q4: "v_q4", q4_done: "v_q4_done", q5: "v_q5", evolve: "v_evolve", evolved: "v_evolved", poke1: "v_poke1", poke2: "v_poke2", poke3: "v_poke3" };
+const FALLBACK_GAMES = [
+  { slug: "loot-survivor", name: "Loot Survivor", cat: "Roguelike / Dungeon", status: "live", desc: "Dungeon crawler with real permadeath.", website: "https://www.deathmountain.gg/", logo: "assets/logos/loot-survivor.png" },
+  { slug: "realms-frontier", name: "Realms: Frontier", cat: "Strategy / MMO", status: "new", desc: "Fully onchain realm strategy: build, explore and lead expeditions.", website: "https://play.realms.party/", logo: "assets/logos/realms-frontier.jpg" },
+  { slug: "jokers-of-neon", name: "Jokers of Neon", cat: "Card Games", status: "live", desc: "Poker strategy with combos & weekly leagues.", website: "https://jokersofneon.com/", logo: "assets/logos/jokers-of-neon.jpg" },
+  { slug: "corsair", name: "Corsair", cat: "Action / PvP", status: "new", desc: "Pirate turn-based adventure with daily challenges.", website: "https://playcorsair.xyz/", logo: "assets/logos/corsair.jpg" },
+  { slug: "gaffer", name: "Gaffer", cat: "Sports / Fantasy", status: "live", desc: "Football management & fantasy strategy onchain.", website: "https://playgaffer.xyz/", logo: "assets/logos/gaffer.jpg" },
+  { slug: "starkorbs", name: "StarkOrbs", cat: "Puzzle / Casual", status: "new", desc: "Match, connect, clear orbs across onchain levels.", website: "https://playstark.vercel.app/", logo: "assets/logos/starkorbs.jpg" }
+];
+const RPC = "https://starknet-rpc.publicnode.com";
+const STRK = "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d";
+const SEL_BALANCE_OF = "0x35a73cd311a05d46deda634c5ee045db92f811b4e74bca4437fcb5302b7af33";
+const SHARE_URL = "https://starknet-gaming.com/start/";
+const STEP_LABELS = ["Class", "Keys", "Fuel", "Game", "Proof", "Pass"];
+const WALLETS = [
+  { name: "Cartridge Controller", tag: "Made for games", cls: "rec", desc: "Built into most Starknet games, nothing to install. Press play and sign in with Google, Discord, X, your phone number or a passkey.", hint: "Opens inside your first game" },
+  { name: "Outis", tag: "Private balance", cls: "priv", tagCls: "v", desc: "Your wallet. Nobody's business. Self-custodial, with a built-in private balance (STRK20) and passkey unlock.", url: "https://outis.xyz/", host: "outis.xyz" },
+  { name: "Ready", desc: "Popular Starknet wallet for browser and mobile.", url: "https://www.ready.co/", host: "ready.co" },
+  { name: "Braavos", desc: "Smart wallet for browser and mobile.", url: "https://braavos.app/", host: "braavos.app" },
+  { name: "Bramble", desc: "Starknet, kept close. Chrome wallet with clear transaction review and a side panel that stays next to your game.", url: "https://bramble.fi/", host: "bramble.fi" }
+];
+
+/* ------------------------------------------------------------ state */
+const KEY = "sg-start-v1";
+const blank = () => ({ done: [false, false, false, false, false], bonus: {}, cls: null, nick: "", game: null, evolved: false, addr: "", demo: false, sound: null, music: true, run: null, t0: null, t1: null, ranked: false, cleared: false, xh: "", gateFollow: false });
+let S = Object.assign(blank(), store.get(KEY, {}));
+const save = () => store.set(KEY, S);
+const doneCount = () => S.done.filter(Boolean).length;
+const xpTotal = () => QUESTS.reduce((t, q, i) => t + (S.done[i] ? q.xp : 0), 0) + Object.values(S.bonus).reduce((a, b) => a + b, 0);
+const activeIndex = () => S.done.findIndex(d => !d);
+const cleared = () => !!(S.cleared || S.evolved || S.done.some(Boolean));   // players who started before the checkpoint existed pass
+const defaultView = () => !cleared() ? -1 : S.evolved ? 5 : activeIndex() === -1 ? 4 : activeIndex();
+let view = defaultView();
+
+/* ------------------------------------------------------------ audio */
+const A = { ctx: null, master: null, sfxGain: null, voiceGain: null, musGain: null, buffers: {}, manifest: null, loopSrc: null, voiceEl: null, voiceIds: new Set() };
+const AUD = "../assets/audio/";
+fetch(AUD + "manifest.json").then(r => r.ok ? r.json() : null).then(m => { A.manifest = m; if (m && m.voice) m.voice.forEach(v => A.voiceIds.add(v)); }).catch(() => {});
+function audioInit() {
+  if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  A.ctx = new AC();
+  A.master = A.ctx.createGain(); A.master.connect(A.ctx.destination);
+  A.sfxGain = A.ctx.createGain(); A.sfxGain.gain.value = .7; A.sfxGain.connect(A.master);
+  A.voiceGain = A.ctx.createGain(); A.voiceGain.gain.value = 1; A.voiceGain.connect(A.master);
+  A.musGain = A.ctx.createGain(); A.musGain.gain.value = 0; A.musGain.connect(A.master);
+}
+function buf(name) {
+  if (A.buffers[name]) return A.buffers[name];
+  const p = fetch(AUD + name + ".mp3").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((res, rej) => A.ctx.decodeAudioData(b, res, rej)));
+  A.buffers[name] = p; return p;
+}
+async function sfx(name, vol = 1) {
+  if (S.sound !== "on" || !A.ctx) return;
+  try { const b = await buf(name); const s = A.ctx.createBufferSource(); s.buffer = b; const g = A.ctx.createGain(); g.gain.value = vol; s.connect(g).connect(A.sfxGain); s.start(); } catch {}
+}
+async function musicStart() {
+  if (!A.ctx || S.sound !== "on" || !S.music || A.loopSrc) return;
+  try {
+    const b = await buf("music_loop"); if (A.loopSrc || !S.music || S.sound !== "on") return;
+    const s = A.ctx.createBufferSource(); s.buffer = b; s.loop = true;
+    const L = (A.manifest && A.manifest.music && A.manifest.music.loop_seconds) || b.duration;
+    s.loopStart = Math.max(0, b.duration - L) / 2; s.loopEnd = s.loopStart + Math.min(L, b.duration);
+    s.connect(A.musGain); s.start(0, s.loopStart); A.loopSrc = s;
+    A.musGain.gain.cancelScheduledValues(A.ctx.currentTime); A.musGain.gain.setTargetAtTime(.22, A.ctx.currentTime, .8);
+  } catch {}
+}
+function musicStop() {
+  if (!A.loopSrc) return; const s = A.loopSrc; A.loopSrc = null;
+  A.musGain.gain.setTargetAtTime(0, A.ctx.currentTime, .25); setTimeout(() => { try { s.stop(); } catch {} }, 900);
+}
+function duck(on) { if (A.musGain && A.loopSrc) A.musGain.gain.setTargetAtTime(on ? .07 : .22, A.ctx.currentTime, .15); }
+async function victory() {
+  if (S.sound !== "on" || !A.ctx) return; duck(true);
+  try { const b = await buf("music_victory"); const s = A.ctx.createBufferSource(); s.buffer = b; s.connect(A.sfxGain); s.start(); s.onended = () => duck(false); } catch { duck(false); }
+}
+/* Proofy's voice: recorded lines (old builds sound like a radio); browser voice only when no recordings exist */
+function radioChain(stage) {
+  const c = A.ctx, inp = c.createGain(), out = c.createGain();
+  const amt = Math.max(0, 1 - stage / 5);
+  const dry = c.createGain(); dry.gain.value = 1 - amt * .6;
+  const bpf = c.createBiquadFilter(); bpf.type = "bandpass"; bpf.frequency.value = 1500; bpf.Q.value = .9;
+  const ws = c.createWaveShaper(); const n = 1024, k = 12 * amt + 1, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+  ws.curve = curve; const wet = c.createGain(); wet.gain.value = amt * .75;
+  inp.connect(dry).connect(out); inp.connect(bpf).connect(ws).connect(wet).connect(out);
+  return { inp, out };
+}
+let speakTok = 0;
+function talking(on) { $("#talk").classList.toggle("talk", on); }
+function stopVoice() {
+  speakTok++; try { speechSynthesis.cancel(); } catch {}
+  if (A.voiceEl) { try { A.voiceEl.pause(); } catch {} A.voiceEl = null; }
+  talking(false); duck(false);
+}
+function voice(key, stage) {
+  return new Promise(resolve => {
+    if (S.sound !== "on") return resolve();
+    const id = LINE_ID[key]; const tok = ++speakTok;
+    const done = () => { if (tok === speakTok) { duck(false); talking(false); } resolve(); };
+    setTimeout(resolve, 16000);
+    if (id && A.voiceIds.has(id) && A.ctx) {
+      const el = new Audio(AUD + "voice/" + id + ".mp3"); el.crossOrigin = "anonymous"; A.voiceEl = el;
+      try { const src = A.ctx.createMediaElementSource(el); const ch = radioChain(stage); src.connect(ch.inp); ch.out.connect(A.voiceGain); } catch {}
+      el.onended = done; el.onerror = done;
+      duck(true); talking(true); el.play().catch(done);
+      return;
+    }
+    if (A.voiceIds.size || !("speechSynthesis" in window) || !LINES[key]) return resolve();
+    const u = new SpeechSynthesisUtterance(LINES[key].replace(/—/g, ",")); const vs = speechSynthesis.getVoices();
+    const pref = [/Samantha/i, /Google US English/i, /Aria/i, /Jenny/i, /Zira/i, /Karen/i, /Tessa/i, /Moira/i, /en-US/i];
+    let v = null; for (const p of pref) { v = vs.find(x => p.test(x.name) || p.test(x.lang)); if (v) break; }
+    if (v) u.voice = v; u.lang = (v && v.lang) || "en-US";
+    u.pitch = stage >= 5 ? 1.55 : .6 + stage * .16; u.rate = stage >= 5 ? 1.06 : .9 + stage * .03; u.volume = .9;
+    u.onstart = () => { duck(true); talking(true); }; u.onend = done; u.onerror = done;
+    try { speechSynthesis.speak(u); } catch { resolve(); }
+  });
+}
+
+/* ------------------------------------------------------------ Proofy */
+const imgV1 = new Image(); imgV1.src = "../assets/proofy/v1.png";
+const POSES = { wave: "v2-wave.webp", thumbs: "v2-thumbs.webp", think: "v2-think.webp", wow: "v2-wow.webp", party: "v2-party.webp" };
+Object.values(POSES).forEach(f => { const i = new Image(); i.src = "../assets/proofy/" + f; });
+const RES = [22, 34, 52, 84, 200];
+function drawPixel(cv, stage) {
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  if (!imgV1.complete || !imgV1.naturalWidth) return;
+  const r = RES[Math.min(stage, 4)];
+  const off = document.createElement("canvas"); off.width = off.height = r;
+  const oc = off.getContext("2d"); oc.imageSmoothingEnabled = true; oc.imageSmoothingQuality = "high"; oc.drawImage(imgV1, 0, 0, r, r);
+  if (stage < 4) {
+    const d = oc.getImageData(0, 0, r, r), q = [64, 48, 40, 24][stage];
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = Math.round(d.data[i] / q) * q; d.data[i + 1] = Math.round(d.data[i + 1] / q) * q; d.data[i + 2] = Math.round(d.data[i + 2] / q) * q; }
+    oc.putImageData(d, 0, 0);
+  }
+  c.imageSmoothingEnabled = stage >= 4; c.save(); c.beginPath(); c.arc(W / 2, H / 2, W / 2, 0, Math.PI * 2); c.clip(); c.drawImage(off, 0, 0, W, H); c.restore();
+}
+let pose = "wave";
+function renderProofy() {
+  const btn = $("#proofy"), n = doneCount();
+  if (S.evolved) {
+    btn.classList.remove("v1");
+    let img = $("img", btn); if (!img) { btn.innerHTML = '<img alt="Proofy 2.0">'; img = $("img", btn); }
+    img.src = "../assets/proofy/" + POSES[pose];
+  } else {
+    btn.classList.add("v1");
+    let cv = $("canvas", btn); if (!cv) { btn.innerHTML = '<canvas width="400" height="400"></canvas>'; cv = $("canvas", btn); }
+    drawPixel(cv, n);
+  }
+  const stage = S.evolved ? 5 : n, pct = S.evolved ? 100 : n * 20;
+  $("#ver").innerHTML = `<span class="vf">Proofy <b>${VERS[stage]}</b> · ${S.evolved ? "evolved" : stage === 4 ? "ready to evolve" : "legacy build"}</span><span class="vs"><b>${VERS[stage]}</b> · ${pct}%</span>`;
+  $("#energy").textContent = pct + "%"; $("#evobar").style.width = pct + "%";
+  $("#pod").style.setProperty("--scan", S.evolved ? 0 : (1 - n * .17).toFixed(2));
+  $$("#ring .seg").forEach((s, i) => s.classList.toggle("on", S.evolved || i < n));
+}
+function setPose(p, hold = 2600) { if (!S.evolved) return; pose = p; renderProofy(); clearTimeout(setPose.t); if (p !== "wave") setPose.t = setTimeout(() => { pose = "wave"; renderProofy(); }, hold); }
+function wiggle() { const b = $("#proofy"); b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle"); }
+function glitch() { const c = $("#chamber"); c.classList.remove("glitch"); void c.offsetWidth; c.classList.add("glitch"); setTimeout(() => c.classList.remove("glitch"), 950); }
+(() => { const g = $("#ring"), R = 46, C = 2 * Math.PI * R, seg = C / 5, gap = 3.2; let h = "";
+  for (let i = 0; i < 5; i++) h += `<circle class="seg" cx="50" cy="50" r="${R}" stroke-dasharray="${seg - gap} ${C - seg + gap}" stroke-dashoffset="${-(i * seg)}"/>`;
+  g.innerHTML = h; })();
+function halo() {
+  const cv = $("#halo"), c = cv.getContext("2d"), W = cv.width, cx = W / 2, R0 = W * .3, R1 = W * .5;
+  const ramp = [[0, [26, 11, 46]], [.4, [128, 41, 122]], [.75, [238, 126, 66]], [1, [255, 236, 206]]];
+  const col = t => { for (let i = 1; i < ramp.length; i++) if (t <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i]; const k = (t - a) / (b - a); return ca.map((v, j) => Math.round(v + (cb[j] - v) * k)); } return ramp[ramp.length - 1][1]; };
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const step = 12;
+  for (let y = 0; y < W; y += step) for (let x = 0; x < W; x += step) {
+    const r = Math.hypot(x - cx, y - cx); if (r < R0 * .9 || r > R1) continue;
+    const th = Math.atan2(y - cx, x - cx);
+    let v = Math.exp(-(((r - R0 * 1.15) / (W * .08)) ** 2)) * (.55 + .45 * Math.sin(th * 3 + 1.2)) + .25 * rnd();
+    v = Math.min(1, v); if (v < .18) continue;
+    const k = col(v); c.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},${.35 + .55 * v})`;
+    c.beginPath(); c.arc(x, y, step * .5 * Math.min(.95, .25 + v * .8), 0, 7); c.fill();
+  }
+}
+
+/* ------------------------------------------------------------ speech bubble */
+let typeTok = 0;
+const spoken = new Set();
+async function say(key, text) {
+  stopVoice(); if (key) spoken.add(key);
+  const el = $("#say"), msg = text || LINES[key] || key, tok = ++typeTok;
+  const stage = S.evolved ? 5 : doneCount();
+  const voiced = !!(key && LINES[key]) && S.sound === "on";
+  const vp = voiced ? voice(key, stage) : Promise.resolve();
+  const typing = (async () => {
+    if (RM) { el.textContent = msg; return; }
+    el.innerHTML = '<span></span><i class="cur"></i>'; const span = el.firstChild;
+    for (let i = 1; i <= msg.length; i++) { if (tok !== typeTok) return; span.textContent = msg.slice(0, i); await wait(msg[i - 1] === "." || msg[i - 1] === "!" ? 120 : 24); }
+  })();
+  await Promise.all([vp, typing]);
+  if (!voiced || !A.voiceIds.has(LINE_ID[key])) await wait(Math.max(1400, msg.length * 38));
+  return tok === typeTok;
+}
+async function sayThen(keys, guard) {
+  for (const k of keys) { if (guard && !guard()) return; if (!(await say(k))) return; await wait(450); }
+}
+$("#say").addEventListener("click", () => { typeTok++; });
+
+/* ------------------------------------------------------------ fx */
+const fx = $("#fx"), fc = fx.getContext("2d"); let parts = [], fxRun = false;
+function resizeFx() { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; }
+resizeFx(); addEventListener("resize", resizeFx);
+function confetti(x, y, n = 90, spread = 1) {
+  if (RM) return;
+  const cols = ["#ffe2c2", "#f39a5c", "#ee7e42", "#b54fa6", "#9b7bff", "#7ddca6", "#ffffff"];
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = (3 + Math.random() * 7) * spread;
+    parts.push({ x: x * devicePixelRatio, y: y * devicePixelRatio, vx: Math.cos(a) * s * devicePixelRatio, vy: (Math.sin(a) * s - 6) * devicePixelRatio, r: (3 + Math.random() * 4) * devicePixelRatio, c: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1, sq: Math.random() < .5 }); }
+  if (!fxRun) { fxRun = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  fc.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) { p.vy += .35 * devicePixelRatio; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .009;
+    fc.save(); fc.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.fillStyle = p.c;
+    if (p.sq) fc.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); else { fc.beginPath(); fc.arc(0, 0, p.r * .6, 0, 7); fc.fill(); } fc.restore(); }
+  if (parts.length) requestAnimationFrame(tick); else { fxRun = false; fc.clearRect(0, 0, fx.width, fx.height); }
+}
+function xpPop(el, amount) {
+  const r = (el && el.isConnected ? el : $("#xp")).getBoundingClientRect(); const d = document.createElement("div");
+  d.className = "xp-pop"; d.textContent = `+${amount} XP`; d.style.left = (r.left + r.width / 2) + "px"; d.style.top = r.top + "px";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
+}
+
+/* ------------------------------------------------------------ HUD */
+function renderHud(popIndex = -1) {
+  const n = doneCount(), xp = xpTotal();
+  $("#xp").textContent = xp; $("#xpbar").style.width = Math.min(100, xp / 250 * 100) + "%";
+  $("#lvl").innerHTML = `Lv ${n + 1}<span class="ln"> · ${LEVELS[n]}</span>`;
+  $("#badges").innerHTML = QUESTS.map((q, i) => `<span class="badge ${S.done[i] ? "on" : ""} ${i === popIndex ? "pop" : ""}" title="${S.done[i] ? q.badgeName : "Locked"}">${ico(q.badge)}</span>`).join("");
+  renderSteps();
+}
+function renderSteps() {
+  const ai = activeIndex(), ok = cleared();
+  const entry = `<li class="${ok ? "done" : ""}"><button type="button" class="step entry ${ok ? "done" : "current"} ${view === -1 ? "viewing" : ""}" data-step="-1" title="Checkpoint 00: spy check" aria-label="Checkpoint: spy check${ok ? " (cleared)" : ""}"><span class="n">${ok ? ico("check", 2.6) : ico("shield")}</span><span class="l">Entry</span></button></li>`;
+  $("#steps").innerHTML = entry + STEP_LABELS.map((l, i) => {
+    const done = i < 5 ? S.done[i] : S.evolved;
+    const current = ok && (i < 5 ? i === ai : S.evolved);
+    const open = done || current;
+    const st = current && !done ? "current" : done ? "done" : "locked";
+    const mark = done ? ico("check", 2.6) : i === 5 ? ico("star") : "0" + (i + 1);
+    return `<li class="${done ? "done" : ""}"><button type="button" class="step ${st} ${i === view ? "viewing" : ""}" data-step="${i}" ${open ? "" : 'aria-disabled="true"'} aria-label="${i < 5 ? "Quest " + (i + 1) + ": " : ""}${l}${st === "locked" ? " (locked)" : ""}"><span class="n">${mark}</span><span class="l">${l}</span></button></li>`;
+  }).join("");
+  $$("#steps .step").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.step;
+    if (i === -1) { sfx("sfx_select", .7); setView(-1); return; }
+    const done = i < 5 ? S.done[i] : S.evolved; const current = cleared() && i < 5 && i === activeIndex();
+    if (!done && !current) { sfx("sfx_nope", .6); return; }
+    sfx("sfx_select", .7); setView(i);
+  }));
+}
+
+/* ------------------------------------------------------------ games */
+let GAMES = FALLBACK_GAMES;
+fetch("../analytics/data/onchain.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (d && Array.isArray(d.games) && d.games.length) GAMES = d.games.map(g => ({ slug: g.slug, name: g.name, cat: g.cat, status: g.status, desc: g.desc, website: g.website, twitter: g.twitter, logo: g.logo }));
+  if (view === 3 && activeIndex() === 3) renderStage();
+}).catch(() => {});
+let shuffleSeed = 0;
+function picksFor(clsId) {
+  const cls = CLASSES.find(c => c.id === clsId) || CLASSES[0];
+  const rank = { live: 0, new: 1, beta: 2 };
+  const ok = GAMES.filter(g => (g.website || g.twitter) && g.cat !== "Cross-chain");
+  const mine = ok.filter(g => cls.cats.includes(g.cat)).sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3));
+  const rest = ok.filter(g => !cls.cats.includes(g.cat)).sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3));
+  const pool = mine.concat(rest); if (!pool.length) return [];
+  const out = []; for (let i = 0; i < Math.min(3, pool.length); i++) out.push(pool[(i + shuffleSeed * 3) % pool.length]);
+  return out.filter((g, i, a) => a.findIndex(x => x.slug === g.slug) === i).map(g => ({ ...g, mine: cls.cats.includes(g.cat) }));
+}
+const playUrl = g => g.website || ("https://x.com/" + g.twitter);
+
+/* ------------------------------------------------------------ stage */
+function head(i, ok) {
+  const q = QUESTS[i];
+  return `<div class="q-head"><span class="qn">Quest 0${i + 1} / 05</span><span class="xpchip ${ok ? "ok" : ""}">${ok ? "✓ " : "+"}${q.xp} XP</span><h2>${q.title}</h2></div>`;
+}
+const unlock = i => `<div class="unlock">${ico("spark")}<div><b>Starknet unlock · ${QUESTS[i].unlock[0]}</b>${QUESTS[i].unlock[1]}</div></div>`;
+function body(i) {
+  if (i === 0) return `
+    <p class="task">Proofy needs to know who he's evolving with. <b>Pick the class that sounds most like you.</b></p>
+    <div class="classes">${CLASSES.map(c => `<button type="button" class="cls" data-cls="${c.id}" aria-pressed="${S.cls === c.id}"><span class="ic">${ico(c.icon)}</span><span><b>${c.name}</b><small>${c.blurb}</small></span></button>`).join("")}</div>
+    <div class="field"><label for="nick">What should Proofy call you? (optional)</label><input id="nick" maxlength="16" placeholder="anon" value="${esc(S.nick)}" autocomplete="nickname"></div>
+    ${unlock(0)}
+    <div class="actions"><button class="btn btn-amber" type="button" data-done="0" ${S.cls ? "" : "disabled"}>Lock in ${ico("arrow", 2.2)}</button></div>`;
+  if (i === 1) return `
+    <p class="task">To play onchain you need an account. On Starknet <b>every account is a smart account</b>, so it can be as easy as Face ID. Pick one:</p>
+    <div class="opts">${WALLETS.map(w => `<div class="opt ${w.cls || ""}"><div class="top"><b>${w.name}</b>${w.tag ? `<span class="tag ${w.tagCls || ""}">${w.tag}</span>` : ""}</div><span class="d">${w.desc}</span>${w.url ? `<a href="${w.url}" target="_blank" rel="noopener">${w.host} ${ico("ext")}</a>` : `<span class="hint">${ico("check", 2.4)} ${w.hint}</span>`}</div>`).join("")}</div>
+    <div class="check">
+      <div class="field" style="margin-top:0;max-width:none"><label for="addr">Already have one? Check it onchain for +10 bonus XP</label>
+        <div class="row"><input id="addr" placeholder="0x… your Starknet address" value="${esc(S.addr)}" spellcheck="false" autocomplete="off"><button class="btn btn-ghost btn-sm" type="button" id="chk-addr">Check</button>${injected().length ? '<button class="btn btn-ghost btn-sm" type="button" id="connect">Connect wallet</button>' : ""}</div></div>
+      <div class="res" id="addr-res"></div>
+    </div>
+    ${unlock(1)}
+    <div class="actions"><button class="btn btn-amber" type="button" data-done="1">My keys are ready ${ico("arrow", 2.2)}</button><button class="link-btn" type="button" data-done="1">I'll create one inside my first game</button></div>`;
+  if (i === 2) return `
+    <p class="task">Gas is the small fee a blockchain charges for every move. On Starknet, <b>many games pay it for you</b> with a paymaster. Send a test move and watch the fee.</p>
+    <div class="demo">
+      <div class="lbl"><span>Demo · simulated move</span><span id="demo-st">Ready</span></div>
+      <div class="lane"><span class="wire"></span><span class="pkt" id="pkt"></span>
+        <div class="nd" id="nd0"><small>You</small>Make a move</div>
+        <div class="nd" id="nd1"><small>Game</small>Paymaster</div>
+        <div class="nd" id="nd2"><small>Network</small>Starknet</div></div>
+      <div class="receipt" id="receipt"><div><small>Status</small><b class="g">Confirmed ✓</b></div><div><small>Fee you paid</small><b class="g">0 STRK</b></div><div><small>Paid by</small><b>Paymaster</b></div></div>
+      <div class="actions" style="margin-top:12px"><button class="btn btn-ghost btn-sm" type="button" id="send-move">${ico("zap")} <span>Send a test move</span></button></div>
+    </div>
+    <p class="task" style="margin-top:14px">Want tokens anyway? Bring them in:</p>
+    <div class="fuel">
+      <div class="opt"><b>Bridge in</b><span class="d">Bring funds from Ethereum and other chains.</span><a href="https://app.avnu.fi/en/buy" target="_blank" rel="noopener">avnu bridge ${ico("ext")}</a><a href="https://layerswap.io/app" target="_blank" rel="noopener">Layerswap ${ico("ext")}</a><a href="https://starkgate.starknet.io/" target="_blank" rel="noopener">StarkGate ${ico("ext")}</a></div>
+      <div class="opt"><b>Swap</b><span class="d">Trade tokens on Starknet: avnu finds the best route, or swap directly on the Ekubo DEX.</span><a href="https://app.avnu.fi/en/buy" target="_blank" rel="noopener">avnu ${ico("ext")}</a><a href="https://ekubo.org/swap" target="_blank" rel="noopener">Ekubo DEX ${ico("ext")}</a></div>
+      <div class="opt"><b>Check my STRK</b><span class="d">${S.addr ? "Read your STRK balance onchain." : "Add your address in quest 02 to read your balance."}</span>${S.addr ? '<button class="link-btn" type="button" id="chk-bal" style="text-align:left;color:var(--amber);text-decoration:none;padding:0">Check balance (+10 XP)</button><span class="res" id="bal-res"></span>' : ""}</div>
+    </div>
+    ${unlock(2)}
+    <div class="actions"><button class="btn btn-amber" type="button" data-done="2" ${S.demo ? "" : "disabled"} id="fuel-done">Got it, I'm fueled ${ico("arrow", 2.2)}</button><span class="lockchip" id="fuel-hint" ${S.demo ? "hidden" : ""}>${ico("lock")} Send the test move first</span></div>`;
+  if (i === 3) {
+    const picks = picksFor(S.cls);
+    return `
+    <p class="task">Based on your class, <b>${esc((CLASSES.find(c => c.id === S.cls) || CLASSES[0]).name)}</b>, Proofy picked these. Press play to open the game in a new tab, then come back here.</p>
+    <div class="picks">${picks.map(g => `<div class="pick"><div class="top"><img src="../${esc(g.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(g.name)}</b><small>${esc(g.cat)}</small></div></div>
+      <span class="chip ${esc(g.status)}">${esc(g.status)}</span><p>${esc(g.desc)}</p>${g.mine ? '<span class="why">Matches your class</span>' : '<span class="why" style="color:var(--ink-3)">Popular pick</span>'}
+      <a class="btn btn-primary btn-sm" href="${esc(playUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.slug)}">Play ${ico("ext")}</a></div>`).join("")}</div>
+    ${unlock(3)}
+    <div class="actions"><button class="btn btn-ghost btn-sm" type="button" id="shuffle">${ico("shuffle")} Show me others</button></div>`;
+  }
+  const g = S.game ? S.game.name : "your game";
+  const gm = S.game && (GAMES.find(x => x.slug === S.game.slug) || FALLBACK_GAMES.find(x => x.slug === S.game.slug));
+  return `
+    <p class="task">Back from <b>${esc(g)}</b>? Made your first move? Confirm it and <b>Proofy evolves right away.</b></p>
+    ${unlock(4)}
+    <div class="actions">
+      <button class="btn btn-amber" type="button" data-proof="self">${ico("check", 2.4)} I played, evolve Proofy</button>
+      ${gm && (gm.website || gm.twitter) ? `<a class="btn btn-ghost btn-sm" href="${esc(playUrl(gm))}" target="_blank" rel="noopener" id="replay">Not yet? Open ${esc(gm.name)} ${ico("ext")}</a>` : ""}
+    </div>`;
+}
+function summary(i) {
+  if (i === 0) { const c = CLASSES.find(c => c.id === S.cls); return `Class: <b>${esc(c ? c.name : "—")}</b>${S.nick ? ` · Codename: <b>${esc(S.nick)}</b>` : ""}`; }
+  if (i === 1) return S.bonus.key ? `Smart account verified onchain ✓` : `Keys ready. Your account activates on your first move.`;
+  if (i === 2) return `Gas covered by the paymaster. You paid 0 STRK.`;
+  if (i === 3) return S.game ? `First game: <b>${esc(S.game.name)}</b>` : "First game picked.";
+  return `Proof of play submitted. Proofy evolved.`;
+}
+function passView() {
+  return `<div class="q-head"><span class="qn">Reward</span><span class="xpchip ok">Proofy 2.0 unlocked</span><h2>Your Bunker Pass</h2></div>
+    <p class="task">Proofy evolved, thanks to you. <b>Now share your pass</b> and bring a friend into the bunker.</p>
+    <div class="actions" style="margin:14px 0 16px"><a class="btn btn-amber nudge" id="share-pass" target="_blank" rel="noopener">${XLOGO} Share on X</a><a class="btn btn-ghost" id="share-tg" target="_blank" rel="noopener">${ico("plane")} Share on Telegram</a><button class="btn btn-ghost" type="button" id="dl">Download pass</button></div>
+    <canvas class="pass" id="pass" width="1200" height="630" aria-label="Your Bunker Pass"></canvas>
+    ${lbHTML()}
+    ${journeyHTML()}`;
+}
+const lbHTML = () => `<section class="lb" id="lb" aria-live="polite">
+    <div class="lb-head"><div><span class="qn">Leaderboard · live</span><h3>How you stack up</h3></div>
+      <div class="lb-tabs" role="tablist" aria-label="Sort the leaderboard"><button type="button" role="tab" data-tab="xp" aria-selected="${LB.tab === "xp"}">Top players</button><button type="button" role="tab" data-tab="time" aria-selected="${LB.tab === "time"}">Fastest</button></div></div>
+    <div id="lb-body"></div>
+  </section>`;
+const journeyHTML = () => `<section class="journey">
+    <span class="qn" id="j-thanks">Thank you${S.nick ? ", " + esc(S.nick) : ""}</span>
+    <h3>Your journey is only beginning.</h3>
+    <p>Thanks for getting to know Starknet Gaming and Proofy. This was just the first chapter: new quests are already on the way.</p>
+    <div class="soon">${[6, 7, 8].map((n, i) => `<div class="sq" style="--i:${i}"><span class="lk">${ico("lock")}</span><span class="n">Quest 0${n}</span><b>Classified</b><span class="chip soon">Coming soon</span></div>`).join("")}</div>
+    <div class="next">
+      <a href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener"><span>Get new quests first<small>Join the bunker on Telegram</small></span>${ico("arrow")}</a>
+      <a href="../#games"><span>Explore every game<small>The full Starknet registry</small></span>${ico("arrow")}</a>
+      <a href="../analytics/"><span>By the numbers<small>Onchain activity per game</small></span>${ico("arrow")}</a>
+    </div>
+  </section>`;
+function renderStage() {
+  const st = $("#stage"), ai = activeIndex();
+  let html;
+  if (!cleared()) view = -1;
+  if (view === -1) html = cleared() ? gateReview() : gateView();
+  else if (view === 5 && S.evolved) html = passView();
+  else if (view < 5 && S.done[view]) html = head(view, true) + `<div class="review">${summary(view)}</div>${unlock(view)}<div class="actions">${S.evolved ? `<button class="btn btn-amber btn-sm" type="button" data-go="5">Back to your pass ${ico("arrow", 2.2)}</button>` : ai === -1 ? `<button class="btn btn-amber btn-sm" type="button" id="do-evolve">Evolve Proofy ${ico("arrow", 2.2)}</button>` : `<button class="btn btn-amber btn-sm" type="button" data-go="${ai}">Back to quest 0${ai + 1} ${ico("arrow", 2.2)}</button>`}</div>`;
+  else { view = ai === -1 ? 4 : ai; html = head(view, false) + body(view); }
+  st.innerHTML = `<div class="stage-in">${html}</div>`;
+  bindStage();
+  renderSteps();
+}
+function setView(i, scroll = true) {
+  view = i; renderStage();
+  if (scroll) { const r = $("#win").getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .6) $("#win").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }); }
+}
+function bindStage() {
+  const root = $("#stage");
+  $$("[data-go]", root).forEach(b => b.addEventListener("click", () => setView(+b.dataset.go)));
+  const ev = $("#do-evolve", root); if (ev) ev.addEventListener("click", evolve);
+  $$("[data-done]", root).forEach(b => b.addEventListener("click", () => complete(+b.dataset.done, b)));
+  if (view === 5 && S.evolved) {
+    drawPass();
+    updateShare();
+    $$("#share-pass,#share-tg", root).forEach(a => a.addEventListener("click", () => sfx("sfx_click")));
+    initLb();
+    $("#dl").addEventListener("click", () => { sfx("sfx_click"); $("#pass").toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "bunker-pass.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); });
+    return;
+  }
+  if (view === -1) { if (!cleared()) bindGate(); return; }
+  if (S.done[view]) return;
+  if (view === 0) {
+    $$(".cls", root).forEach(b => b.addEventListener("click", () => {
+      S.cls = b.dataset.cls; save(); sfx("sfx_select");
+      $$(".cls", root).forEach(x => x.setAttribute("aria-pressed", x === b)); $("[data-done]", root).disabled = false;
+      const c = CLASSES.find(c => c.id === S.cls); say(null, c.line); wiggle();
+    }));
+    $("#nick", root).addEventListener("input", e => { S.nick = e.target.value.trim().slice(0, 16); save(); });
+  }
+  if (view === 1) {
+    $("#chk-addr", root).addEventListener("click", checkAddr);
+    const cb = $("#connect", root); if (cb) cb.addEventListener("click", connectWallet);
+    $("#addr", root).addEventListener("keydown", e => { if (e.key === "Enter") checkAddr(); });
+  }
+  if (view === 2) {
+    $("#send-move", root).addEventListener("click", runDemo);
+    const cb = $("#chk-bal", root); if (cb) cb.addEventListener("click", checkBal);
+  }
+  if (view === 3) {
+    $$("[data-play]", root).forEach(a => a.addEventListener("click", () => {
+      const g = GAMES.find(x => x.slug === a.dataset.play) || FALLBACK_GAMES.find(x => x.slug === a.dataset.play);
+      S.game = g ? { slug: g.slug, name: g.name, logo: g.logo } : null; save(); setTimeout(() => complete(3, a), 400);
+    }));
+    $("#shuffle", root).addEventListener("click", () => { shuffleSeed++; sfx("sfx_select"); renderStage(); });
+  }
+  if (view === 4) $$("[data-proof]", root).forEach(a => a.addEventListener("click", () => complete(4, a)));
+}
+
+let seq = 0;
+function complete(i, el) {
+  if (S.done[i]) return;
+  if (i === 0 && !S.cls) { sfx("sfx_nope"); return; }
+  S.done[i] = true; save();
+  const r = el && el.isConnected ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  sfx("sfx_quest"); setTimeout(() => sfx("sfx_xp", .8), 250); setTimeout(() => sfx("sfx_badge", .7), 520);
+  confetti(r.left + r.width / 2, r.top + r.height / 2, 70);
+  xpPop(el, QUESTS[i].xp);
+  renderHud(i);
+  const my = ++seq;
+  if (i < 4) {
+    setTimeout(() => { sfx("sfx_energy", .8); glitch(); }, 450);
+    setTimeout(() => { renderProofy(); }, 900);
+    setTimeout(() => { if (my === seq) setView(i + 1); }, 1100);
+    const keys = [["q1_done", "q2_done", "q3_done", "q4_done"][i], ["q2", "q3", "q4", "q5"][i]].filter(k => !(k === "q3_done" && spoken.has(k)));
+    setTimeout(async () => {
+      if (my !== seq) return;
+      if (i < 3) { sayThen(keys, () => my === seq); return; }
+      // after Play the player is off in the game's tab: ask "Did you play?" once they are back
+      await sayThen(keys.slice(0, 1), () => my === seq); await whenVisible(); await wait(500);
+      if (my === seq && !S.done[4]) say(keys[1]);
+    }, 600);
+  } else {
+    finishRun();               // the server clocks the finish now, the board is ready after the evolution
+    setTimeout(evolve, 650);   // proof confirmed: evolve right away, sharing comes on the pass
+  }
+}
+function whenVisible() {
+  if (document.visibilityState !== "hidden") return Promise.resolve();
+  return new Promise(res => { const f = () => { if (document.visibilityState !== "hidden") { document.removeEventListener("visibilitychange", f); res(); } }; document.addEventListener("visibilitychange", f); });
+}
+
+/* wallets & chain checks */
+const isAddr = a => /^0x[0-9a-fA-F]{1,64}$/.test(a);
+const injected = () => Object.keys(window).filter(k => /^starknet/.test(k)).map(k => ({ k, w: window[k] })).filter(x => x.w && typeof x.w === "object" && (x.w.request || x.w.enable));
+async function connectWallet() {
+  const list = injected(); const pick = list.find(x => x.k !== "starknet") || list[0]; const res = $("#addr-res");
+  try {
+    const w = pick.w; let addr = null;
+    if (w.request) { try { const acc = await w.request({ type: "wallet_requestAccounts" }); addr = Array.isArray(acc) ? acc[0] : null; } catch {} }
+    if (!addr && w.enable) { const acc = await w.enable(); addr = (Array.isArray(acc) && acc[0]) || w.selectedAddress || (w.account && w.account.address); }
+    if (addr) { $("#addr").value = addr; checkAddr(); } else throw 0;
+  } catch { res.className = "res warn"; res.textContent = "Couldn't connect. Paste your address instead."; }
+}
+async function rpc(method, params) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+  try { const r = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: ctl.signal }); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function checkAddr() {
+  const inp = $("#addr"), res = $("#addr-res"); const a = (inp.value || "").trim();
+  if (!isAddr(a)) { res.className = "res warn"; res.textContent = "That doesn't look like a Starknet address (0x + up to 64 hex characters)."; sfx("sfx_nope"); return; }
+  S.addr = a; save(); res.className = "res"; res.textContent = "Proofy is scanning the chain…"; setPose("think", 4000);
+  try {
+    const j = await rpc("starknet_getClassHashAt", { block_id: "latest", contract_address: a });
+    if (j && j.result) {
+      res.className = "res ok"; res.textContent = "✓ Smart account found on Starknet.";
+      if (!S.bonus.key) { S.bonus.key = 10; save(); renderHud(); xpPop(inp, 10); sfx("sfx_xp"); }
+      say(null, "Found you on Starknet! A real smart account. +10 bonus XP.");
+    } else {
+      res.className = "res warn"; res.textContent = "Not deployed yet. That's normal: it activates with your first move.";
+      say(null, "Not active yet, and that's fine. Your first move switches it on.");
+    }
+  } catch { res.className = "res warn"; res.textContent = "Couldn't reach the network right now. No worries, you can keep going."; }
+}
+async function checkBal() {
+  const res = $("#bal-res"); if (!S.addr) return; res.textContent = "Reading…";
+  try {
+    const j = await rpc("starknet_call", { request: { contract_address: STRK, entry_point_selector: SEL_BALANCE_OF, calldata: [S.addr] }, block_id: "latest" });
+    if (!j || !j.result) throw 0;
+    const low = BigInt(j.result[0]), high = BigInt(j.result[1] || 0), wei = low + (high << 128n);
+    const strk = Number(wei / 10n ** 14n) / 1e4, txt = strk.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    res.textContent = `${txt} STRK`; res.className = "res ok";
+    if (!S.bonus.bal) { S.bonus.bal = 10; save(); renderHud(); xpPop($("#chk-bal"), 10); sfx("sfx_xp"); }
+    say(null, strk > 0 ? `You've got ${txt} STRK. Fueled up!` : "Zero STRK, and that's fine. Plenty of games are gasless.");
+  } catch { res.textContent = "Couldn't read it right now."; res.className = "res warn"; }
+}
+async function runDemo() {
+  const btn = $("#send-move"), pkt = $("#pkt"), st = $("#demo-st"); btn.disabled = true; $("#receipt").classList.remove("show");
+  $$(".lane .nd").forEach(n => n.classList.remove("hit"));
+  st.textContent = "Signing with session key…"; sfx("sfx_tx"); setPose("wow", 3000);
+  const lane = $(".lane"), w = lane.clientWidth; const pts = [w * .16, w * .5, w * .84];
+  pkt.style.opacity = 1; pkt.style.transition = "none"; pkt.style.left = pts[0] + "px"; $("#nd0").classList.add("hit");
+  await wait(60); pkt.style.transition = "left .7s cubic-bezier(.65,0,.35,1)";
+  pkt.style.left = pts[1] + "px"; await wait(720); $("#nd1").classList.add("hit"); st.textContent = "Paymaster covers the gas…";
+  pkt.style.left = pts[2] + "px"; await wait(720); $("#nd2").classList.add("hit"); st.textContent = "Included in a block";
+  pkt.style.opacity = 0; $("#receipt").classList.add("show"); btn.disabled = false; $("span", btn).textContent = "Send another";
+  const r = $("#nd2").getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, 30, .6);
+  if (!S.demo) { S.demo = true; save(); const d = $("#fuel-done"); if (d) d.disabled = false; const h = $("#fuel-hint"); if (h) h.hidden = true; say("q3_done"); }
+}
+
+/* ------------------------------------------------------------ evolution */
+let evoSkip = false, evolving = false;
+async function evolve() {
+  if (evolving) return; evolving = true;
+  await whenVisible();   // never play the evolution in a background tab
+  const ov = $("#evo"), old = $("#evo-old"), sil = $("#evo-sil"), nw = $("#evo-new"), flash = $("#flash");
+  evoSkip = false; ov.hidden = false; drawPixel(old, 4); old.style.opacity = 1; sil.style.opacity = 0; nw.classList.remove("in");
+  $("#evo-k").textContent = "What?"; $("#evo-t").textContent = "Proofy is evolving…";
+  musicStop(); sfx("sfx_evolve"); const pv = say("evolve");
+  if (!RM) {
+    let gap = 420;
+    for (let t = 0; t < 3400 && !evoSkip; t += gap) {
+      old.style.opacity = 0; sil.style.opacity = 1; await wait(gap / 2);
+      old.style.opacity = 1; sil.style.opacity = 0; await wait(gap / 2); gap = Math.max(70, gap * .8);
+    }
+  }
+  flash.style.transition = "none"; flash.style.opacity = 1; old.style.opacity = 0; sil.style.opacity = 0;
+  await wait(60); flash.style.transition = "opacity 1.1s ease"; flash.style.opacity = 0;
+  nw.classList.add("in"); sfx("sfx_reveal"); setTimeout(victory, 300);
+  S.evolved = true; save(); pose = "party"; renderProofy(); renderHud();
+  confetti(innerWidth * .28, innerHeight * .62, 120, 1.3); confetti(innerWidth * .72, innerHeight * .62, 120, 1.3);
+  $("#evo-k").textContent = "Evolution complete"; $("#evo-t").textContent = "Proofy evolved into Proofy 2.0!";
+  pv.then(() => wait(250)).then(() => say("evolved"))
+    .then(ok => ok && wait(300).then(() => say("share_nudge")))
+    .then(ok => ok && finishRun().then(() => wait(300)).then(lbLine))
+    .then(ok => ok && wait(300).then(() => say("thanks")));
+  await wait(evoSkip ? 600 : 3200); ov.hidden = true; evolving = false;
+  setView(5);
+  setTimeout(() => { pose = "wave"; renderProofy(); if (S.music) musicStart(); }, 4000);
+}
+$("#evo-skip").addEventListener("click", () => { evoSkip = true; });
+
+/* ------------------------------------------------------------ checkpoint 00: spy check (just for fun, nothing is verified) */
+const gateHead = ok => `<div class="q-head"><span class="qn">Checkpoint 00 · Bunker entrance</span><span class="xpchip ${ok ? "ok" : ""}">${ok ? "✓ Cleared" : "Spy check"}</span><h2>${ok ? "Spy check" : "Halt! Spy check."}</h2></div>`;
+function gateView() {
+  return gateHead(false) + `
+    <p class="task">The bunker is for players. Not bots, not spies, not very convincing fridges. <b>Show your papers</b> and Proofy opens the door.</p>
+    <div id="g-body">
+      <div class="field" style="max-width:360px"><label for="xh">Your X handle</label><div class="xh"><span>@</span><input id="xh" maxlength="40" placeholder="yourhandle" value="${esc(S.xh)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
+      <div class="checks">
+        <a class="chk" id="g-follow" href="https://x.com/intent/follow?screen_name=StarknetGaming" target="_blank" rel="noopener"><span class="bx">${ico("check", 3)}</span><span class="tx"><b>Follow @StarknetGaming</b><small>The bunker's radio: alpha, game nights, new quests.</small></span><span class="xl">${XLOGO}</span></a>
+        <label class="chk" for="g-age"><input type="checkbox" id="g-age"><span class="bx">${ico("check", 3)}</span><span class="tx"><b>My X account is older than 1 month</b><small>Fresh accounts smell like bots. Proofy has a very good nose.</small></span></label>
+      </div>
+      <div class="actions"><button class="btn btn-amber" type="button" id="g-scan" disabled>${ico("shield")} Run the spy check</button><span class="lockchip" id="g-hint">${ico("lock")} Handle, follow and the oath first</span></div>
+    </div>`;
+}
+const gateReview = () => gateHead(true) + `<div class="review">Cleared${S.xh ? ` as <b>@${esc(S.xh)}</b>` : ""}. No trench coat, no fake mustache, no bot smell.</div>
+  <div class="actions"><button class="btn btn-amber btn-sm" type="button" data-go="${S.evolved ? 5 : activeIndex() === -1 ? 4 : activeIndex()}">${S.evolved ? "Back to your pass" : "Back to the quests"} ${ico("arrow", 2.2)}</button></div>`;
+const parseHandle = v => { v = String(v || "").trim(); const m = v.match(/(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})/i); if (m) v = m[1]; return v.replace(/^@+/, ""); };
+const okHandle = h => /^[A-Za-z0-9_]{1,15}$/.test(h);
+function bindGate() {
+  const inp = $("#xh"), fol = $("#g-follow"), age = $("#g-age"), btn = $("#g-scan"), hint = $("#g-hint");
+  const upd = () => {
+    const h = parseHandle(inp.value), ready = okHandle(h) && S.gateFollow && age.checked;
+    btn.disabled = !ready; hint.hidden = ready;
+    inp.closest(".xh").classList.toggle("bad", !!inp.value.trim() && !okHandle(h));
+    fol.classList.toggle("on", !!S.gateFollow); age.closest(".chk").classList.toggle("on", age.checked);
+  };
+  inp.addEventListener("input", () => { S.xh = parseHandle(inp.value); save(); upd(); });
+  inp.addEventListener("blur", () => { const h = parseHandle(inp.value); if (h !== inp.value.trim()) inp.value = h; });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !btn.disabled) btn.click(); });
+  fol.addEventListener("click", () => { S.gateFollow = true; save(); sfx("sfx_select"); setTimeout(upd, 250); say(null, "Tuned in to the bunker radio. Smart move."); });
+  age.addEventListener("change", () => { sfx(age.checked ? "sfx_select" : "sfx_click", .7); upd(); if (age.checked) say(null, "Pinky promise accepted. I'll still sniff around."); });
+  btn.addEventListener("click", () => runSpyCheck(parseHandle(inp.value)));
+  upd();
+}
+async function runSpyCheck(h) {
+  const box = $("#g-body"); if (!box || !okHandle(h)) return;
+  S.xh = h; save(); seq++;
+  box.innerHTML = `<div class="scan">
+      <div class="idcard" id="g-card"><div class="id-top"><span>Bunker ID</span><span>No. ${1000 + Math.floor(Math.random() * 9000)}</span></div>
+        <div class="id-face">${ico("user")}</div><div class="id-h">@${esc(h)}</div>
+        <div class="id-row"><span>Clearance</span><b id="g-cl">Pending</b></div><i class="laser"></i><div class="stamp">Access<br>granted</div></div>
+      <ol class="log" id="g-log" aria-live="polite"></ol>
+    </div>`;
+  const log = $("#g-log"), card = $("#g-card"), alive = () => log.isConnected;
+  say(null, "Hold still. Scanning for spies…"); wiggle();
+  const steps = [
+    [`Scanning @${h} for trench coats`, "none found"],
+    ["Counting your account's tree rings", "old enough"],
+    ["Checking for fake mustaches", "1 mustache detected", "it's real, carry on"],
+    ["Sniffing for bots", "smells human"],
+    ["Tuning in to @StarknetGaming", "signal locked"],
+    ["Asking Proofy's grandma", "she approves"]
+  ];
+  for (const [q, a, fix] of steps) {
+    if (!alive()) return;
+    const li = document.createElement("li"); li.innerHTML = `<span class="q">${esc(q)}<i class="dots"></i></span><span class="a"></span>`; log.appendChild(li);
+    if (innerWidth <= 900) li.scrollIntoView({ block: "nearest", behavior: RM ? "auto" : "smooth" });
+    sfx("sfx_tx", .3); await wait(RM ? 120 : 650); if (!alive()) return;
+    const out = $(".a", li);
+    if (fix) {
+      li.classList.add("alarm"); out.textContent = "⚠ " + a; sfx("sfx_nope"); card.classList.add("shake"); say(null, "Wait… a MUSTACHE?!");
+      await wait(RM ? 200 : 1300); if (!alive()) return;
+      card.classList.remove("shake"); li.classList.remove("alarm"); out.textContent = fix; say(null, "Oh. It's real. Nice mustache, carry on.");
+    } else out.textContent = a;
+    li.classList.add("ok"); sfx("sfx_select", .45); await wait(RM ? 80 : 280);
+  }
+  if (!alive()) return;
+  $("#g-cl").textContent = "Granted"; card.classList.add("granted"); sfx("sfx_badge"); setTimeout(() => sfx("sfx_reveal", .7), 160);
+  const r = card.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, 90);
+  S.cleared = true; if (!S.nick) S.nick = h.slice(0, 16); save(); renderSteps();
+  await say(null, `You're clean, @${h}. Welcome to the bunker!`);
+  await wait(RM ? 200 : 700); if (!alive()) return;
+  if (doneCount() === 0) startRun();
+  renderHud(); setView(0);
+  const my = seq; sayThen(["q1"], () => my === seq);
+}
+
+/* ------------------------------------------------------------ leaderboard (/api/quest) */
+const API = "/api/quest";
+const LB = { data: null, err: null, tab: "xp", at: 0, animated: false };
+const runId = () => (S.run || "").split(".")[1] || "";
+const clsName = c => (CLASSES.find(x => x.id === c) || {}).name || "Player";
+const fmtT = s => {
+  if (s == null || !isFinite(s)) return "–"; s = Math.max(0, Math.round(s));
+  if (s >= 86400) return `${Math.floor(s / 86400)}d ${Math.floor(s % 86400 / 3600)}h`;
+  if (s >= 3600) return `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+async function api(body) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const url = body ? API : API + (S.ranked && runId() ? "?me=" + encodeURIComponent(runId()) : "");
+    const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal } : { cache: "no-store", signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "http_" + r.status); e.code = j.error || "http_" + r.status; throw e; }
+    return j;
+  } finally { clearTimeout(t); }
+}
+function setBoard(j) { LB.data = j; LB.err = null; LB.at = Date.now(); }
+async function startRun() {
+  S.t0 = Date.now(); S.t1 = null; S.run = null; S.ranked = false; save();
+  LB.data = null; LB.err = null; LB.at = 0; LB.animated = false;
+  try { const j = await api({ action: "start" }); if (j.run && !S.evolved) { S.run = j.run; save(); } } catch {}
+}
+let finishP = null;
+function finishRun() {
+  if (S.t0 && !S.t1) { S.t1 = Date.now(); save(); }
+  if (!S.run || S.ranked) return Promise.resolve();
+  if (!finishP) finishP = api({ action: "finish", run: S.run, nick: S.nick, xp: xpTotal(), cls: S.cls })
+    .then(j => { setBoard(j); S.ranked = true; save(); })
+    .catch(e => { LB.err = e.code || "network"; if (["too_fast", "expired", "bad_run", "bad_xp"].includes(e.code)) { S.run = null; save(); } })
+    .finally(() => { finishP = null; });
+  return finishP;
+}
+async function loadBoard() {
+  if (S.run && !S.ranked) { await finishRun(); if (S.ranked) return; }
+  if (LB.data && Date.now() - LB.at < 20000) return;
+  try { setBoard(await api()); } catch (e) { LB.err = e.code || "network"; }
+}
+async function initLb() {
+  if (!$("#lb")) return;
+  $$("#lb [data-tab]").forEach(b => b.addEventListener("click", () => {
+    if (LB.tab === b.dataset.tab) return;
+    LB.tab = b.dataset.tab; sfx("sfx_select", .6);
+    $$("#lb [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b)); renderLb();
+  }));
+  renderLb();
+  const before = LB.at; await loadBoard();
+  if ($("#lb") && LB.at !== before || !LB.data) { renderLb(); updateShare(); }
+}
+function renderLb() {
+  const box = $("#lb-body"); if (!box) return;
+  const d = LB.data, me = d && d.me;
+  const localSec = S.t0 && S.t1 ? (S.t1 - S.t0) / 1000 : null;
+  if (!d) {
+    box.innerHTML = !LB.err
+      ? `<div class="lb-stats">${'<div class="st skel"></div>'.repeat(3)}</div><div class="lb-list">${'<div class="skel"></div>'.repeat(4)}</div>`
+      : `<div class="lb-empty">${ico("spark")}<div><b>The leaderboard is warming up.</b>${localSec ? ` Your time this run: <b>${fmtT(localSec)}</b>.` : ""} Your spot will show up here soon.</div></div>`;
+    return;
+  }
+  const total = d.total, anim = !!(me && !LB.animated && !RM); if (me) LB.animated = true;
+  let stats = "";
+  if (me) stats = `<div class="lb-stats">
+      <div class="st" style="--i:0"><small>Your time</small><b>${fmtT(me.s)}</b><em>quest 01 to evolution</em></div>
+      ${total < 5 ? `<div class="st hot" style="--i:1"><small>Pioneer</small><b>First ${total}</b><em>players to finish</em></div>`
+        : me.pct >= 10 ? `<div class="st hot" style="--i:1"><small>Faster than</small><b><span class="cnt" data-to="${me.pct}">${anim ? 0 : me.pct}</span>%</b><em>of players</em></div>`
+        : `<div class="st hot" style="--i:1"><small>Speed rank</small><b>#${me.rankTime}</b><em>of ${total} players</em></div>`}
+      <div class="st" style="--i:2"><small>Your rank</small><b>#${me.rank}</b><em>of ${total} · XP, then time</em></div>
+    </div>`;
+  else if (S.evolved && !S.run) stats = `<div class="lb-note">${S.t0 ? "This run wasn't ranked." : "Your run started before the leaderboard opened."}<button class="link-btn" type="button" id="lb-again">Start over for a ranked time</button></div>`;
+  const list = d.top[LB.tab] || [];
+  const li = (p, r, i) => `<li class="${p.me ? "me" : ""}"${r <= 3 ? ` data-top="${r}"` : ""} style="--i:${i}"><span class="r">${r}</span><span class="who"><b>${esc(p.n)}</b><small>${esc(clsName(p.c))}</small></span><span class="xp">${p.x} XP</span><span class="tm">${fmtT(p.s)}</span></li>`;
+  const extra = me && !list.some(p => p.me) ? `<li class="gap" aria-hidden="true">···</li>` + li({ ...me, c: S.cls, me: true }, LB.tab === "xp" ? me.rank : me.rankTime, list.length + 1) : "";
+  const anon = me && me.n === "anon";
+  box.innerHTML = stats
+    + (list.length ? `<ol class="lb-list" data-tab="${LB.tab}">${list.map((p, i) => li(p, i + 1, i)).join("")}${extra}</ol>` : `<div class="lb-empty">${ico("spark")}<div><b>No finishers yet.</b> Be the first name on the board!</div></div>`)
+    + `<div class="lb-foot">${me ? (anon ? `<span>You're on the board as <b>anon</b>.</span><button class="btn btn-amber btn-sm" type="button" id="lb-edit">Add your nickname</button>` : `<span>Playing as <b>${esc(me.n)}</b></span><button class="link-btn" type="button" id="lb-edit">Change name</button>`) : ""}<span class="live"><i></i>${total} ${total === 1 ? "player" : "players"} finished</span></div>`;
+  const ed = $("#lb-edit"); if (ed) ed.addEventListener("click", openRename);
+  const ag = $("#lb-again"); if (ag) ag.addEventListener("click", () => $("#reset").click());
+  if (anim) $$(".cnt", box).forEach(el => { const to = +el.dataset.to, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+}
+function openRename() {
+  const foot = $(".lb-foot"), me = LB.data && LB.data.me; if (!foot || !me) return;
+  foot.innerHTML = `<form class="lb-rename" id="lb-form"><input id="lb-nick" maxlength="16" placeholder="Your nickname" value="${esc(me.n === "anon" ? S.nick : me.n)}" autocomplete="nickname" aria-label="Your nickname on the leaderboard"><button class="btn btn-amber btn-sm" type="submit">Save</button><button class="link-btn" type="button" id="lb-cancel">Cancel</button><span class="res" id="lb-res" style="margin:0"></span></form>`;
+  const inp = $("#lb-nick"); inp.focus(); inp.select();
+  $("#lb-cancel").addEventListener("click", () => renderLb());
+  $("#lb-form").addEventListener("submit", async e => {
+    e.preventDefault(); const nick = inp.value.trim().slice(0, 16), res = $("#lb-res");
+    if (nick.length < 2) { res.className = "res warn"; res.textContent = "At least 2 characters."; sfx("sfx_nope"); return; }
+    res.className = "res"; res.textContent = "Saving…";
+    try {
+      const j = await api({ action: "name", run: S.run, nick }); setBoard(j);
+      if (j.me && j.me.n !== "anon") { S.nick = j.me.n; save(); }
+      renderLb(); drawPass(); updateShare(); sfx("sfx_xp", .7);
+      const th = $("#j-thanks"); if (th) th.textContent = "Thank you" + (S.nick ? ", " + S.nick : "");
+      say(null, j.me && j.me.n !== "anon" ? `Nice to meet you, ${j.me.n}! You're on the board.` : "Hmm, pick another name.");
+    } catch { res.className = "res warn"; res.textContent = "Couldn't save right now. Try again."; }
+  });
+}
+function lbLine() {
+  const d = LB.data, m = d && d.me; if (!m) return Promise.resolve(true);
+  return say(null, d.total < 5 ? `You're one of the first ${d.total} players to finish. Legend!`
+    : m.pct >= 50 ? `Faster than ${m.pct}% of players! You're on the leaderboard.` : "You're on the leaderboard! Check it out below the pass.");
+}
+function updateShare() {
+  const a = $("#share-pass"), b = $("#share-tg"); if (!a || !b) return;
+  const g = S.game ? S.game.name : "Starknet", d = LB.data, m = d && d.me;
+  const brag = m ? (d.total >= 5 && m.pct >= 50 ? ` Faster than ${m.pct}% of players ⚡` : ` Done in ${fmtT(m.s)} ⚡`) : "";
+  const msg = `I helped Proofy evolve into 2.0 🧬 and started playing ${g} on #Starknet 🎮${brag} Your turn 👇`;
+  a.href = `https://x.com/intent/tweet?text=${encodeURIComponent(msg + " via @StarknetGaming")}&url=${encodeURIComponent(SHARE_URL)}`;
+  b.href = `https://t.me/share/url?url=${encodeURIComponent(SHARE_URL)}&text=${encodeURIComponent(msg)}`;
+}
+
+/* ------------------------------------------------------------ Bunker Pass */
+function loadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+async function drawPass() {
+  const cv = $("#pass"); if (!cv) return; const c = cv.getContext("2d"), W = 1200, H = 630;
+  try { await document.fonts.load('800 80px "Inter Tight"'); await document.fonts.load('500 20px "JetBrains Mono"'); } catch {}
+  const [logo, pf, glogo] = await Promise.all([loadImg("../assets/brand/logo-192.png"), loadImg("../assets/proofy/v2.webp"), S.game && S.game.logo ? loadImg("../" + S.game.logo) : Promise.resolve(null)]);
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0d0b12"); g.addColorStop(1, "#0a0a0b"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const ramp = [[0, [26, 11, 46]], [.4, [128, 41, 122]], [.75, [238, 126, 66]], [1, [255, 236, 206]]];
+  const col = t => { for (let i = 1; i < ramp.length; i++) if (t <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i]; const k = (t - a) / (b - a); return ca.map((v, j) => Math.round(v + (cb[j] - v) * k)); } return ramp[3][1]; };
+  for (let y = 6; y < H; y += 12) for (let x = 6; x < W; x += 12) {
+    const d = Math.hypot((x - 930) / 1.1, y - 300); let v = Math.exp(-(((d - 230) / 120) ** 2)) * (x > 560 ? 1 : 0) * (.6 + .4 * Math.sin(x * .02 + y * .013));
+    if (v < .12) continue; const k = col(Math.min(1, v)); c.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},${.25 + .5 * v})`; c.beginPath(); c.arc(x, y, 5.5 * Math.min(.95, .2 + v), 0, 7); c.fill();
+  }
+  const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+  c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2; rr(14, 14, W - 28, H - 28, 26); c.stroke();
+  if (logo) { c.save(); c.beginPath(); c.arc(76, 78, 26, 0, 7); c.clip(); c.drawImage(logo, 50, 52, 52, 52); c.restore(); }
+  c.fillStyle = "#f2f2f3"; c.font = '700 24px "Inter Tight", sans-serif'; c.fillText("Starknet Gaming", 116, 87);
+  c.fillStyle = "#f2c39a"; c.font = '500 18px "JetBrains Mono", monospace'; c.fillText("B U N K E R   P A S S", 56, 168);
+  const nick = (S.nick || "anon").slice(0, 16); let fs = 92; c.font = `800 ${fs}px "Inter Tight", sans-serif`;
+  while (c.measureText(nick).width > 560 && fs > 48) { fs -= 4; c.font = `800 ${fs}px "Inter Tight", sans-serif`; }
+  const gg = c.createLinearGradient(56, 0, 620, 0); gg.addColorStop(0, "#ffffff"); gg.addColorStop(1, "#ffe2c2"); c.fillStyle = gg; c.fillText(nick, 52, 168 + fs);
+  const cls = CLASSES.find(x => x.id === S.cls); c.fillStyle = "rgba(242,242,243,.72)"; c.font = '500 26px "Inter", sans-serif';
+  c.fillText(`${cls ? cls.name : "Player"} · ${LEVELS[doneCount()]} · ${xpTotal()} XP`, 56, 168 + fs + 46);
+  QUESTS.forEach((q, i) => { const x = 82 + i * 74, y = 168 + fs + 110;
+    const bg = c.createLinearGradient(x - 28, y - 28, x + 28, y + 28); bg.addColorStop(0, "#ffe6c4"); bg.addColorStop(1, "#f39a5c");
+    c.fillStyle = S.done[i] ? bg : "rgba(255,255,255,.06)"; c.beginPath(); c.arc(x, y, 28, 0, 7); c.fill();
+    c.save(); c.translate(x - 13, y - 13); c.scale(26 / 24, 26 / 24); c.strokeStyle = S.done[i] ? "#1a0f07" : "rgba(255,255,255,.3)"; c.lineWidth = 2; c.lineCap = "round"; c.lineJoin = "round";
+    const tmp = document.createElement("div"); tmp.innerHTML = `<svg>${ICON[q.badge]}</svg>`;
+    tmp.querySelectorAll("path").forEach(p => c.stroke(new Path2D(p.getAttribute("d")))); tmp.querySelectorAll("circle").forEach(ci => { c.beginPath(); c.arc(+ci.getAttribute("cx"), +ci.getAttribute("cy"), +ci.getAttribute("r"), 0, 7); c.stroke(); });
+    c.restore(); });
+  const gy = 168 + fs + 176;
+  if (S.game) { if (glogo) { c.save(); rr(56, gy, 54, 54, 14); c.clip(); c.drawImage(glogo, 56, gy, 54, 54); c.restore(); }
+    c.fillStyle = "rgba(242,242,243,.5)"; c.font = '500 15px "JetBrains Mono", monospace'; c.fillText("FIRST GAME", 126, gy + 20);
+    c.fillStyle = "#f2f2f3"; c.font = '700 26px "Inter Tight", sans-serif'; c.fillText(S.game.name, 126, gy + 48); }
+  if (pf) { const ph = 440, pw = pf.width * ph / pf.height; c.save(); c.shadowColor = "rgba(238,126,66,.45)"; c.shadowBlur = 60; c.drawImage(pf, 930 - pw / 2, 80, pw, ph); c.restore(); }
+  { const cap = `EVOLVED WITH ${nick.toUpperCase()}`; c.font = '500 16px "JetBrains Mono", monospace'; const tw = c.measureText(cap).width + 36;
+    c.fillStyle = "rgba(10,10,12,.88)"; rr(930 - tw / 2, 536, tw, 36, 18); c.fill(); c.strokeStyle = "rgba(243,154,92,.45)"; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = "#f2c39a"; c.textAlign = "center"; c.fillText(cap, 930, 560); c.textAlign = "left"; }
+  c.fillStyle = "rgba(242,242,243,.45)"; c.font = '500 15px "JetBrains Mono", monospace';
+  c.fillText(`starknet-gaming.com/start · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`, 56, H - 48);
+}
+
+/* ------------------------------------------------------------ controls */
+function renderSnd() {
+  const s = $("#btn-sfx"), m = $("#btn-music");
+  s.innerHTML = ico(S.sound === "on" ? "vol" : "mute"); s.setAttribute("aria-pressed", S.sound === "on");
+  m.innerHTML = ico("music"); m.setAttribute("aria-pressed", S.sound === "on" && S.music);
+}
+$("#btn-sfx").addEventListener("click", () => {
+  S.sound = S.sound === "on" ? "off" : "on"; save(); renderSnd();
+  if (S.sound === "on") { audioInit(); sfx("sfx_click"); if (S.music) musicStart(); } else { musicStop(); stopVoice(); }
+});
+$("#btn-music").addEventListener("click", () => {
+  if (S.sound !== "on") { S.sound = "on"; audioInit(); }
+  S.music = !S.music; save(); renderSnd(); if (S.music) musicStart(); else musicStop();
+});
+let pokeN = 0;
+$("#proofy").addEventListener("click", () => {
+  sfx("sfx_poke"); wiggle(); pokeN++;
+  if (S.evolved) setPose(["thumbs", "think", "wow", "party"][pokeN % 4], 2200);
+  say(["poke1", "poke2", "poke3"][pokeN % 3]);
+  const r = $("#proofy").getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height * .3, 14, .5);
+});
+$("#reset").addEventListener("click", () => {
+  if (!confirm("Start over? Your quest progress in this browser will be reset.")) return;
+  const keep = { sound: S.sound, music: S.music, cleared: S.cleared || cleared(), xh: S.xh, gateFollow: S.gateFollow };
+  S = Object.assign(blank(), keep); save(); pose = "wave"; seq++;
+  renderAll(); say("intro"); musicStart(); if (cleared()) startRun();
+});
+document.addEventListener("click", e => { const b = e.target.closest(".btn,.link-btn"); if (b && !b.matches("[data-done],[data-proof],#send-move,#dl,#share-pass,#share-tg,#gate-on,#gate-off")) sfx("sfx_click", .6); }, true);
+
+function startExperience(withSound) {
+  S.sound = withSound ? "on" : "off"; save(); $("#gate").hidden = true; renderSnd();
+  if (withSound) { audioInit(); sfx("sfx_select"); musicStart(); }
+  const n = doneCount(), ai = activeIndex();
+  if (n === 0 && cleared()) startRun();   // the leaderboard clock starts with the first quest session (after the spy check)
+  if (!S.evolved && ai === -1) { setTimeout(evolve, 500); return; }   // all quests done but the evolution never ran
+  const keys = S.evolved ? ["done_back"] : !cleared() ? ["intro", "gate_hi"] : n === 0 ? ["intro", "q1"] : ai === -1 ? ["back"] : ["back", ["q1", "q2", "q3", "q4", "q5"][ai]];
+  const my = seq; setTimeout(() => sayThen(keys, () => my === seq), 350);
+}
+$("#gate-on").addEventListener("click", () => startExperience(true));
+$("#gate-off").addEventListener("click", () => startExperience(false));
+
+function renderAll() { view = defaultView(); renderHud(); renderStage(); renderProofy(); renderSnd(); }
+$("#year").textContent = new Date().getFullYear();
+imgV1.onload = () => { renderProofy(); drawPixel($("#gate-pf"), doneCount()); };
+halo(); renderAll();
+if (imgV1.complete) drawPixel($("#gate-pf"), doneCount());
+setTimeout(() => $("#gate-on").focus(), 300);
+})();
+</script>
+</body>
+</html>

@@ -142,6 +142,11 @@ button{font:inherit;color:inherit}
   transition:color .2s,border-color .2s,background .2s;white-space:nowrap;
 }
 .nav-chip:hover{color:var(--ink);border-color:var(--line-2);background:rgba(255,255,255,.04)}
+.nav-start{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:13.5px;font-weight:600;color:#1a0f07;text-decoration:none;padding:9px 15px;border-radius:999px;background:var(--grad-amber);box-shadow:0 8px 24px -10px rgba(243,154,92,.7);white-space:nowrap;transition:transform .35s var(--ease),box-shadow .3s}
+.nav-start:hover{transform:translateY(-1px);box-shadow:0 12px 28px -10px rgba(243,154,92,.85)}
+.nav-start i{width:7px;height:7px;border-radius:50%;background:#1a0f07;animation:pulse 2s ease-out infinite;color:#1a0f07}
+.btn-amber{color:#1a0f07;background:var(--grad-amber);box-shadow:0 12px 32px -12px rgba(243,154,92,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-amber:hover{box-shadow:0 16px 40px -12px rgba(243,154,92,.75),inset 0 1px 0 rgba(255,255,255,.45)}
 .menu-btn{
   display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.04);
   cursor:pointer;position:relative;
@@ -554,7 +559,7 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
   .foot-brand{grid-column:1/-1}
 }
 @media (max-width:940px){
-  .nav-links,.nav-chip{display:none}
+  .nav-links,.nav-chip,.nav-start{display:none}
   .menu-btn{display:block}
   .nav-actions{margin-left:auto}
   .hero{padding:110px 0 80px;min-height:auto}
@@ -760,6 +765,7 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
       <a href="#stack">Stack</a>
     </nav>
     <div class="nav-actions">
+      <a class="nav-start" href="start/"><i></i>Start playing</a>
       <a class="nav-chip" href="analytics/">Analytics</a>
       <a class="btn btn-primary btn-sm" href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener">Join</a>
       <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
@@ -769,12 +775,13 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
 
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
   <nav aria-label="Mobile">
-    <a href="#featured" style="--i:0"><small>01</small>Featured</a>
-    <a href="#games" style="--i:1"><small>02</small>Games</a>
-    <a href="#why" style="--i:2"><small>03</small>Why Starknet</a>
-    <a href="#events" style="--i:3"><small>04</small>Events</a>
-    <a href="#stack" style="--i:4"><small>05</small>Stack</a>
-    <a href="analytics/" style="--i:5"><small>↗</small>Analytics</a>
+    <a href="start/" style="--i:0"><small>▶</small>Start playing</a>
+    <a href="#featured" style="--i:1"><small>01</small>Featured</a>
+    <a href="#games" style="--i:2"><small>02</small>Games</a>
+    <a href="#why" style="--i:3"><small>03</small>Why Starknet</a>
+    <a href="#events" style="--i:4"><small>04</small>Events</a>
+    <a href="#stack" style="--i:5"><small>05</small>Stack</a>
+    <a href="analytics/" style="--i:6"><small>↗</small>Analytics</a>
   </nav>
   <div class="mm-actions">
     <a class="btn btn-primary" href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener">Join Telegram</a>
@@ -794,9 +801,9 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
         <p class="tagline">Onchain games for the <span class="scr" id="scr-pq"><span class="ghost">post-quantum</span><span class="live-text" aria-hidden="true">post-quantum</span></span> era.</p>
         <p class="hero-sub">Your hub for players, builders &amp; projects. Discover games, join game nights and keep up with everything shipping on Starknet.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary magnetic" href="#games">Explore games
+          <a class="btn btn-amber magnetic" href="start/">Start playing
             <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn-ghost magnetic" href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener">Join the community</a>
+          <a class="btn btn-ghost magnetic" href="#games">Explore games</a>
           <a class="btn btn-ghost btn-icon magnetic" href="https://x.com/StarknetGaming" target="_blank" rel="noopener" aria-label="Follow Starknet Gaming on X">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
         </div>
@@ -1068,6 +1075,7 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
       </div>
       <div class="foot-col">
         <h4>Tools</h4>
+        <a href="start/">Start playing</a>
         <a href="analytics/">Analytics</a>
         <a href="https://starknet-ecosystem.com/" target="_blank" rel="noopener">Ecosystem map</a>
       </div>
