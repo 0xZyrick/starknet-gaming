@@ -91,7 +91,7 @@ h1 .a{background:var(--grad-amber);-webkit-background-clip:text;background-clip:
 .win-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .steps{list-style:none;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
 .steps li{display:flex;align-items:center;gap:6px}
-.steps li+li::before{content:"";width:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.1)}
+.steps li+li::before{content:"";width:12px;height:2px;border-radius:2px;background:rgba(255,255,255,.1)}
 .steps li.done+li::before,.steps li.done::before{background:linear-gradient(90deg,#ffe2c2,#f39a5c)}
 .steps li:first-child::before{display:none}
 .step{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-family:var(--f-display);font-weight:600;font-size:13px;color:var(--ink-3);transition:all .35s var(--ease)}
@@ -103,6 +103,8 @@ h1 .a{background:var(--grad-amber);-webkit-background-clip:text;background-clip:
 .step.current .n{background:rgba(26,15,7,.12);color:#1a0f07}
 .step.viewing:not(.current){border-color:rgba(255,255,255,.4);color:var(--ink)}
 .step.locked{cursor:default;opacity:.55}
+.step.entry{padding:5px}
+.step.entry .l{display:none}
 .win-tools{display:flex;align-items:center;gap:14px}
 .xpm{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);white-space:nowrap}
 .xpm #lvl{color:var(--amber);letter-spacing:.06em}
@@ -308,6 +310,64 @@ footer a{color:var(--ink-2);text-decoration:none}
 }
 @media (max-width:430px){.xpm .ln{display:none}}
 @media (max-width:380px){.classes{grid-template-columns:1fr}}
+
+/* checkpoint 00: spy check */
+.xh{display:flex;align-items:center;height:44px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);transition:border-color .2s}
+.xh:focus-within{border-color:rgba(243,154,92,.7)}
+.xh.bad{border-color:rgba(255,110,110,.65)}
+.xh span{padding:0 0 0 14px;font-family:var(--f-mono);color:var(--amber)}
+.xh input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0 14px 0 4px;font-size:15px;outline:none;color:var(--ink)}
+.checks{margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.chk{position:relative;display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border-radius:15px;border:1.5px solid var(--line);background:rgba(255,255,255,.025);cursor:pointer;text-decoration:none;color:inherit;transition:border-color .3s,background .3s,transform .35s var(--spring)}
+.chk:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk .bx{width:22px;height:22px;flex:none;margin-top:1px;border-radius:7px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:transparent;transition:all .3s var(--spring)}
+.chk .bx svg{width:13px;height:13px}
+.chk input:focus-visible+.bx{outline:2px solid var(--amber);outline-offset:2px}
+.chk.on{border-color:rgba(125,220,166,.5);background:rgba(125,220,166,.06)}
+.chk.on .bx{background:var(--live);border-color:var(--live);color:#06210f;transform:scale(1.08)}
+.chk .tx{flex:1;min-width:0}
+.chk b{display:block;font-family:var(--f-display);font-size:14.5px}
+.chk small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink-3)}
+.chk .xl svg{width:15px;height:15px;color:var(--ink-2)}
+.scan{margin-top:16px;display:grid;grid-template-columns:minmax(0,250px) 1fr;gap:16px;align-items:start}
+.idcard{position:relative;overflow:hidden;padding:14px;border-radius:16px;border:1px solid rgba(243,154,92,.45);background:linear-gradient(160deg,rgba(243,154,92,.1),rgba(128,41,122,.14)),rgba(14,13,17,.92);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);transition:border-color .3s;animation:rowIn .45s var(--ease) both}
+.id-top{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.id-face{margin:14px auto 8px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px dashed var(--line-2);color:var(--ink-3)}
+.id-face svg{width:34px;height:34px}
+.id-h{text-align:center;font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.id-row{margin-top:10px;display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.id-row b{color:var(--amber);transition:color .3s}
+.laser{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#7ddca6,transparent);box-shadow:0 0 18px 4px rgba(125,220,166,.5);animation:laser 1.4s ease-in-out infinite alternate}
+@keyframes laser{from{top:0}to{top:calc(100% - 3px)}}
+.idcard.shake{animation:shake .45s ease 2;border-color:rgba(255,110,110,.75)}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-1deg)}75%{transform:translateX(6px) rotate(1deg)}}
+.idcard.granted{border-color:rgba(125,220,166,.65)}
+.idcard.granted .id-row b{color:var(--live)}
+.idcard.granted .laser{display:none}
+.stamp{position:absolute;left:50%;top:50%;padding:8px 14px;border:3px solid var(--live);border-radius:10px;background:rgba(8,20,13,.78);color:var(--live);font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;text-align:center;opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(2.6);pointer-events:none}
+.idcard.granted .stamp{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stamp{to{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}}
+.log{list-style:none;display:flex;flex-direction:column;gap:7px;font-family:var(--f-mono);font-size:12.5px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);animation:rowIn .35s var(--ease) both;transition:border-color .3s,background .3s}
+.log .q{color:var(--ink-2)}
+.log .a{color:var(--ink-3);white-space:nowrap}
+.log .dots::after{content:"";animation:dots 1s steps(1) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.log li.ok .dots{display:none}
+.log li.ok .a{color:var(--live)}
+.log li.ok .a::before{content:"✓ "}
+.log li.alarm{border-color:rgba(255,110,110,.65);background:rgba(255,80,80,.09)}
+.log li.alarm .a{color:#ff8a8a}
+@media (max-width:620px){
+  .checks,.scan{grid-template-columns:1fr}
+  .idcard{width:100%;max-width:300px;margin:0 auto;padding:12px}
+  .id-face{width:50px;height:50px;margin:8px auto 6px}
+  .id-face svg{width:24px;height:24px}
+  .id-h{font-size:18px}
+  .log{font-size:11.5px}
+  .log li{padding:7px 9px}
+}
 
 /* leaderboard + journey (after the pass) */
 .lb,.journey{margin-top:22px;padding:18px;border-radius:20px;border:1px solid var(--line-2)}
@@ -567,7 +627,8 @@ const LINES = {
   back: "Welcome back! Let's keep evolving.",
   done_back: "Proofy 2.0 reporting for duty. Your Bunker Pass is right here!",
   share_nudge: "Now flex it. Share your pass with the bunker!",
-  thanks: "Thanks for getting to know us! This is only the beginning. New quests are coming soon."
+  thanks: "Thanks for getting to know us! This is only the beginning. New quests are coming soon.",
+  gate_hi: "But first: spy check! Bunker rules. Show me your papers."
 };
 const LINE_ID = { intro: "v_intro", q1: "v_q1", q1_done: "v_q1_done", q2: "v_q2", q2_done: "v_q2_done", q3: "v_q3", q3_done: "v_q3_done", q4: "v_q4", q4_done: "v_q4_done", q5: "v_q5", evolve: "v_evolve", evolved: "v_evolved", poke1: "v_poke1", poke2: "v_poke2", poke3: "v_poke3" };
 const FALLBACK_GAMES = [
@@ -593,13 +654,14 @@ const WALLETS = [
 
 /* ------------------------------------------------------------ state */
 const KEY = "sg-start-v1";
-const blank = () => ({ done: [false, false, false, false, false], bonus: {}, cls: null, nick: "", game: null, evolved: false, addr: "", demo: false, sound: null, music: true, run: null, t0: null, t1: null, ranked: false });
+const blank = () => ({ done: [false, false, false, false, false], bonus: {}, cls: null, nick: "", game: null, evolved: false, addr: "", demo: false, sound: null, music: true, run: null, t0: null, t1: null, ranked: false, cleared: false, xh: "", gateFollow: false });
 let S = Object.assign(blank(), store.get(KEY, {}));
 const save = () => store.set(KEY, S);
 const doneCount = () => S.done.filter(Boolean).length;
 const xpTotal = () => QUESTS.reduce((t, q, i) => t + (S.done[i] ? q.xp : 0), 0) + Object.values(S.bonus).reduce((a, b) => a + b, 0);
 const activeIndex = () => S.done.findIndex(d => !d);
-const defaultView = () => S.evolved ? 5 : activeIndex() === -1 ? 4 : activeIndex();
+const cleared = () => !!(S.cleared || S.evolved || S.done.some(Boolean));   // players who started before the checkpoint existed pass
+const defaultView = () => !cleared() ? -1 : S.evolved ? 5 : activeIndex() === -1 ? 4 : activeIndex();
 let view = defaultView();
 
 /* ------------------------------------------------------------ audio */
@@ -803,17 +865,20 @@ function renderHud(popIndex = -1) {
   renderSteps();
 }
 function renderSteps() {
-  const ai = activeIndex();
-  $("#steps").innerHTML = STEP_LABELS.map((l, i) => {
+  const ai = activeIndex(), ok = cleared();
+  const entry = `<li class="${ok ? "done" : ""}"><button type="button" class="step entry ${ok ? "done" : "current"} ${view === -1 ? "viewing" : ""}" data-step="-1" title="Checkpoint 00: spy check" aria-label="Checkpoint: spy check${ok ? " (cleared)" : ""}"><span class="n">${ok ? ico("check", 2.6) : ico("shield")}</span><span class="l">Entry</span></button></li>`;
+  $("#steps").innerHTML = entry + STEP_LABELS.map((l, i) => {
     const done = i < 5 ? S.done[i] : S.evolved;
-    const current = i < 5 ? i === ai : S.evolved;
+    const current = ok && (i < 5 ? i === ai : S.evolved);
     const open = done || current;
     const st = current && !done ? "current" : done ? "done" : "locked";
     const mark = done ? ico("check", 2.6) : i === 5 ? ico("star") : "0" + (i + 1);
     return `<li class="${done ? "done" : ""}"><button type="button" class="step ${st} ${i === view ? "viewing" : ""}" data-step="${i}" ${open ? "" : 'aria-disabled="true"'} aria-label="${i < 5 ? "Quest " + (i + 1) + ": " : ""}${l}${st === "locked" ? " (locked)" : ""}"><span class="n">${mark}</span><span class="l">${l}</span></button></li>`;
   }).join("");
   $$("#steps .step").forEach(b => b.addEventListener("click", () => {
-    const i = +b.dataset.step; const done = i < 5 ? S.done[i] : S.evolved; const current = i < 5 && i === activeIndex();
+    const i = +b.dataset.step;
+    if (i === -1) { sfx("sfx_select", .7); setView(-1); return; }
+    const done = i < 5 ? S.done[i] : S.evolved; const current = cleared() && i < 5 && i === activeIndex();
     if (!done && !current) { sfx("sfx_nope", .6); return; }
     sfx("sfx_select", .7); setView(i);
   }));
@@ -934,7 +999,9 @@ const journeyHTML = () => `<section class="journey">
 function renderStage() {
   const st = $("#stage"), ai = activeIndex();
   let html;
-  if (view === 5 && S.evolved) html = passView();
+  if (!cleared()) view = -1;
+  if (view === -1) html = cleared() ? gateReview() : gateView();
+  else if (view === 5 && S.evolved) html = passView();
   else if (view < 5 && S.done[view]) html = head(view, true) + `<div class="review">${summary(view)}</div>${unlock(view)}<div class="actions">${S.evolved ? `<button class="btn btn-amber btn-sm" type="button" data-go="5">Back to your pass ${ico("arrow", 2.2)}</button>` : ai === -1 ? `<button class="btn btn-amber btn-sm" type="button" id="do-evolve">Evolve Proofy ${ico("arrow", 2.2)}</button>` : `<button class="btn btn-amber btn-sm" type="button" data-go="${ai}">Back to quest 0${ai + 1} ${ico("arrow", 2.2)}</button>`}</div>`;
   else { view = ai === -1 ? 4 : ai; html = head(view, false) + body(view); }
   st.innerHTML = `<div class="stage-in">${html}</div>`;
@@ -958,6 +1025,7 @@ function bindStage() {
     $("#dl").addEventListener("click", () => { sfx("sfx_click"); $("#pass").toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "bunker-pass.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); });
     return;
   }
+  if (view === -1) { if (!cleared()) bindGate(); return; }
   if (S.done[view]) return;
   if (view === 0) {
     $$(".cls", root).forEach(b => b.addEventListener("click", () => {
@@ -1109,6 +1177,83 @@ async function evolve() {
   setTimeout(() => { pose = "wave"; renderProofy(); if (S.music) musicStart(); }, 4000);
 }
 $("#evo-skip").addEventListener("click", () => { evoSkip = true; });
+
+/* ------------------------------------------------------------ checkpoint 00: spy check (just for fun, nothing is verified) */
+const gateHead = ok => `<div class="q-head"><span class="qn">Checkpoint 00 · Bunker entrance</span><span class="xpchip ${ok ? "ok" : ""}">${ok ? "✓ Cleared" : "Spy check"}</span><h2>${ok ? "Spy check" : "Halt! Spy check."}</h2></div>`;
+function gateView() {
+  return gateHead(false) + `
+    <p class="task">The bunker is for players. Not bots, not spies, not very convincing fridges. <b>Show your papers</b> and Proofy opens the door.</p>
+    <div id="g-body">
+      <div class="field" style="max-width:360px"><label for="xh">Your X handle</label><div class="xh"><span>@</span><input id="xh" maxlength="40" placeholder="yourhandle" value="${esc(S.xh)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
+      <div class="checks">
+        <a class="chk" id="g-follow" href="https://x.com/intent/follow?screen_name=StarknetGaming" target="_blank" rel="noopener"><span class="bx">${ico("check", 3)}</span><span class="tx"><b>Follow @StarknetGaming</b><small>The bunker's radio: alpha, game nights, new quests.</small></span><span class="xl">${XLOGO}</span></a>
+        <label class="chk" for="g-age"><input type="checkbox" id="g-age"><span class="bx">${ico("check", 3)}</span><span class="tx"><b>My X account is older than 1 month</b><small>Fresh accounts smell like bots. Proofy has a very good nose.</small></span></label>
+      </div>
+      <div class="actions"><button class="btn btn-amber" type="button" id="g-scan" disabled>${ico("shield")} Run the spy check</button><span class="lockchip" id="g-hint">${ico("lock")} Handle, follow and the oath first</span></div>
+    </div>`;
+}
+const gateReview = () => gateHead(true) + `<div class="review">Cleared${S.xh ? ` as <b>@${esc(S.xh)}</b>` : ""}. No trench coat, no fake mustache, no bot smell.</div>
+  <div class="actions"><button class="btn btn-amber btn-sm" type="button" data-go="${S.evolved ? 5 : activeIndex() === -1 ? 4 : activeIndex()}">${S.evolved ? "Back to your pass" : "Back to the quests"} ${ico("arrow", 2.2)}</button></div>`;
+const parseHandle = v => { v = String(v || "").trim(); const m = v.match(/(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})/i); if (m) v = m[1]; return v.replace(/^@+/, ""); };
+const okHandle = h => /^[A-Za-z0-9_]{1,15}$/.test(h);
+function bindGate() {
+  const inp = $("#xh"), fol = $("#g-follow"), age = $("#g-age"), btn = $("#g-scan"), hint = $("#g-hint");
+  const upd = () => {
+    const h = parseHandle(inp.value), ready = okHandle(h) && S.gateFollow && age.checked;
+    btn.disabled = !ready; hint.hidden = ready;
+    inp.closest(".xh").classList.toggle("bad", !!inp.value.trim() && !okHandle(h));
+    fol.classList.toggle("on", !!S.gateFollow); age.closest(".chk").classList.toggle("on", age.checked);
+  };
+  inp.addEventListener("input", () => { S.xh = parseHandle(inp.value); save(); upd(); });
+  inp.addEventListener("blur", () => { const h = parseHandle(inp.value); if (h !== inp.value.trim()) inp.value = h; });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !btn.disabled) btn.click(); });
+  fol.addEventListener("click", () => { S.gateFollow = true; save(); sfx("sfx_select"); setTimeout(upd, 250); say(null, "Tuned in to the bunker radio. Smart move."); });
+  age.addEventListener("change", () => { sfx(age.checked ? "sfx_select" : "sfx_click", .7); upd(); if (age.checked) say(null, "Pinky promise accepted. I'll still sniff around."); });
+  btn.addEventListener("click", () => runSpyCheck(parseHandle(inp.value)));
+  upd();
+}
+async function runSpyCheck(h) {
+  const box = $("#g-body"); if (!box || !okHandle(h)) return;
+  S.xh = h; save(); seq++;
+  box.innerHTML = `<div class="scan">
+      <div class="idcard" id="g-card"><div class="id-top"><span>Bunker ID</span><span>No. ${1000 + Math.floor(Math.random() * 9000)}</span></div>
+        <div class="id-face">${ico("user")}</div><div class="id-h">@${esc(h)}</div>
+        <div class="id-row"><span>Clearance</span><b id="g-cl">Pending</b></div><i class="laser"></i><div class="stamp">Access<br>granted</div></div>
+      <ol class="log" id="g-log" aria-live="polite"></ol>
+    </div>`;
+  const log = $("#g-log"), card = $("#g-card"), alive = () => log.isConnected;
+  say(null, "Hold still. Scanning for spies…"); wiggle();
+  const steps = [
+    [`Scanning @${h} for trench coats`, "none found"],
+    ["Counting your account's tree rings", "old enough"],
+    ["Checking for fake mustaches", "1 mustache detected", "it's real, carry on"],
+    ["Sniffing for bots", "smells human"],
+    ["Tuning in to @StarknetGaming", "signal locked"],
+    ["Asking Proofy's grandma", "she approves"]
+  ];
+  for (const [q, a, fix] of steps) {
+    if (!alive()) return;
+    const li = document.createElement("li"); li.innerHTML = `<span class="q">${esc(q)}<i class="dots"></i></span><span class="a"></span>`; log.appendChild(li);
+    if (innerWidth <= 900) li.scrollIntoView({ block: "nearest", behavior: RM ? "auto" : "smooth" });
+    sfx("sfx_tx", .3); await wait(RM ? 120 : 650); if (!alive()) return;
+    const out = $(".a", li);
+    if (fix) {
+      li.classList.add("alarm"); out.textContent = "⚠ " + a; sfx("sfx_nope"); card.classList.add("shake"); say(null, "Wait… a MUSTACHE?!");
+      await wait(RM ? 200 : 1300); if (!alive()) return;
+      card.classList.remove("shake"); li.classList.remove("alarm"); out.textContent = fix; say(null, "Oh. It's real. Nice mustache, carry on.");
+    } else out.textContent = a;
+    li.classList.add("ok"); sfx("sfx_select", .45); await wait(RM ? 80 : 280);
+  }
+  if (!alive()) return;
+  $("#g-cl").textContent = "Granted"; card.classList.add("granted"); sfx("sfx_badge"); setTimeout(() => sfx("sfx_reveal", .7), 160);
+  const r = card.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, 90);
+  S.cleared = true; if (!S.nick) S.nick = h.slice(0, 16); save(); renderSteps();
+  await say(null, `You're clean, @${h}. Welcome to the bunker!`);
+  await wait(RM ? 200 : 700); if (!alive()) return;
+  if (doneCount() === 0) startRun();
+  renderHud(); setView(0);
+  const my = seq; sayThen(["q1"], () => my === seq);
+}
 
 /* ------------------------------------------------------------ leaderboard (/api/quest) */
 const API = "/api/quest";
@@ -1292,8 +1437,9 @@ $("#proofy").addEventListener("click", () => {
 });
 $("#reset").addEventListener("click", () => {
   if (!confirm("Start over? Your quest progress in this browser will be reset.")) return;
-  const keep = { sound: S.sound, music: S.music }; S = Object.assign(blank(), keep); save(); pose = "wave"; seq++;
-  renderAll(); say("intro"); musicStart(); startRun();
+  const keep = { sound: S.sound, music: S.music, cleared: S.cleared || cleared(), xh: S.xh, gateFollow: S.gateFollow };
+  S = Object.assign(blank(), keep); save(); pose = "wave"; seq++;
+  renderAll(); say("intro"); musicStart(); if (cleared()) startRun();
 });
 document.addEventListener("click", e => { const b = e.target.closest(".btn,.link-btn"); if (b && !b.matches("[data-done],[data-proof],#send-move,#dl,#share-pass,#share-tg,#gate-on,#gate-off")) sfx("sfx_click", .6); }, true);
 
@@ -1301,9 +1447,9 @@ function startExperience(withSound) {
   S.sound = withSound ? "on" : "off"; save(); $("#gate").hidden = true; renderSnd();
   if (withSound) { audioInit(); sfx("sfx_select"); musicStart(); }
   const n = doneCount(), ai = activeIndex();
-  if (n === 0) startRun();   // the leaderboard clock starts with the first quest session
+  if (n === 0 && cleared()) startRun();   // the leaderboard clock starts with the first quest session (after the spy check)
   if (!S.evolved && ai === -1) { setTimeout(evolve, 500); return; }   // all quests done but the evolution never ran
-  const keys = S.evolved ? ["done_back"] : n === 0 ? ["intro", "q1"] : ai === -1 ? ["back"] : ["back", ["q1", "q2", "q3", "q4", "q5"][ai]];
+  const keys = S.evolved ? ["done_back"] : !cleared() ? ["intro", "gate_hi"] : n === 0 ? ["intro", "q1"] : ai === -1 ? ["back"] : ["back", ["q1", "q2", "q3", "q4", "q5"][ai]];
   const my = seq; setTimeout(() => sayThen(keys, () => my === seq), 350);
 }
 $("#gate-on").addEventListener("click", () => startExperience(true));
