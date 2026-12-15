@@ -1365,10 +1365,19 @@ function lbLine() {
 }
 function updateShare() {
   const a = $("#share-pass"), b = $("#share-tg"); if (!a || !b) return;
-  const g = S.game ? S.game.name : "Starknet", d = LB.data, m = d && d.me;
-  const brag = m ? (d.total >= 5 && m.pct >= 50 ? ` Faster than ${m.pct}% of players ⚡` : ` Done in ${fmtT(m.s)} ⚡`) : "";
-  const msg = `I helped Proofy evolve into 2.0 🧬 and started playing ${g} on #Starknet 🎮${brag} Your turn 👇`;
-  a.href = `https://x.com/intent/tweet?text=${encodeURIComponent(msg + " via @StarknetGaming")}&url=${encodeURIComponent(SHARE_URL)}`;
+  const d = LB.data, m = d && d.me, cls = CLASSES.find(c => c.id === S.cls);
+  const lines = [
+    "Proofy just evolved into 2.0 and I helped 🧬",
+    "",
+    "✅ Passed the bunker spy check",
+    "✅ Cleared all 5 quests" + (cls ? ` as a ${cls.name}` : ""),
+    S.game ? `🎮 First Starknet game: ${S.game.name}` : "🎮 Played my first Starknet game",
+    m ? (d.total >= 5 && m.pct >= 50 ? `⚡ Faster than ${m.pct}% of players (${fmtT(m.s)})` : `⏱ My time: ${fmtT(m.s)}`) : null,
+    "",
+    m ? "Think you can beat me? 👇" : "Your turn 👇"
+  ].filter(l => l !== null);
+  const msg = lines.join("\n");
+  a.href = `https://x.com/intent/tweet?text=${encodeURIComponent(msg + "\n\n@StarknetGaming #Starknet\n")}&url=${encodeURIComponent(SHARE_URL)}`;
   b.href = `https://t.me/share/url?url=${encodeURIComponent(SHARE_URL)}&text=${encodeURIComponent(msg)}`;
 }
 
