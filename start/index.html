@@ -801,7 +801,7 @@ function body(i) {
     <p class="task" style="margin-top:14px">Want tokens anyway? Bring them in:</p>
     <div class="fuel">
       <div class="opt"><b>Bridge in</b><span class="d">Bring funds from Ethereum and other chains.</span><a href="https://app.avnu.fi/en/buy" target="_blank" rel="noopener">avnu bridge ${ico("ext")}</a><a href="https://layerswap.io/app" target="_blank" rel="noopener">Layerswap ${ico("ext")}</a><a href="https://starkgate.starknet.io/" target="_blank" rel="noopener">StarkGate ${ico("ext")}</a></div>
-      <div class="opt"><b>Swap</b><span class="d">Trade tokens on Starknet at the best route.</span><a href="https://app.avnu.fi/en/buy" target="_blank" rel="noopener">avnu ${ico("ext")}</a></div>
+      <div class="opt"><b>Swap</b><span class="d">Trade tokens on Starknet: avnu finds the best route, or swap directly on the Ekubo DEX.</span><a href="https://app.avnu.fi/en/buy" target="_blank" rel="noopener">avnu ${ico("ext")}</a><a href="https://ekubo.org/swap" target="_blank" rel="noopener">Ekubo DEX ${ico("ext")}</a></div>
       <div class="opt"><b>Check my STRK</b><span class="d">${S.addr ? "Read your STRK balance onchain." : "Add your address in quest 02 to read your balance."}</span>${S.addr ? '<button class="link-btn" type="button" id="chk-bal" style="text-align:left;color:var(--amber);text-decoration:none;padding:0">Check balance (+10 XP)</button><span class="res" id="bal-res"></span>' : ""}</div>
     </div>
     ${unlock(2)}
