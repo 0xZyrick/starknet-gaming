@@ -308,6 +308,79 @@ footer a{color:var(--ink-2);text-decoration:none}
 }
 @media (max-width:430px){.xpm .ln{display:none}}
 @media (max-width:380px){.classes{grid-template-columns:1fr}}
+
+/* leaderboard + journey (after the pass) */
+.lb,.journey{margin-top:22px;padding:18px;border-radius:20px;border:1px solid var(--line-2)}
+.lb{background:linear-gradient(180deg,rgba(243,154,92,.06),rgba(255,255,255,.015) 40%)}
+.lb .qn,.journey .qn{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.lb h3,.journey h3{margin-top:3px;font-family:var(--f-display);font-weight:800;font-size:clamp(21px,2.2vw,26px);letter-spacing:-.025em;line-height:1.1}
+.lb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.lb-tabs{display:flex;gap:3px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+.lb-tabs button{height:32px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--ink-3);font-family:var(--f-display);font-weight:600;font-size:13px;transition:background .25s,color .25s}
+.lb-tabs button:hover{color:var(--ink)}
+.lb-tabs button[aria-selected="true"]{background:rgba(243,154,92,.18);color:var(--amber-2)}
+.lb-stats{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.st{padding:12px 13px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);min-height:88px;animation:rowIn .5s var(--ease) both}
+.st small{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.st b{display:block;margin-top:6px;font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1}
+.st em{display:block;margin-top:4px;font-style:normal;font-size:12px;color:var(--ink-3)}
+.st.hot{border-color:rgba(243,154,92,.5);background:radial-gradient(120% 120% at 0% 0%,rgba(243,154,92,.16),rgba(243,154,92,.04))}
+.st.hot b{background:var(--grad-amber);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lb-list{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:5px;counter-reset:none}
+.lb-list li{display:grid;grid-template-columns:32px minmax(0,1fr) auto 62px;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid transparent;animation:rowIn .5s var(--ease) both;animation-delay:calc(var(--i) * 45ms);transition:background .2s,border-color .2s,transform .25s var(--spring)}
+.lb-list li:hover{background:rgba(255,255,255,.06);transform:translateX(3px)}
+.lb-list .r{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3);background:rgba(255,255,255,.04)}
+.lb-list li[data-top] .r{color:#1a0f07;font-weight:600}
+.lb-list li[data-top="1"] .r{background:var(--grad-amber);box-shadow:0 0 14px rgba(243,154,92,.5)}
+.lb-list li[data-top="2"] .r{background:linear-gradient(90deg,#f4f4f6,#a9abb3)}
+.lb-list li[data-top="3"] .r{background:linear-gradient(90deg,#f1c7a4,#b8734a)}
+.lb-list .who{min-width:0}
+.lb-list .who b{display:block;font-family:var(--f-display);font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-list .who small{display:block;font-size:11.5px;color:var(--ink-3)}
+.lb-list .xp,.lb-list .tm{font-family:var(--f-mono);font-size:12px;color:var(--ink-2);text-align:right;transition:color .3s}
+.lb-list[data-tab="xp"] .xp,.lb-list[data-tab="time"] .tm{color:var(--amber)}
+.lb-list li.me{border-color:rgba(243,154,92,.6);background:rgba(243,154,92,.11)}
+.lb-list li.me .who b::after{content:"YOU";margin-left:8px;font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;padding:2px 6px;border-radius:999px;background:var(--grad-amber);color:#1a0f07;vertical-align:2px}
+.lb-list li.gap{display:block;background:none;padding:0;text-align:center;color:var(--ink-3);letter-spacing:.4em;line-height:1}
+.lb-foot{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2)}
+.lb-foot b{color:var(--ink)}
+.lb-foot .live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3)}
+.lb-foot .live i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live);animation:blink 1.6s steps(1) infinite}
+.lb-rename{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}
+.lb-rename input{height:38px;flex:1 1 180px;max-width:260px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);padding:0 13px;font-size:15px;outline:none}
+.lb-rename input:focus{border-color:rgba(243,154,92,.7)}
+.lb-empty,.lb-note{margin-top:14px;display:flex;gap:11px;align-items:flex-start;padding:14px;border-radius:15px;border:1px dashed var(--line-2);color:var(--ink-2);font-size:14px}
+.lb-empty svg{width:17px;height:17px;flex:none;color:var(--amber);margin-top:2px}
+.lb-empty b{color:var(--ink)}
+.lb-note{border-style:solid;align-items:center;flex-wrap:wrap}
+.skel{border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.03) 20%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.03) 80%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.lb-list .skel{height:46px}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}}
+.journey{border-color:rgba(155,123,255,.32);background:radial-gradient(90% 140% at 100% 0%,rgba(128,41,122,.24),transparent 60%),rgba(255,255,255,.02)}
+.journey p{margin-top:7px;color:var(--ink-2);font-size:14.5px;max-width:580px}
+.soon{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.sq{position:relative;overflow:hidden;padding:14px 13px;border-radius:15px;border:1px dashed rgba(155,123,255,.38);background:rgba(155,123,255,.05);display:flex;flex-direction:column;gap:3px}
+.sq::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(201,182,255,.14) 50%,transparent 65%);transform:translateX(-110%);animation:sweep 3.6s var(--ease) infinite;animation-delay:calc(var(--i) * .5s);pointer-events:none}
+@keyframes sweep{55%,100%{transform:translateX(110%)}}
+.sq .lk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(155,123,255,.15);color:#c9b6ff;margin-bottom:6px}
+.sq .lk svg{width:15px;height:15px}
+.sq .n{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.sq b{font-family:var(--f-display);font-size:16px;letter-spacing:.02em;color:var(--ink-2)}
+.chip.soon{color:#c9b6ff;align-self:flex-start;margin-top:8px;white-space:nowrap;flex:none}
+@media (max-width:620px){
+  .lb,.journey{padding:14px}
+  .lb-stats{gap:6px}
+  .st{padding:10px;min-height:0}
+  .st b{font-size:22px}
+  .st em{font-size:11px}
+  .lb-list li{grid-template-columns:28px minmax(0,1fr) auto 50px;gap:8px;padding:7px 9px}
+  .soon{grid-template-columns:1fr}
+  .sq{flex-direction:row;align-items:center;gap:10px}
+  .sq .lk{margin:0}
+  .sq b{flex:1}
+  .chip.soon{margin:0;align-self:center}
+}
 @keyframes nudge{0%{box-shadow:0 0 0 0 rgba(243,154,92,.6)}70%,100%{box-shadow:0 0 0 14px rgba(243,154,92,0)}}
 .btn.nudge{animation:nudge 1.5s ease-out .4s 4}
 @media (prefers-reduced-motion:reduce){
@@ -493,7 +566,8 @@ const LINES = {
   poke3: "I run on STARK proofs and good vibes.",
   back: "Welcome back! Let's keep evolving.",
   done_back: "Proofy 2.0 reporting for duty. Your Bunker Pass is right here!",
-  share_nudge: "Now flex it. Share your pass with the bunker!"
+  share_nudge: "Now flex it. Share your pass with the bunker!",
+  thanks: "Thanks for getting to know us! This is only the beginning. New quests are coming soon."
 };
 const LINE_ID = { intro: "v_intro", q1: "v_q1", q1_done: "v_q1_done", q2: "v_q2", q2_done: "v_q2_done", q3: "v_q3", q3_done: "v_q3_done", q4: "v_q4", q4_done: "v_q4_done", q5: "v_q5", evolve: "v_evolve", evolved: "v_evolved", poke1: "v_poke1", poke2: "v_poke2", poke3: "v_poke3" };
 const FALLBACK_GAMES = [
@@ -519,7 +593,7 @@ const WALLETS = [
 
 /* ------------------------------------------------------------ state */
 const KEY = "sg-start-v1";
-const blank = () => ({ done: [false, false, false, false, false], bonus: {}, cls: null, nick: "", game: null, evolved: false, addr: "", demo: false, sound: null, music: true });
+const blank = () => ({ done: [false, false, false, false, false], bonus: {}, cls: null, nick: "", game: null, evolved: false, addr: "", demo: false, sound: null, music: true, run: null, t0: null, t1: null, ranked: false });
 let S = Object.assign(blank(), store.get(KEY, {}));
 const save = () => store.set(KEY, S);
 const doneCount = () => S.done.filter(Boolean).length;
@@ -838,12 +912,25 @@ function passView() {
     <p class="task">Proofy evolved, thanks to you. <b>Now share your pass</b> and bring a friend into the bunker.</p>
     <div class="actions" style="margin:14px 0 16px"><a class="btn btn-amber nudge" id="share-pass" target="_blank" rel="noopener">${XLOGO} Share on X</a><a class="btn btn-ghost" id="share-tg" target="_blank" rel="noopener">${ico("plane")} Share on Telegram</a><button class="btn btn-ghost" type="button" id="dl">Download pass</button></div>
     <canvas class="pass" id="pass" width="1200" height="630" aria-label="Your Bunker Pass"></canvas>
+    ${lbHTML()}
+    ${journeyHTML()}`;
+}
+const lbHTML = () => `<section class="lb" id="lb" aria-live="polite">
+    <div class="lb-head"><div><span class="qn">Leaderboard · live</span><h3>How you stack up</h3></div>
+      <div class="lb-tabs" role="tablist" aria-label="Sort the leaderboard"><button type="button" role="tab" data-tab="xp" aria-selected="${LB.tab === "xp"}">Top players</button><button type="button" role="tab" data-tab="time" aria-selected="${LB.tab === "time"}">Fastest</button></div></div>
+    <div id="lb-body"></div>
+  </section>`;
+const journeyHTML = () => `<section class="journey">
+    <span class="qn" id="j-thanks">Thank you${S.nick ? ", " + esc(S.nick) : ""}</span>
+    <h3>Your journey is only beginning.</h3>
+    <p>Thanks for getting to know Starknet Gaming and Proofy. This was just the first chapter: new quests are already on the way.</p>
+    <div class="soon">${[6, 7, 8].map((n, i) => `<div class="sq" style="--i:${i}"><span class="lk">${ico("lock")}</span><span class="n">Quest 0${n}</span><b>Classified</b><span class="chip soon">Coming soon</span></div>`).join("")}</div>
     <div class="next">
-      <a href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener"><span>Join the bunker<small>Game nights, AMAs, alpha</small></span>${ico("arrow")}</a>
+      <a href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener"><span>Get new quests first<small>Join the bunker on Telegram</small></span>${ico("arrow")}</a>
       <a href="../#games"><span>Explore every game<small>The full Starknet registry</small></span>${ico("arrow")}</a>
       <a href="../analytics/"><span>By the numbers<small>Onchain activity per game</small></span>${ico("arrow")}</a>
-    </div>`;
-}
+    </div>
+  </section>`;
 function renderStage() {
   const st = $("#stage"), ai = activeIndex();
   let html;
@@ -865,11 +952,9 @@ function bindStage() {
   $$("[data-done]", root).forEach(b => b.addEventListener("click", () => complete(+b.dataset.done, b)));
   if (view === 5 && S.evolved) {
     drawPass();
-    const g = S.game ? S.game.name : "Starknet";
-    const msg = `I helped Proofy evolve into 2.0 🧬 and started playing ${g} on #Starknet 🎮 Your turn 👇`;
-    $("#share-pass").href = `https://x.com/intent/tweet?text=${encodeURIComponent(msg + " via @StarknetGaming")}&url=${encodeURIComponent(SHARE_URL)}`;
-    $("#share-tg").href = `https://t.me/share/url?url=${encodeURIComponent(SHARE_URL)}&text=${encodeURIComponent(msg)}`;
+    updateShare();
     $$("#share-pass,#share-tg", root).forEach(a => a.addEventListener("click", () => sfx("sfx_click")));
+    initLb();
     $("#dl").addEventListener("click", () => { sfx("sfx_click"); $("#pass").toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "bunker-pass.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); });
     return;
   }
@@ -925,6 +1010,7 @@ function complete(i, el) {
       if (my === seq && !S.done[4]) say(keys[1]);
     }, 600);
   } else {
+    finishRun();               // the server clocks the finish now, the board is ready after the evolution
     setTimeout(evolve, 650);   // proof confirmed: evolve right away, sharing comes on the pass
   }
 }
@@ -1014,12 +1100,132 @@ async function evolve() {
   S.evolved = true; save(); pose = "party"; renderProofy(); renderHud();
   confetti(innerWidth * .28, innerHeight * .62, 120, 1.3); confetti(innerWidth * .72, innerHeight * .62, 120, 1.3);
   $("#evo-k").textContent = "Evolution complete"; $("#evo-t").textContent = "Proofy evolved into Proofy 2.0!";
-  pv.then(() => wait(250)).then(() => say("evolved")).then(ok => { if (ok) return wait(300).then(() => say("share_nudge")); });
+  pv.then(() => wait(250)).then(() => say("evolved"))
+    .then(ok => ok && wait(300).then(() => say("share_nudge")))
+    .then(ok => ok && finishRun().then(() => wait(300)).then(lbLine))
+    .then(ok => ok && wait(300).then(() => say("thanks")));
   await wait(evoSkip ? 600 : 3200); ov.hidden = true; evolving = false;
   setView(5);
   setTimeout(() => { pose = "wave"; renderProofy(); if (S.music) musicStart(); }, 4000);
 }
 $("#evo-skip").addEventListener("click", () => { evoSkip = true; });
+
+/* ------------------------------------------------------------ leaderboard (/api/quest) */
+const API = "/api/quest";
+const LB = { data: null, err: null, tab: "xp", at: 0, animated: false };
+const runId = () => (S.run || "").split(".")[1] || "";
+const clsName = c => (CLASSES.find(x => x.id === c) || {}).name || "Player";
+const fmtT = s => {
+  if (s == null || !isFinite(s)) return "–"; s = Math.max(0, Math.round(s));
+  if (s >= 86400) return `${Math.floor(s / 86400)}d ${Math.floor(s % 86400 / 3600)}h`;
+  if (s >= 3600) return `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+async function api(body) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const url = body ? API : API + (S.ranked && runId() ? "?me=" + encodeURIComponent(runId()) : "");
+    const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal } : { cache: "no-store", signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "http_" + r.status); e.code = j.error || "http_" + r.status; throw e; }
+    return j;
+  } finally { clearTimeout(t); }
+}
+function setBoard(j) { LB.data = j; LB.err = null; LB.at = Date.now(); }
+async function startRun() {
+  S.t0 = Date.now(); S.t1 = null; S.run = null; S.ranked = false; save();
+  LB.data = null; LB.err = null; LB.at = 0; LB.animated = false;
+  try { const j = await api({ action: "start" }); if (j.run && !S.evolved) { S.run = j.run; save(); } } catch {}
+}
+let finishP = null;
+function finishRun() {
+  if (S.t0 && !S.t1) { S.t1 = Date.now(); save(); }
+  if (!S.run || S.ranked) return Promise.resolve();
+  if (!finishP) finishP = api({ action: "finish", run: S.run, nick: S.nick, xp: xpTotal(), cls: S.cls })
+    .then(j => { setBoard(j); S.ranked = true; save(); })
+    .catch(e => { LB.err = e.code || "network"; if (["too_fast", "expired", "bad_run", "bad_xp"].includes(e.code)) { S.run = null; save(); } })
+    .finally(() => { finishP = null; });
+  return finishP;
+}
+async function loadBoard() {
+  if (S.run && !S.ranked) { await finishRun(); if (S.ranked) return; }
+  if (LB.data && Date.now() - LB.at < 20000) return;
+  try { setBoard(await api()); } catch (e) { LB.err = e.code || "network"; }
+}
+async function initLb() {
+  if (!$("#lb")) return;
+  $$("#lb [data-tab]").forEach(b => b.addEventListener("click", () => {
+    if (LB.tab === b.dataset.tab) return;
+    LB.tab = b.dataset.tab; sfx("sfx_select", .6);
+    $$("#lb [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b)); renderLb();
+  }));
+  renderLb();
+  const before = LB.at; await loadBoard();
+  if ($("#lb") && LB.at !== before || !LB.data) { renderLb(); updateShare(); }
+}
+function renderLb() {
+  const box = $("#lb-body"); if (!box) return;
+  const d = LB.data, me = d && d.me;
+  const localSec = S.t0 && S.t1 ? (S.t1 - S.t0) / 1000 : null;
+  if (!d) {
+    box.innerHTML = !LB.err
+      ? `<div class="lb-stats">${'<div class="st skel"></div>'.repeat(3)}</div><div class="lb-list">${'<div class="skel"></div>'.repeat(4)}</div>`
+      : `<div class="lb-empty">${ico("spark")}<div><b>The leaderboard is warming up.</b>${localSec ? ` Your time this run: <b>${fmtT(localSec)}</b>.` : ""} Your spot will show up here soon.</div></div>`;
+    return;
+  }
+  const total = d.total, anim = !!(me && !LB.animated && !RM); if (me) LB.animated = true;
+  let stats = "";
+  if (me) stats = `<div class="lb-stats">
+      <div class="st" style="--i:0"><small>Your time</small><b>${fmtT(me.s)}</b><em>quest 01 to evolution</em></div>
+      ${total < 5 ? `<div class="st hot" style="--i:1"><small>Pioneer</small><b>First ${total}</b><em>players to finish</em></div>`
+        : me.pct >= 10 ? `<div class="st hot" style="--i:1"><small>Faster than</small><b><span class="cnt" data-to="${me.pct}">${anim ? 0 : me.pct}</span>%</b><em>of players</em></div>`
+        : `<div class="st hot" style="--i:1"><small>Speed rank</small><b>#${me.rankTime}</b><em>of ${total} players</em></div>`}
+      <div class="st" style="--i:2"><small>Your rank</small><b>#${me.rank}</b><em>of ${total} · XP, then time</em></div>
+    </div>`;
+  else if (S.evolved && !S.run) stats = `<div class="lb-note">${S.t0 ? "This run wasn't ranked." : "Your run started before the leaderboard opened."}<button class="link-btn" type="button" id="lb-again">Start over for a ranked time</button></div>`;
+  const list = d.top[LB.tab] || [];
+  const li = (p, r, i) => `<li class="${p.me ? "me" : ""}"${r <= 3 ? ` data-top="${r}"` : ""} style="--i:${i}"><span class="r">${r}</span><span class="who"><b>${esc(p.n)}</b><small>${esc(clsName(p.c))}</small></span><span class="xp">${p.x} XP</span><span class="tm">${fmtT(p.s)}</span></li>`;
+  const extra = me && !list.some(p => p.me) ? `<li class="gap" aria-hidden="true">···</li>` + li({ ...me, c: S.cls, me: true }, LB.tab === "xp" ? me.rank : me.rankTime, list.length + 1) : "";
+  const anon = me && me.n === "anon";
+  box.innerHTML = stats
+    + (list.length ? `<ol class="lb-list" data-tab="${LB.tab}">${list.map((p, i) => li(p, i + 1, i)).join("")}${extra}</ol>` : `<div class="lb-empty">${ico("spark")}<div><b>No finishers yet.</b> Be the first name on the board!</div></div>`)
+    + `<div class="lb-foot">${me ? (anon ? `<span>You're on the board as <b>anon</b>.</span><button class="btn btn-amber btn-sm" type="button" id="lb-edit">Add your nickname</button>` : `<span>Playing as <b>${esc(me.n)}</b></span><button class="link-btn" type="button" id="lb-edit">Change name</button>`) : ""}<span class="live"><i></i>${total} ${total === 1 ? "player" : "players"} finished</span></div>`;
+  const ed = $("#lb-edit"); if (ed) ed.addEventListener("click", openRename);
+  const ag = $("#lb-again"); if (ag) ag.addEventListener("click", () => $("#reset").click());
+  if (anim) $$(".cnt", box).forEach(el => { const to = +el.dataset.to, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+}
+function openRename() {
+  const foot = $(".lb-foot"), me = LB.data && LB.data.me; if (!foot || !me) return;
+  foot.innerHTML = `<form class="lb-rename" id="lb-form"><input id="lb-nick" maxlength="16" placeholder="Your nickname" value="${esc(me.n === "anon" ? S.nick : me.n)}" autocomplete="nickname" aria-label="Your nickname on the leaderboard"><button class="btn btn-amber btn-sm" type="submit">Save</button><button class="link-btn" type="button" id="lb-cancel">Cancel</button><span class="res" id="lb-res" style="margin:0"></span></form>`;
+  const inp = $("#lb-nick"); inp.focus(); inp.select();
+  $("#lb-cancel").addEventListener("click", () => renderLb());
+  $("#lb-form").addEventListener("submit", async e => {
+    e.preventDefault(); const nick = inp.value.trim().slice(0, 16), res = $("#lb-res");
+    if (nick.length < 2) { res.className = "res warn"; res.textContent = "At least 2 characters."; sfx("sfx_nope"); return; }
+    res.className = "res"; res.textContent = "Saving…";
+    try {
+      const j = await api({ action: "name", run: S.run, nick }); setBoard(j);
+      if (j.me && j.me.n !== "anon") { S.nick = j.me.n; save(); }
+      renderLb(); drawPass(); updateShare(); sfx("sfx_xp", .7);
+      const th = $("#j-thanks"); if (th) th.textContent = "Thank you" + (S.nick ? ", " + S.nick : "");
+      say(null, j.me && j.me.n !== "anon" ? `Nice to meet you, ${j.me.n}! You're on the board.` : "Hmm, pick another name.");
+    } catch { res.className = "res warn"; res.textContent = "Couldn't save right now. Try again."; }
+  });
+}
+function lbLine() {
+  const d = LB.data, m = d && d.me; if (!m) return Promise.resolve(true);
+  return say(null, d.total < 5 ? `You're one of the first ${d.total} players to finish. Legend!`
+    : m.pct >= 50 ? `Faster than ${m.pct}% of players! You're on the leaderboard.` : "You're on the leaderboard! Check it out below the pass.");
+}
+function updateShare() {
+  const a = $("#share-pass"), b = $("#share-tg"); if (!a || !b) return;
+  const g = S.game ? S.game.name : "Starknet", d = LB.data, m = d && d.me;
+  const brag = m ? (d.total >= 5 && m.pct >= 50 ? ` Faster than ${m.pct}% of players ⚡` : ` Done in ${fmtT(m.s)} ⚡`) : "";
+  const msg = `I helped Proofy evolve into 2.0 🧬 and started playing ${g} on #Starknet 🎮${brag} Your turn 👇`;
+  a.href = `https://x.com/intent/tweet?text=${encodeURIComponent(msg + " via @StarknetGaming")}&url=${encodeURIComponent(SHARE_URL)}`;
+  b.href = `https://t.me/share/url?url=${encodeURIComponent(SHARE_URL)}&text=${encodeURIComponent(msg)}`;
+}
 
 /* ------------------------------------------------------------ Bunker Pass */
 function loadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
@@ -1087,7 +1293,7 @@ $("#proofy").addEventListener("click", () => {
 $("#reset").addEventListener("click", () => {
   if (!confirm("Start over? Your quest progress in this browser will be reset.")) return;
   const keep = { sound: S.sound, music: S.music }; S = Object.assign(blank(), keep); save(); pose = "wave"; seq++;
-  renderAll(); say("intro"); musicStart();
+  renderAll(); say("intro"); musicStart(); startRun();
 });
 document.addEventListener("click", e => { const b = e.target.closest(".btn,.link-btn"); if (b && !b.matches("[data-done],[data-proof],#send-move,#dl,#share-pass,#share-tg,#gate-on,#gate-off")) sfx("sfx_click", .6); }, true);
 
@@ -1095,6 +1301,7 @@ function startExperience(withSound) {
   S.sound = withSound ? "on" : "off"; save(); $("#gate").hidden = true; renderSnd();
   if (withSound) { audioInit(); sfx("sfx_select"); musicStart(); }
   const n = doneCount(), ai = activeIndex();
+  if (n === 0) startRun();   // the leaderboard clock starts with the first quest session
   if (!S.evolved && ai === -1) { setTimeout(evolve, 500); return; }   // all quests done but the evolution never ran
   const keys = S.evolved ? ["done_back"] : n === 0 ? ["intro", "q1"] : ai === -1 ? ["back"] : ["back", ["q1", "q2", "q3", "q4", "q5"][ai]];
   const my = seq; setTimeout(() => sayThen(keys, () => my === seq), 350);
