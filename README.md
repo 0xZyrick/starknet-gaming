@@ -53,6 +53,7 @@ Brand assets live in `assets/brand/`:
 - `prefers-reduced-motion` support: animations, the canvas and orbit motion stop.
 - Open Graph and Twitter Card meta with the branded social card.
 - `/analytics` dashboard with onchain data (see `analytics/pipeline/README.md`).
+- `/start` — **Start playing**: an onboarding quest line where the player helps Proofy evolve from a pixelated v0.1 into Proofy 2.0. Five quests (class, keys, gasless demo, first game pick, proof of play), XP, badges, optional live Starknet checks (account and STRK balance over public RPC), a shareable Bunker Pass, music, sound effects and Proofy's voice (`assets/audio/`, see `assets/audio/manifest.json`; recorded voice lines go in `assets/audio/voice/` and are listed under `voice`).
 
 ## Project Structure
 

@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Start playing — Help Proofy evolve · Starknet Gaming</title>
+<meta name="description" content="Five quick quests from zero to your first onchain game on Starknet. Help Proofy evolve, earn your badges and claim your Bunker Pass.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://starknet-gaming.com/start/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starknet Gaming">
+<meta property="og:url" content="https://starknet-gaming.com/start/">
+<meta property="og:title" content="Start playing — Help Proofy evolve">
+<meta property="og:description" content="Five quick quests from zero to your first onchain game on Starknet.">
+<meta property="og:image" content="https://starknet-gaming.com/assets/brand/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@StarknetGaming">
+<meta name="twitter:title" content="Start playing — Help Proofy evolve">
+<meta name="twitter:description" content="Five quick quests from zero to your first onchain game on Starknet.">
+<meta name="twitter:image" content="https://starknet-gaming.com/assets/brand/social-card.jpg">
+<link rel="icon" href="../assets/brand/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="../assets/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../assets/proofy/v1.png">
+<style>
+:root{
+  --bg:#0a0a0b;--bg-2:#111113;--card:rgba(255,255,255,.03);--card-2:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);
+  --ink:#f2f2f3;--ink-2:rgba(242,242,243,.68);--ink-3:rgba(242,242,243,.44);
+  --amber:#f2c39a;--amber-2:#ffe2c2;--hot:#f39a5c;--live:#7ddca6;--new:#f2c39a;--beta:#b7b3c9;--steel:#8e9098;--violet:#9b7bff;
+  --grad-amber:linear-gradient(90deg,#ffe6c4,#f39a5c);
+  --grad-hot:linear-gradient(180deg,#ffffff 0%,#dcdce1 100%);
+  --f-display:"Inter Tight","Inter",system-ui,-apple-system,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scrollbar-color:#2a2a2e transparent;scroll-behavior:smooth}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:rgba(242,195,154,.25);color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:10px}
+.mono{font-family:var(--f-mono)}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{width:min(1200px,100% - 32px);margin-inline:auto;position:relative}
+.backdrop{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(55% 45% at 85% -5%,rgba(242,195,154,.07),transparent 62%),radial-gradient(50% 50% at -5% 25%,rgba(128,41,122,.12),transparent 62%),radial-gradient(60% 45% at 50% 110%,rgba(120,120,140,.06),transparent 65%),linear-gradient(180deg,#0c0c0e 0%,var(--bg) 40%)}
+.grain{position:fixed;inset:-100%;z-index:90;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 7s steps(9) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-10%,5%)}40%{transform:translate(6%,-12%)}60%{transform:translate(12%,2%)}80%{transform:translate(-12%,4%)}}
+
+/* buttons */
+.btn{--h:48px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:var(--h);padding:0 22px;border-radius:999px;border:1px solid transparent;
+  font-family:var(--f-display);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;transition:transform .45s var(--ease),box-shadow .35s,background .25s,border-color .25s,opacity .25s;overflow:hidden;isolation:isolate}
+.btn svg{width:17px;height:17px;flex:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{color:#0b0b0c;background:var(--grad-hot);box-shadow:0 12px 32px -10px rgba(214,214,220,.34),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn-primary:hover::after{transform:translateX(120%)}
+.btn-amber{color:#1a0f07;background:var(--grad-amber);box-shadow:0 12px 34px -12px rgba(243,154,92,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-ghost{color:var(--ink);background:rgba(255,255,255,.04);border-color:var(--line-2)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.26)}
+.btn-sm{--h:40px;padding:0 16px;font-size:13.5px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.link-btn{background:none;border:0;color:var(--ink-3);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
+.link-btn:hover{color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:999px;font-family:var(--f-mono);font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;background:rgba(10,10,12,.66);border:1px solid var(--line-2);white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.live{color:var(--live)}.chip.new{color:var(--new)}.chip.beta{color:var(--beta)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:60;padding:12px 0}
+.nav-inner{width:min(1240px,100% - 24px);margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:999px;background:rgba(14,14,16,.72);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:700;font-size:15px;white-space:nowrap}
+.brand img{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.nav-links{display:flex;align-items:center;gap:2px;margin-left:auto}
+.nav-links a{font-family:var(--f-display);font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:9px 13px;border-radius:999px}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.snd{display:flex;gap:6px}
+.snd button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.04);display:grid;place-items:center;transition:background .2s,border-color .2s,color .2s}
+.snd button svg{width:18px;height:18px}
+.snd button[aria-pressed="true"]{color:#1a0f07;background:var(--grad-amber);border-color:transparent}
+@media (max-width:760px){.nav-links{display:none}.snd{margin-left:auto}.brand span{display:none}}
+
+/* hero */
+.hero{padding:34px 0 30px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02)}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 12px var(--live)}
+h1{margin-top:22px;font-family:var(--f-display);font-weight:800;font-size:clamp(44px,7vw,84px);line-height:.95;letter-spacing:-.045em}
+h1 .a{background:var(--grad-amber);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
+.lead{margin-top:18px;max-width:560px;font-size:clamp(16px,1.6vw,18px);color:var(--ink-2)}
+.lead b{color:var(--ink);font-weight:600}
+
+.player{margin-top:26px;padding:18px 20px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid var(--line);max-width:560px}
+.player-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.player-top .lvl{font-family:var(--f-display);font-weight:700;font-size:18px}
+.player-top .lvl small{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;margin-right:8px}
+.player-top .xpv{font-family:var(--f-mono);font-size:13px;color:var(--ink-2)}
+.xpbar{margin-top:10px;height:12px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.xpbar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,#80297a,#ee7e42,#ffe2c2);box-shadow:0 0 18px rgba(238,126,66,.5);transition:width 1s var(--ease)}
+.xpbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.6s linear infinite;transform:translateX(-100%)}
+@keyframes shine{to{transform:translateX(100%)}}
+.badges{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.badge{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed rgba(255,255,255,.16);color:rgba(255,255,255,.22);position:relative;transition:all .5s var(--spring)}
+.badge svg{width:20px;height:20px}
+.badge.on{border:1.5px solid transparent;color:#1a0f07;background:var(--grad-amber);box-shadow:0 0 22px rgba(243,154,92,.45)}
+.badge.pop{animation:pop .7s var(--spring)}
+@keyframes pop{0%{transform:scale(.4) rotate(-30deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+.badge .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:8px;background:#18181b;border:1px solid var(--line-2);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .2s}
+.badge:hover .tip{opacity:1}
+.hero-actions{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* evolution chamber */
+.chamber{position:relative;aspect-ratio:1/1;max-width:520px;width:100%;margin-inline:auto}
+.chamber canvas.halo{position:absolute;inset:0;width:100%;height:100%;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:4%;width:92%;height:92%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.2;stroke-linecap:round;transition:stroke .6s,filter .6s}
+.ring .seg{stroke:rgba(255,255,255,.1)}
+.ring .seg.on{stroke:url(#ringGrad);filter:drop-shadow(0 0 6px rgba(243,154,92,.8))}
+.pod{position:absolute;inset:17%;border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(128,41,122,.35),rgba(26,11,46,.55) 55%,rgba(10,10,11,.9) 75%);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 0 60px rgba(238,126,66,.12),0 0 80px rgba(128,41,122,.25);overflow:visible}
+.pod::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);pointer-events:none;opacity:var(--scan,.9);transition:opacity 1s}
+.proofy{--ty:-52%;position:absolute;left:50%;top:50%;width:74%;aspect-ratio:1/1;transform:translate(-50%,var(--ty));cursor:pointer;border:0;background:none;padding:0;animation:float 4.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.proofy canvas,.proofy img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+.proofy img{image-rendering:auto}
+.proofy.v1 canvas{border-radius:50%}
+.proofy:not(.v1){--ty:-57%;width:92%}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.proofy.wiggle{animation:wiggle .6s var(--spring)}
+@keyframes wiggle{0%{transform:translate(-50%,var(--ty)) rotate(0)}25%{transform:translate(-50%,var(--ty)) rotate(-9deg) scale(1.05)}50%{transform:translate(-50%,var(--ty)) rotate(7deg) scale(.97)}75%{transform:translate(-50%,var(--ty)) rotate(-3deg)}100%{transform:translate(-50%,var(--ty))}}
+.chamber.glitch .proofy{animation:glitch .9s steps(2) 1}
+@keyframes glitch{0%{filter:none}10%{transform:translate(-47%,var(--ty));filter:hue-rotate(60deg) brightness(1.6) drop-shadow(-6px 0 0 rgba(255,60,120,.7)) drop-shadow(6px 0 0 rgba(60,200,255,.7))}20%{transform:translate(-53%,var(--ty))}30%{transform:translate(-50%,calc(var(--ty) - 3%));filter:brightness(2.2)}45%{transform:translate(-49%,var(--ty));filter:hue-rotate(-40deg) drop-shadow(5px 0 0 rgba(255,60,120,.7)) drop-shadow(-5px 0 0 rgba(60,200,255,.7))}60%{filter:none;transform:translate(-50%,var(--ty))}100%{filter:none}}
+.ver{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid var(--line-2);white-space:nowrap;color:var(--ink-2)}
+.ver b{color:var(--amber);font-weight:600}
+.energy{position:absolute;right:3%;top:6%;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);padding:6px 10px;border-radius:999px;background:rgba(10,10,12,.8);border:1px solid var(--line)}
+.energy b{color:var(--amber)}
+.hint{position:absolute;left:3%;top:6%;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+.bubble{position:relative;margin:12px auto 0;max-width:460px;padding:14px 16px 14px 16px;border-radius:18px;background:rgba(18,18,21,.92);border:1px solid var(--line-2);box-shadow:0 18px 50px rgba(0,0,0,.45);min-height:76px}
+.bubble::before{content:"";position:absolute;left:50%;top:-8px;width:14px;height:14px;background:rgba(18,18,21,.92);border-left:1px solid var(--line-2);border-top:1px solid var(--line-2);transform:translateX(-50%) rotate(45deg)}
+.bubble .who{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:8px}
+.bubble .who i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.bubble .who i.talk{animation:talk .35s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scale(1.8);opacity:.6}}
+.bubble p{margin-top:4px;font-size:15.5px;line-height:1.5;color:var(--ink)}
+.bubble p .cur{display:inline-block;width:8px;height:1em;vertical-align:-2px;background:var(--amber);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* quests */
+.quests{padding:30px 0 60px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sec-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,3.6vw,42px);letter-spacing:-.035em;line-height:1}
+.sec-head h2 span{color:var(--steel)}
+.sec-head p{color:var(--ink-3);font-size:14px}
+.path{list-style:none;position:relative;display:grid;gap:16px}
+.path::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;width:2px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.path .fill{position:absolute;left:27px;top:20px;width:2px;height:0;background:linear-gradient(180deg,#ffe2c2,#ee7e42,#80297a);box-shadow:0 0 12px rgba(238,126,66,.6);transition:height 1.2s var(--ease)}
+.q{position:relative;display:grid;grid-template-columns:56px 1fr;gap:16px}
+.q .node{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#121215;border:1.5px solid var(--line-2);font-family:var(--f-mono);font-weight:600;font-size:14px;color:var(--ink-3);transition:all .5s var(--spring)}
+.q .node svg{width:22px;height:22px}
+.q.active .node{color:#1a0f07;background:var(--grad-amber);border-color:transparent;box-shadow:0 0 0 6px rgba(243,154,92,.12),0 0 28px rgba(243,154,92,.45);animation:nodePulse 2.2s ease-in-out infinite}
+@keyframes nodePulse{50%{box-shadow:0 0 0 12px rgba(243,154,92,.05),0 0 36px rgba(243,154,92,.55)}}
+.q.done .node{color:var(--live);border-color:rgba(125,220,166,.5);background:rgba(125,220,166,.08)}
+.card{border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));overflow:hidden;transition:border-color .4s,box-shadow .4s,opacity .4s}
+.q.active .card{border-color:rgba(243,154,92,.45);box-shadow:0 24px 60px -20px rgba(243,154,92,.25)}
+.q.locked .card{opacity:.5}
+.card-head{display:flex;align-items:center;gap:12px;padding:16px 20px;flex-wrap:wrap}
+.card-head .qn{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.card-head h3{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:-.02em;flex:1;min-width:180px}
+.xpchip{font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.08em;padding:5px 10px;border-radius:999px;color:var(--amber);border:1px solid rgba(243,154,92,.4);background:rgba(243,154,92,.06)}
+.q.done .xpchip{color:var(--live);border-color:rgba(125,220,166,.4);background:rgba(125,220,166,.06)}
+.lockchip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11px;color:var(--ink-3)}
+.lockchip svg{width:13px;height:13px}
+.card-body{padding:0 20px 20px;display:none}
+.q.active .card-body{display:block;animation:open .6s var(--ease)}
+@keyframes open{from{opacity:0;transform:translateY(8px)}}
+.summary{padding:0 20px 16px;color:var(--ink-2);font-size:14px;display:none}
+.q.done .summary{display:block}
+.task{color:var(--ink-2);font-size:15px;max-width:720px}
+.task b{color:var(--ink)}
+.unlock{margin-top:16px;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(128,41,122,.12);border:1px solid rgba(155,123,255,.22);max-width:760px}
+.unlock svg{width:18px;height:18px;flex:none;color:#c9b6ff;margin-top:2px}
+.unlock div{font-size:13.5px;color:var(--ink-2)}
+.unlock div b{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#c9b6ff;font-weight:600;margin-bottom:2px}
+.actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* class picker */
+.classes{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cls{text-align:left;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.025);display:flex;gap:12px;align-items:center;transition:all .35s var(--spring)}
+.cls:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.cls .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);flex:none}
+.cls .ic svg{width:22px;height:22px}
+.cls b{display:block;font-family:var(--f-display);font-weight:700;font-size:15px}
+.cls small{display:block;color:var(--ink-3);font-size:12px;line-height:1.3}
+.cls[aria-pressed="true"]{border-color:rgba(243,154,92,.8);background:rgba(243,154,92,.08);box-shadow:0 0 0 4px rgba(243,154,92,.1)}
+.cls[aria-pressed="true"] .ic{background:var(--grad-amber);color:#1a0f07}
+.field{margin-top:14px;display:flex;flex-direction:column;gap:6px;max-width:420px}
+.field label{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.field input{height:46px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);padding:0 14px;font-size:15px;outline:none;transition:border-color .2s}
+.field input:focus{border-color:rgba(243,154,92,.7)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1;min-width:200px}
+
+/* wallet options */
+.opts{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:6px}
+.opt b{font-family:var(--f-display);font-size:15.5px}
+.opt span{color:var(--ink-3);font-size:13px;line-height:1.4;flex:1}
+.opt a{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;color:var(--amber);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.opt a svg{width:13px;height:13px}
+.opt.rec{border-color:rgba(243,154,92,.45)}
+.opt .tag{align-self:flex-start;font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#1a0f07;background:var(--grad-amber);padding:3px 8px;border-radius:999px}
+.check{margin-top:16px;padding:14px;border-radius:16px;border:1px dashed var(--line-2);max-width:640px}
+.check .res{margin-top:8px;font-size:13.5px;color:var(--ink-2);min-height:20px}
+.check .res.ok{color:var(--live)}
+.check .res.warn{color:var(--amber)}
+.opt .res.ok{color:var(--live)}.opt .res.warn{color:var(--amber)}
+
+/* gas demo */
+.demo{margin-top:14px;padding:16px;border-radius:18px;background:rgba(0,0,0,.25);border:1px solid var(--line);max-width:760px}
+.lane{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}
+.lane .nd{position:relative;z-index:1;text-align:center;padding:12px 8px;border-radius:14px;background:#141417;border:1px solid var(--line-2);font-family:var(--f-display);font-weight:600;font-size:14px}
+.lane .nd small{display:block;font-family:var(--f-mono);font-weight:500;font-size:10px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+.lane .nd.hit{border-color:rgba(125,220,166,.6);box-shadow:0 0 22px rgba(125,220,166,.25)}
+.lane .wire{position:absolute;left:16%;right:16%;top:50%;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.lane .pkt{position:absolute;top:50%;left:16%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--grad-amber);box-shadow:0 0 18px rgba(243,154,92,.9);opacity:0;z-index:2}
+.receipt{margin-top:14px;display:none;grid-template-columns:repeat(3,1fr);gap:8px}
+.receipt.show{display:grid;animation:open .6s var(--ease)}
+.receipt div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.receipt small{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.receipt b{font-family:var(--f-display);font-size:18px}
+.receipt b.g{color:var(--live)}
+.demo .lbl{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.fuel{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:760px}
+
+/* game picks */
+.picks{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pick{border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.025);padding:14px;display:flex;flex-direction:column;gap:10px;transition:transform .4s var(--spring),border-color .3s}
+.pick:hover{transform:translateY(-3px);border-color:rgba(243,154,92,.45)}
+.pick .top{display:flex;gap:12px;align-items:center}
+.pick img{width:54px;height:54px;border-radius:14px;object-fit:cover;background:#18181b;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.pick b{display:block;font-family:var(--f-display);font-size:16.5px;line-height:1.2}
+.pick small{color:var(--ink-3);font-size:12px}
+.pick p{color:var(--ink-2);font-size:13.5px;line-height:1.45;flex:1}
+.pick .chip{align-self:flex-start}
+.pick .why{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+
+/* finale */
+.finale{padding:10px 0 80px;display:none}
+.finale.show{display:block;animation:open .8s var(--ease)}
+.pass-wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+.pass{width:100%;aspect-ratio:1200/630;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.next{display:grid;gap:10px}
+.next a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-decoration:none;font-family:var(--f-display);font-weight:600}
+.next a:hover{border-color:var(--line-2);background:rgba(255,255,255,.06)}
+.next a small{display:block;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--ink-3)}
+.next a svg{width:18px;height:18px;flex:none;color:var(--amber)}
+
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink-3);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--ink-2);text-decoration:none}
+
+/* overlays */
+.gate,.evo{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 60% at 50% 40%,rgba(128,41,122,.28),rgba(5,5,7,.94) 70%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.gate[hidden],.evo[hidden]{display:none}
+.gate-card{width:min(440px,100%);text-align:center;padding:30px 24px 24px;border-radius:26px;background:rgba(16,16,19,.94);border:1px solid var(--line-2);box-shadow:0 40px 100px rgba(0,0,0,.6);animation:open .7s var(--ease)}
+.gate-card .pf{width:132px;height:132px;margin:0 auto 6px;image-rendering:pixelated;border-radius:50%;animation:float 3.6s ease-in-out infinite}
+.gate-card .press{font-family:var(--f-mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);animation:blink 1.4s steps(1) infinite}
+.gate-card h2{margin-top:8px;font-family:var(--f-display);font-weight:800;font-size:28px;letter-spacing:-.03em;line-height:1.1}
+.gate-card p{margin-top:8px;color:var(--ink-2);font-size:15px}
+.gate-card .actions{justify-content:center;margin-top:20px}
+.evo{background:radial-gradient(50% 50% at 50% 45%,rgba(238,126,66,.25),rgba(5,5,7,.97) 70%)}
+.evo-stage{position:relative;width:min(380px,80vw);aspect-ratio:1/1}
+.evo-stage img,.evo-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .08s}
+.evo-stage .old{image-rendering:pixelated;border-radius:50%;inset:12%;width:76%;height:76%}
+.evo-stage .sil{filter:brightness(0) invert(1) drop-shadow(0 0 30px #fff);opacity:0}
+.evo-stage .new{opacity:0;transform:scale(.6);transition:opacity .6s,transform .9s var(--spring)}
+.evo-stage .new.in{opacity:1;transform:none}
+.evo-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:101}
+.evo-text{position:absolute;left:0;right:0;bottom:9%;text-align:center;padding:0 20px}
+.evo-text b{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,40px);letter-spacing:-.03em}
+.evo-text span{font-family:var(--f-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+.evo .skip{position:absolute;right:20px;top:20px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110}
+.xp-pop{position:fixed;z-index:111;pointer-events:none;font-family:var(--f-display);font-weight:800;font-size:28px;color:var(--amber-2);text-shadow:0 0 20px rgba(243,154,92,.9);animation:xpUp 1.4s var(--ease) forwards}
+@keyframes xpUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-80px) scale(1)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:112;padding:12px 18px;border-radius:999px;background:#18181b;border:1px solid var(--line-2);box-shadow:0 18px 40px rgba(0,0,0,.5);font-size:14px;display:flex;gap:10px;align-items:center;animation:open .5s var(--ease)}
+.toast svg{width:18px;height:18px;color:var(--amber)}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:10px}
+  .hero-visual{order:-1}
+  .chamber{max-width:400px}
+  .classes,.opts,.picks,.fuel{grid-template-columns:1fr 1fr}
+  .pass-wrap{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .classes,.opts,.picks,.fuel,.receipt.show{grid-template-columns:1fr}
+  .q{grid-template-columns:40px 1fr;gap:12px}
+  .q .node{width:40px;height:40px;font-size:12px}
+  .q .node svg{width:18px;height:18px}
+  .path::before,.path .fill{left:19px}
+  .card-head{padding:14px 16px}.card-body{padding:0 16px 16px}.summary{padding:0 16px 14px}
+  .card-head h3{font-size:18px}
+  .lane .nd{font-size:12.5px;padding:10px 4px}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .chamber canvas.halo{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- sound gate -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <canvas class="pf" id="gate-pf" width="132" height="132" aria-hidden="true"></canvas>
+    <p class="press">Press start</p>
+    <h2 id="gate-title">🎧 Best with sound on</h2>
+    <p>Proofy talks, the bunker hums and every quest has its own sound. Turn your sound on for the full experience.</p>
+    <div class="actions">
+      <button class="btn btn-amber" id="gate-on" type="button">Play with sound</button>
+      <button class="btn btn-ghost" id="gate-off" type="button">Continue muted</button>
+    </div>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../" aria-label="Starknet Gaming — home"><img src="../assets/brand/logo-192.png" alt="" width="36" height="36"><span>Starknet Gaming</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="../#games">Games</a>
+      <a href="../#why">Why Starknet</a>
+      <a href="../analytics/">Analytics</a>
+      <a href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener">Join</a>
+    </nav>
+    <div class="snd">
+      <button type="button" id="btn-sfx" aria-pressed="false" aria-label="Sound effects and voice"></button>
+      <button type="button" id="btn-music" aria-pressed="false" aria-label="Music"></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker"><span class="dot"></span>Start playing · 5 quests</p>
+        <h1>Help Proofy <span class="a">evolve.</span></h1>
+        <p class="lead">Proofy is stuck in an old build. Finish five quick quests, <b>from zero to your first onchain game</b>, and every quest you complete powers up his evolution.</p>
+        <div class="player" aria-live="polite">
+          <div class="player-top">
+            <div class="lvl"><small id="lvl-n">Level 1</small><span id="lvl-name">Rookie</span></div>
+            <div class="xpv"><span id="xp">0</span> / 250 XP</div>
+          </div>
+          <div class="xpbar"><i id="xpbar"></i></div>
+          <div class="badges" id="badges"></div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quests" id="cta-go">Start quest 01
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <button class="link-btn" type="button" id="reset">Start over</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="chamber" id="chamber">
+          <canvas class="halo" id="halo" width="1040" height="1040" aria-hidden="true"></canvas>
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2c2"/><stop offset=".5" stop-color="#ee7e42"/><stop offset="1" stop-color="#b54fa6"/></linearGradient></defs>
+            <g id="ring"></g>
+          </svg>
+          <div class="pod" id="pod"></div>
+          <button class="proofy v1" id="proofy" type="button" aria-label="Poke Proofy">
+            <canvas id="pf" width="400" height="400"></canvas>
+          </button>
+          <span class="hint">Tap Proofy</span>
+          <span class="energy">Evolution <b id="energy">0%</b></span>
+          <span class="ver" id="ver">Proofy <b>v0.1</b> · legacy build</span>
+        </div>
+        <div class="bubble" aria-live="polite">
+          <div class="who"><i id="talk"></i>Proofy</div>
+          <p id="say"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quests" id="quests">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>The quest line <span>· from zero to first game</span></h2>
+        <p>About five minutes. Your progress is saved in this browser.</p>
+      </div>
+      <ol class="path" id="path"><span class="fill" id="pathfill" aria-hidden="true"></span></ol>
+    </div>
+  </section>
+
+  <section class="finale" id="finale">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Your Bunker Pass <span>· Proofy 2.0 unlocked</span></h2>
+        <p>Download it, share it, flex it.</p>
+      </div>
+      <div class="pass-wrap">
+        <canvas class="pass" id="pass" width="1200" height="630" aria-label="Your Bunker Pass"></canvas>
+        <div class="next">
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-amber" type="button" id="dl">Download pass</button>
+            <a class="btn btn-ghost" id="share-pass" target="_blank" rel="noopener">Share on X</a>
+          </div>
+          <a href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener"><span>Join the bunker<small>Game nights, Bunker AMAs and alpha in Telegram</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="../#games"><span>Explore every game<small>The full Starknet game registry</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="../analytics/"><span>Starknet gaming, by the numbers<small>Onchain activity for every tracked game</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Starknet Gaming · Community hub</span>
+    <span><a href="../">Home</a> · <a href="../analytics/">Analytics</a> · <a href="https://x.com/StarknetGaming" target="_blank" rel="noopener">X</a></span>
+  </div>
+</footer>
+
+<!-- evolution sequence -->
+<div class="evo" id="evo" hidden role="dialog" aria-modal="true" aria-label="Proofy is evolving">
+  <button class="btn btn-ghost btn-sm skip" id="evo-skip" type="button">Skip</button>
+  <div class="evo-stage">
+    <canvas class="old" id="evo-old" width="400" height="400"></canvas>
+    <img class="sil" id="evo-sil" src="../assets/proofy/v2-sil.webp" alt="">
+    <img class="new" id="evo-new" src="../assets/proofy/v2.webp" alt="Proofy 2.0">
+  </div>
+  <div class="evo-text"><span id="evo-k">What?</span><b id="evo-t">Proofy is evolving…</b></div>
+</div>
+<div class="evo-flash" id="flash"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+"use strict";
+/* ------------------------------------------------------------ helpers */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const ICON = {
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  pad: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  shuffle: '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+  spark: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  vol: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  mute: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  castle: '<path d="M3 21h18"/><path d="M5 21V8l3 2V5h3v3h2V5h3v5l3-2v13"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>',
+  skull: '<circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>',
+  cards: '<rect x="3" y="5" width="11" height="15" rx="2"/><path d="M17 7.5l3.2 1.1a1.5 1.5 0 0 1 .9 1.9l-3.3 9.6a1.5 1.5 0 0 1-1.9.9L12 19.6"/><path d="M8.5 9.5 6.5 12.5l2 3 2-3z"/>',
+  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  puzzle: '<path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>',
+  plane: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>'
+};
+const ico = (n, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const XLOGO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+
+/* ------------------------------------------------------------ content */
+const QUESTS = [
+  { id: "class", title: "Pick your class", xp: 20, icon: "user", badge: "star", badgeName: "Recruit",
+    unlock: ["Fully onchain", "On Starknet, many games keep their rules, items and scores in smart contracts that anyone can verify."] },
+  { id: "keys", title: "Forge your keys", xp: 50, icon: "key", badge: "key", badgeName: "Keyholder",
+    unlock: ["Account abstraction", "Every Starknet account is a smart account, so you can sign in with a passkey or social login instead of a 24-word seed phrase."] },
+  { id: "fuel", title: "Fuel up — or don't", xp: 50, icon: "zap", badge: "zap", badgeName: "Gasless",
+    unlock: ["Paymasters & session keys", "Games can cover your gas, and session keys let you play without a wallet pop-up for every move."] },
+  { id: "game", title: "Choose your first game", xp: 50, icon: "pad", badge: "compass", badgeName: "Explorer",
+    unlock: ["Dojo & Cartridge", "Open-source tools that many Starknet games use to run their worlds fully onchain."] },
+  { id: "proof", title: "Proof of play", xp: 80, icon: "shield", badge: "shield", badgeName: "Proven",
+    unlock: ["STARK proofs", "Starknet proves its blocks with hash-based math that is considered resistant to quantum computers. That is the “post-quantum” in our name."] }
+];
+const LEVELS = ["Rookie", "Recruit", "Keyholder", "Gasless pilot", "Explorer", "Bunker Lord"];
+const VERS = ["v0.1", "v0.3", "v0.5", "v0.8", "v1.0", "v2.0"];
+const CLASSES = [
+  { id: "strategist", name: "Strategist", icon: "castle", cats: ["Strategy / MMO"], blurb: "Kingdoms, wars, long games", line: "A Strategist! Realms-style empires are calling your name." },
+  { id: "diver", name: "Dungeon Diver", icon: "skull", cats: ["Roguelike / Dungeon"], blurb: "Roguelikes, permadeath, loot", line: "A Dungeon Diver. Brave. Slightly reckless. I like it." },
+  { id: "shark", name: "Card Shark", icon: "cards", cats: ["Card Games"], blurb: "Combos, decks, big brain", line: "A Card Shark! Never play poker against you. Noted." },
+  { id: "brawler", name: "Brawler", icon: "swords", cats: ["Action / PvP"], blurb: "PvP, battles, tournaments", line: "A Brawler! Gloves on, let's find you an arena." },
+  { id: "manager", name: "Manager", icon: "trophy", cats: ["Sports / Fantasy"], blurb: "Football, squads, tactics", line: "A Manager! Tactics boards and onchain squads, here we go." },
+  { id: "chill", name: "Chill Gamer", icon: "puzzle", cats: ["Puzzle / Casual", "Creative / Social"], blurb: "Puzzles, pixels, good vibes", line: "A Chill Gamer. Same, honestly. Let's keep it cozy." }
+];
+const LINES = {
+  intro: "Hey! I'm Proofy. Well… an old version of me. Help me evolve — five quick quests, and you'll be playing onchain!",
+  q1: "First things first — what kind of player are you?",
+  q1_done: "Ooh, nice choice! I can feel myself upgrading!",
+  q2: "Now let's forge your keys. On Starknet you log in with a passkey — no scary seed phrase.",
+  q2_done: "Keys forged! My pixels are getting sharper!",
+  q3: "Here's a secret: lots of games pay your gas. Watch this!",
+  q3_done: "Zero fees! That's a paymaster doing the heavy lifting.",
+  q4: "I picked a few games just for you. Choose your first adventure!",
+  q4_done: "Great pick! Go make your first move — I'll wait right here.",
+  q5: "Did you play? Prove it! Share it with the bunker.",
+  evolve: "Wait… something's happening… I'm evolving!",
+  evolved: "Woohoo! Proofy 2.0! Thanks for helping me evolve — here's your Bunker Pass!",
+  poke1: "Hey, that tickles!",
+  poke2: "Did you know? My proofs are post-quantum!",
+  poke3: "I run on STARK proofs and good vibes.",
+  back: "Welcome back! Let's keep evolving.",
+  done_back: "Proofy 2.0 reporting for duty. Your pass is waiting below!"
+};
+const LINE_ID = { intro: "v_intro", q1: "v_q1", q1_done: "v_q1_done", q2: "v_q2", q2_done: "v_q2_done", q3: "v_q3", q3_done: "v_q3_done", q4: "v_q4", q4_done: "v_q4_done", q5: "v_q5", evolve: "v_evolve", evolved: "v_evolved", poke1: "v_poke1", poke2: "v_poke2", poke3: "v_poke3" };
+const FALLBACK_GAMES = [
+  { slug: "loot-survivor", name: "Loot Survivor", cat: "Roguelike / Dungeon", status: "live", desc: "Dungeon crawler with real permadeath.", website: "https://www.deathmountain.gg/", logo: "assets/logos/loot-survivor.png" },
+  { slug: "realms-frontier", name: "Realms: Frontier", cat: "Strategy / MMO", status: "new", desc: "Fully onchain realm strategy: build, explore and lead expeditions.", website: "https://play.realms.party/", logo: "assets/logos/realms-frontier.jpg" },
+  { slug: "jokers-of-neon", name: "Jokers of Neon", cat: "Card Games", status: "live", desc: "Poker strategy with combos & weekly leagues.", website: "https://jokersofneon.com/", logo: "assets/logos/jokers-of-neon.jpg" },
+  { slug: "blob-arena", name: "Blob Arena", cat: "Action / PvP", status: "live", desc: "Creature battles & community tournaments.", website: "https://blobarena.xyz/", logo: "assets/logos/blob-arena.jpg" },
+  { slug: "gaffer", name: "Gaffer", cat: "Sports / Fantasy", status: "live", desc: "Football management & fantasy strategy onchain.", website: "https://playgaffer.xyz/", logo: "assets/logos/gaffer.jpg" },
+  { slug: "art-peace", name: "ART/PEACE", cat: "Creative / Social", status: "live", desc: "Collaborative onchain pixel canvas.", website: "https://art-peace.net/", logo: "assets/logos/art-peace.jpg" }
+];
+const RPC = "https://starknet-rpc.publicnode.com";
+const STRK = "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d";
+const SEL_BALANCE_OF = "0x35a73cd311a05d46deda634c5ee045db92f811b4e74bca4437fcb5302b7af33";
+const SHARE_URL = "https://starknet-gaming.com/start/";
+
+/* ------------------------------------------------------------ state */
+const KEY = "sg-start-v1";
+const blank = () => ({ done: [false, false, false, false, false], bonus: {}, cls: null, nick: "", game: null, evolved: false, addr: "", demo: false, sound: null, music: true });
+let S = Object.assign(blank(), store.get(KEY, {}));
+const save = () => store.set(KEY, S);
+const doneCount = () => S.done.filter(Boolean).length;
+const xpTotal = () => QUESTS.reduce((t, q, i) => t + (S.done[i] ? q.xp : 0), 0) + Object.values(S.bonus).reduce((a, b) => a + b, 0);
+const activeIndex = () => S.done.findIndex(d => !d);
+
+/* ------------------------------------------------------------ audio */
+const A = { ctx: null, master: null, sfxGain: null, musGain: null, buffers: {}, manifest: null, loopSrc: null, voiceEl: null, voiceIds: new Set() };
+const AUD = "../assets/audio/";
+fetch(AUD + "manifest.json").then(r => r.ok ? r.json() : null).then(m => { A.manifest = m; if (m && m.voice) m.voice.forEach(v => A.voiceIds.add(v)); }).catch(() => {});
+function audioInit() {
+  if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  A.ctx = new AC();
+  A.master = A.ctx.createGain(); A.master.connect(A.ctx.destination);
+  A.sfxGain = A.ctx.createGain(); A.sfxGain.gain.value = .7; A.sfxGain.connect(A.master);
+  A.musGain = A.ctx.createGain(); A.musGain.gain.value = 0; A.musGain.connect(A.master);
+}
+async function buf(name) {
+  if (A.buffers[name]) return A.buffers[name];
+  const p = fetch(AUD + name + ".mp3").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((res, rej) => A.ctx.decodeAudioData(b, res, rej)));
+  A.buffers[name] = p; return p;
+}
+async function sfx(name, vol = 1) {
+  if (S.sound !== "on" || !A.ctx) return;
+  try { const b = await buf(name); const s = A.ctx.createBufferSource(); s.buffer = b; const g = A.ctx.createGain(); g.gain.value = vol; s.connect(g).connect(A.sfxGain); s.start(); } catch {}
+}
+async function musicStart() {
+  if (!A.ctx || S.sound !== "on" || !S.music || A.loopSrc) return;
+  try {
+    const b = await buf("music_loop"); if (A.loopSrc || !S.music || S.sound !== "on") return;
+    const s = A.ctx.createBufferSource(); s.buffer = b; s.loop = true;
+    const L = (A.manifest && A.manifest.music && A.manifest.music.loop_seconds) || b.duration;
+    s.loopStart = Math.max(0, b.duration - L) / 2; s.loopEnd = s.loopStart + Math.min(L, b.duration);
+    s.connect(A.musGain); s.start(0, s.loopStart); A.loopSrc = s;
+    A.musGain.gain.cancelScheduledValues(A.ctx.currentTime); A.musGain.gain.setTargetAtTime(.22, A.ctx.currentTime, .8);
+  } catch {}
+}
+function musicStop() {
+  if (!A.loopSrc) return; const s = A.loopSrc; A.loopSrc = null;
+  A.musGain.gain.setTargetAtTime(0, A.ctx.currentTime, .25); setTimeout(() => { try { s.stop(); } catch {} }, 900);
+}
+function duck(on) { if (A.musGain && A.loopSrc) A.musGain.gain.setTargetAtTime(on ? .07 : .22, A.ctx.currentTime, .15); }
+async function victory() {
+  if (S.sound !== "on" || !A.ctx) return; duck(true);
+  try { const b = await buf("music_victory"); const s = A.ctx.createBufferSource(); s.buffer = b; s.connect(A.sfxGain); s.start(); s.onended = () => duck(false); } catch { duck(false); }
+}
+/* Proofy's voice: recorded lines when available (old builds sound like a radio), otherwise the browser voice */
+function radioChain(stage) {
+  const c = A.ctx, inp = c.createGain(), out = c.createGain();
+  const amt = Math.max(0, 1 - stage / 5);
+  const dry = c.createGain(); dry.gain.value = 1 - amt * .85;
+  const bpf = c.createBiquadFilter(); bpf.type = "bandpass"; bpf.frequency.value = 1500; bpf.Q.value = .9;
+  const ws = c.createWaveShaper(); const n = 1024, k = 30 * amt + 1, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+  ws.curve = curve; const wet = c.createGain(); wet.gain.value = amt * .9;
+  inp.connect(dry).connect(out); inp.connect(bpf).connect(ws).connect(wet).connect(out);
+  return { inp, out };
+}
+let speakTok = 0;
+function voice(key, stage) {
+  if (S.sound !== "on") return;
+  const id = LINE_ID[key]; const tok = ++speakTok;
+  try { speechSynthesis.cancel(); } catch {}
+  if (A.voiceEl) { try { A.voiceEl.pause(); } catch {} A.voiceEl = null; }
+  if (id && A.voiceIds.has(id) && A.ctx) {
+    const el = new Audio(AUD + "voice/" + id + ".mp3"); el.crossOrigin = "anonymous"; A.voiceEl = el;
+    try { const src = A.ctx.createMediaElementSource(el); const ch = radioChain(stage); src.connect(ch.inp); ch.out.connect(A.sfxGain); } catch {}
+    duck(true); el.onended = () => { if (tok === speakTok) duck(false); talking(false); }; talking(true); el.play().catch(() => talking(false));
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(LINES[key].replace(/—/g, ",")); const vs = speechSynthesis.getVoices();
+  const pref = [/Samantha/i, /Google US English/i, /Aria/i, /Jenny/i, /Zira/i, /Karen/i, /Tessa/i, /Moira/i, /en-US/i];
+  let v = null; for (const p of pref) { v = vs.find(x => p.test(x.name) || p.test(x.lang)); if (v) break; }
+  if (v) u.voice = v; u.lang = (v && v.lang) || "en-US";
+  u.pitch = stage >= 5 ? 1.55 : .6 + stage * .16; u.rate = stage >= 5 ? 1.06 : .9 + stage * .03; u.volume = .9;
+  u.onstart = () => { duck(true); talking(true); }; u.onend = () => { if (tok === speakTok) { duck(false); talking(false); } };
+  try { speechSynthesis.speak(u); } catch {}
+}
+function talking(on) { $("#talk").classList.toggle("talk", on); }
+
+/* ------------------------------------------------------------ Proofy rendering */
+const imgV1 = new Image(); imgV1.src = "../assets/proofy/v1.png";
+const POSES = { wave: "v2-wave.webp", thumbs: "v2-thumbs.webp", think: "v2-think.webp", wow: "v2-wow.webp", party: "v2-party.webp" };
+Object.values(POSES).forEach(f => { const i = new Image(); i.src = "../assets/proofy/" + f; });
+const RES = [22, 34, 52, 84, 200];
+function drawPixel(cv, stage) {
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  if (!imgV1.complete || !imgV1.naturalWidth) return;
+  const r = RES[Math.min(stage, 4)];
+  const off = document.createElement("canvas"); off.width = off.height = r;
+  const oc = off.getContext("2d"); oc.imageSmoothingEnabled = true; oc.imageSmoothingQuality = "high"; oc.drawImage(imgV1, 0, 0, r, r);
+  if (stage < 4) {   // retro palette crunch for the oldest builds
+    const d = oc.getImageData(0, 0, r, r), q = [64, 48, 40, 24][stage];
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = Math.round(d.data[i] / q) * q; d.data[i + 1] = Math.round(d.data[i + 1] / q) * q; d.data[i + 2] = Math.round(d.data[i + 2] / q) * q; }
+    oc.putImageData(d, 0, 0);
+  }
+  c.imageSmoothingEnabled = stage >= 4; c.save(); c.beginPath(); c.arc(W / 2, H / 2, W / 2, 0, Math.PI * 2); c.clip(); c.drawImage(off, 0, 0, W, H); c.restore();
+}
+let pose = "wave";
+function renderProofy() {
+  const btn = $("#proofy"), n = doneCount();
+  if (S.evolved) {
+    btn.classList.remove("v1");
+    let img = $("img", btn);
+    if (!img) { btn.innerHTML = '<img alt="Proofy 2.0">'; img = $("img", btn); }
+    img.src = "../assets/proofy/" + POSES[pose];
+  } else {
+    btn.classList.add("v1");
+    let cv = $("canvas", btn); if (!cv) { btn.innerHTML = '<canvas width="400" height="400"></canvas>'; cv = $("canvas", btn); }
+    drawPixel(cv, n);
+  }
+  const stage = S.evolved ? 5 : n;
+  $("#ver").innerHTML = `Proofy <b>${VERS[stage]}</b> · ${S.evolved ? "evolved" : stage === 4 ? "ready to evolve" : "legacy build"}`;
+  $("#energy").textContent = (S.evolved ? 100 : n * 20) + "%";
+  $("#pod").style.setProperty("--scan", S.evolved ? 0 : (1 - n * .17).toFixed(2));
+  $$("#ring .seg").forEach((s, i) => s.classList.toggle("on", S.evolved || i < n));
+}
+function setPose(p, hold = 2600) { if (!S.evolved) return; pose = p; renderProofy(); clearTimeout(setPose.t); if (p !== "wave") setPose.t = setTimeout(() => { pose = "wave"; renderProofy(); }, hold); }
+function wiggle() { const b = $("#proofy"); b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle"); }
+function glitch() { const c = $("#chamber"); c.classList.remove("glitch"); void c.offsetWidth; c.classList.add("glitch"); setTimeout(() => c.classList.remove("glitch"), 950); }
+
+/* ring segments */
+(() => { const g = $("#ring"), R = 46, C = 2 * Math.PI * R, seg = C / 5, gap = 3.2; let h = "";
+  for (let i = 0; i < 5; i++) h += `<circle class="seg" cx="50" cy="50" r="${R}" stroke-dasharray="${seg - gap} ${C - seg + gap}" stroke-dashoffset="${-(i * seg)}"/>`;
+  g.innerHTML = h; })();
+
+/* halftone halo behind the pod */
+function halo() {
+  const cv = $("#halo"), c = cv.getContext("2d"), W = cv.width, cx = W / 2, R0 = W * .3, R1 = W * .5;
+  const ramp = [[0, [26, 11, 46]], [.4, [128, 41, 122]], [.75, [238, 126, 66]], [1, [255, 236, 206]]];
+  const col = t => { for (let i = 1; i < ramp.length; i++) if (t <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i]; const k = (t - a) / (b - a); return ca.map((v, j) => Math.round(v + (cb[j] - v) * k)); } return ramp[ramp.length - 1][1]; };
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const step = 15;
+  for (let y = 0; y < W; y += step) for (let x = 0; x < W; x += step) {
+    const r = Math.hypot(x - cx, y - cx); if (r < R0 * .9 || r > R1) continue;
+    const th = Math.atan2(y - cx, x - cx);
+    let v = Math.exp(-(((r - R0 * 1.15) / (W * .08)) ** 2)) * (.55 + .45 * Math.sin(th * 3 + 1.2)) + .25 * rnd();
+    v = Math.min(1, v); if (v < .18) continue;
+    const k = col(v); c.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},${.35 + .55 * v})`;
+    c.beginPath(); c.arc(x, y, step * .5 * Math.min(.95, .25 + v * .8), 0, 7); c.fill();
+  }
+}
+
+/* ------------------------------------------------------------ speech bubble */
+let typeTok = 0;
+async function say(key, text) {
+  const el = $("#say"), msg = text || LINES[key] || key, tok = ++typeTok;
+  const stage = S.evolved ? 5 : doneCount();
+  if (key && LINES[key]) voice(key, stage);
+  if (RM) { el.textContent = msg; return; }
+  el.innerHTML = '<span></span><i class="cur"></i>'; const span = el.firstChild;
+  for (let i = 1; i <= msg.length; i++) { if (tok !== typeTok) return; span.textContent = msg.slice(0, i); await wait(msg[i - 1] === "." || msg[i - 1] === "!" ? 120 : 24); }
+}
+$("#say").addEventListener("click", () => { typeTok++; });
+
+/* ------------------------------------------------------------ fx: confetti + xp pops */
+const fx = $("#fx"), fc = fx.getContext("2d"); let parts = [], fxRun = false;
+function resizeFx() { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; }
+resizeFx(); addEventListener("resize", resizeFx);
+function confetti(x, y, n = 90, spread = 1) {
+  if (RM) return;
+  const cols = ["#ffe2c2", "#f39a5c", "#ee7e42", "#b54fa6", "#9b7bff", "#7ddca6", "#ffffff"];
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = (3 + Math.random() * 7) * spread;
+    parts.push({ x: x * devicePixelRatio, y: y * devicePixelRatio, vx: Math.cos(a) * s * devicePixelRatio, vy: (Math.sin(a) * s - 6) * devicePixelRatio, r: (3 + Math.random() * 4) * devicePixelRatio, c: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1, sq: Math.random() < .5 }); }
+  if (!fxRun) { fxRun = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  fc.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) { p.vy += .35 * devicePixelRatio; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .009;
+    fc.save(); fc.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.fillStyle = p.c;
+    if (p.sq) fc.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); else { fc.beginPath(); fc.arc(0, 0, p.r * .6, 0, 7); fc.fill(); } fc.restore(); }
+  if (parts.length) requestAnimationFrame(tick); else { fxRun = false; fc.clearRect(0, 0, fx.width, fx.height); }
+}
+function xpPop(el, amount) {
+  const r = (el || $("#xp")).getBoundingClientRect(); const d = document.createElement("div");
+  d.className = "xp-pop"; d.textContent = `+${amount} XP`; d.style.left = (r.left + r.width / 2) + "px"; d.style.top = (r.top + window.scrollY > 0 ? r.top : r.top) + "px";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
+}
+function toast(html) { const t = document.createElement("div"); t.className = "toast"; t.innerHTML = html; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+/* ------------------------------------------------------------ HUD */
+function renderHud(popIndex = -1) {
+  const n = doneCount(), xp = xpTotal();
+  $("#xp").textContent = xp; $("#xpbar").style.width = Math.min(100, xp / 250 * 100) + "%";
+  $("#lvl-n").textContent = "Level " + (n + 1); $("#lvl-name").textContent = LEVELS[n];
+  $("#badges").innerHTML = QUESTS.map((q, i) => `<span class="badge ${S.done[i] ? "on" : ""} ${i === popIndex ? "pop" : ""}" title="${q.badgeName}">${ico(q.badge)}<span class="tip">${S.done[i] ? q.badgeName : "Locked"}</span></span>`).join("");
+  const ai = activeIndex();
+  const go = $("#cta-go"); go.href = "#quests";
+  go.firstChild.textContent = S.evolved ? "See your Bunker Pass " : ai === -1 ? "Evolve Proofy " : `Continue quest 0${ai + 1} `;
+  if (n === 0) go.firstChild.textContent = "Start quest 01 ";
+}
+
+/* ------------------------------------------------------------ games */
+let GAMES = FALLBACK_GAMES;
+fetch("../analytics/data/onchain.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (d && Array.isArray(d.games) && d.games.length) GAMES = d.games.map(g => ({ slug: g.slug, name: g.name, cat: g.cat, status: g.status, desc: g.desc, website: g.website, twitter: g.twitter, logo: g.logo }));
+  if (activeIndex() === 3) renderQuests();
+}).catch(() => {});
+let shuffleSeed = 0;
+function picksFor(clsId) {
+  const cls = CLASSES.find(c => c.id === clsId) || CLASSES[0];
+  const rank = { live: 0, new: 1, beta: 2 };
+  const ok = GAMES.filter(g => (g.website || g.twitter) && g.cat !== "Cross-chain");
+  const mine = ok.filter(g => cls.cats.includes(g.cat)).sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3));
+  const rest = ok.filter(g => !cls.cats.includes(g.cat)).sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3));
+  const pool = mine.concat(rest); if (!pool.length) return [];
+  const out = []; for (let i = 0; i < Math.min(3, pool.length); i++) out.push(pool[(i + shuffleSeed * 3) % pool.length]);
+  return out.filter((g, i, a) => a.findIndex(x => x.slug === g.slug) === i).map(g => ({ ...g, mine: cls.cats.includes(g.cat) }));
+}
+const playUrl = g => g.website || ("https://x.com/" + g.twitter);
+
+/* ------------------------------------------------------------ quests */
+function body(i) {
+  const q = QUESTS[i];
+  const unlock = `<div class="unlock">${ico("spark")}<div><b>Starknet unlock · ${q.unlock[0]}</b>${q.unlock[1]}</div></div>`;
+  if (i === 0) return `
+    <p class="task">Proofy needs to know who he's evolving with. <b>Pick the class that sounds most like you.</b></p>
+    <div class="classes">${CLASSES.map(c => `<button type="button" class="cls" data-cls="${c.id}" aria-pressed="${S.cls === c.id}"><span class="ic">${ico(c.icon)}</span><span><b>${c.name}</b><small>${c.blurb}</small></span></button>`).join("")}</div>
+    <div class="field"><label for="nick">What should Proofy call you? (optional)</label><input id="nick" maxlength="16" placeholder="anon" value="${esc(S.nick)}" autocomplete="nickname"></div>
+    ${unlock}
+    <div class="actions"><button class="btn btn-amber" type="button" data-done="0" ${S.cls ? "" : "disabled"}>Lock in ${ico("arrow", 2.2)}</button></div>`;
+  if (i === 1) return `
+    <p class="task">To play onchain you need an account. On Starknet <b>every account is a smart account</b>, so it can be as easy as Face ID. Pick one:</p>
+    <div class="opts">
+      <div class="opt rec"><span class="tag">Made for games</span><b>Cartridge Controller</b><span>Passkey login. Most Starknet games create it for you in one tap when you first press play.</span><a href="https://cartridge.gg/" target="_blank" rel="noopener">cartridge.gg ${ico("ext")}</a></div>
+      <div class="opt"><b>Ready</b><span>Popular Starknet wallet for browser and mobile.</span><a href="https://www.ready.co/" target="_blank" rel="noopener">ready.co ${ico("ext")}</a></div>
+      <div class="opt"><b>Braavos</b><span>Smart wallet for browser and mobile.</span><a href="https://braavos.app/" target="_blank" rel="noopener">braavos.app ${ico("ext")}</a></div>
+    </div>
+    <div class="check">
+      <div class="field" style="margin-top:0;max-width:none"><label for="addr">Already have one? Check it onchain for +10 bonus XP</label>
+        <div class="row"><input id="addr" placeholder="0x… your Starknet address" value="${esc(S.addr)}" spellcheck="false" autocomplete="off"><button class="btn btn-ghost btn-sm" type="button" id="chk-addr">Check</button>${hasWallet() ? '<button class="btn btn-ghost btn-sm" type="button" id="connect">Connect wallet</button>' : ""}</div></div>
+      <div class="res" id="addr-res"></div>
+    </div>
+    ${unlock}
+    <div class="actions"><button class="btn btn-amber" type="button" data-done="1">My keys are ready ${ico("arrow", 2.2)}</button><button class="link-btn" type="button" data-done="1">I'll create one inside my first game</button></div>`;
+  if (i === 2) return `
+    <p class="task">Gas is the small fee a blockchain charges for every move. On Starknet, <b>many games pay it for you</b> with a paymaster. Send a test move and watch the fee.</p>
+    <div class="demo">
+      <div class="lbl"><span>Demo · simulated move</span><span id="demo-st">Ready</span></div>
+      <div class="lane"><span class="wire"></span><span class="pkt" id="pkt"></span>
+        <div class="nd" id="nd0"><small>You</small>Make a move</div>
+        <div class="nd" id="nd1"><small>Game</small>Paymaster</div>
+        <div class="nd" id="nd2"><small>Network</small>Starknet</div></div>
+      <div class="receipt" id="receipt"><div><small>Status</small><b class="g">Confirmed ✓</b></div><div><small>Fee you paid</small><b class="g">0 STRK</b></div><div><small>Paid by</small><b>Paymaster</b></div></div>
+      <div class="actions"><button class="btn btn-ghost btn-sm" type="button" id="send-move">${ico("zap")} Send a test move</button></div>
+    </div>
+    <p class="task" style="margin-top:16px">Want tokens anyway? Bring them in:</p>
+    <div class="fuel">
+      <div class="opt"><b>Bridge in</b><span>Move funds from another chain or an exchange.</span><a href="https://layerswap.io/app" target="_blank" rel="noopener">Layerswap ${ico("ext")}</a><a href="https://starkgate.starknet.io/" target="_blank" rel="noopener">StarkGate ${ico("ext")}</a></div>
+      <div class="opt"><b>Swap</b><span>Trade tokens on Starknet at the best route.</span><a href="https://app.avnu.fi/" target="_blank" rel="noopener">avnu ${ico("ext")}</a></div>
+      <div class="opt"><b>Check my STRK</b><span>${S.addr ? "Read your STRK balance onchain." : "Add your address in quest 02 to read your balance."}</span>${S.addr ? '<button class="link-btn" type="button" id="chk-bal" style="text-align:left;color:var(--amber);text-decoration:none;padding:0">Check balance (+10 XP)</button><span class="res" id="bal-res" style="flex:0"></span>' : ""}</div>
+    </div>
+    ${unlock}
+    <div class="actions"><button class="btn btn-amber" type="button" data-done="2" ${S.demo ? "" : "disabled"} id="fuel-done">Got it, I'm fueled ${ico("arrow", 2.2)}</button><span class="lockchip" id="fuel-hint" ${S.demo ? "hidden" : ""}>${ico("lock")} Send the test move first</span></div>`;
+  if (i === 3) {
+    const picks = picksFor(S.cls);
+    return `
+    <p class="task">Based on your class, <b>${esc((CLASSES.find(c => c.id === S.cls) || CLASSES[0]).name)}</b>, Proofy picked these. Press play to open the game, then come back.</p>
+    <div class="picks">${picks.map(g => `<div class="pick"><div class="top"><img src="../${esc(g.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(g.name)}</b><small>${esc(g.cat)}</small></div></div>
+      <span class="chip ${esc(g.status)}">${esc(g.status)}</span><p>${esc(g.desc)}</p>${g.mine ? '<span class="why">Matches your class</span>' : '<span class="why" style="color:var(--ink-3)">Popular pick</span>'}
+      <a class="btn btn-primary btn-sm" href="${esc(playUrl(g))}" target="_blank" rel="noopener" data-play="${esc(g.slug)}">Play ${ico("ext")}</a></div>`).join("")}</div>
+    ${unlock}
+    <div class="actions"><button class="btn btn-ghost btn-sm" type="button" id="shuffle">${ico("shuffle")} Show me others</button></div>`;
+  }
+  const g = S.game ? S.game.name : "your game";
+  const text = encodeURIComponent(`Just made my first move in ${g} on #Starknet 🎮 Proofy helped me get here. via @StarknetGaming`);
+  return `
+    <p class="task">Played your first move in <b>${esc(g)}</b>? Prove it to the bunker. Share it on X or say gm in our Telegram, and Proofy will evolve.</p>
+    ${unlock}
+    <div class="actions">
+      <a class="btn btn-amber" href="https://x.com/intent/tweet?text=${text}&url=${encodeURIComponent(SHARE_URL)}" target="_blank" rel="noopener" data-proof="x">${XLOGO} Share on X</a>
+      <a class="btn btn-ghost" href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener" data-proof="tg">${ico("plane")} Say gm in Telegram</a>
+      <button class="link-btn" type="button" data-proof="self">I played, evolve Proofy</button>
+    </div>`;
+}
+function summary(i) {
+  if (i === 0) { const c = CLASSES.find(c => c.id === S.cls); return `Class: <b>${esc(c ? c.name : "—")}</b>${S.nick ? ` · Codename: <b>${esc(S.nick)}</b>` : ""}`; }
+  if (i === 1) return S.bonus.key ? `Smart account verified onchain ✓` : `Keys ready. Your account activates on your first move.`;
+  if (i === 2) return `Gas covered by the paymaster. You paid 0 STRK.`;
+  if (i === 3) return S.game ? `First game: <b>${esc(S.game.name)}</b>` : "First game picked.";
+  return `Proof of play submitted. Proofy evolved.`;
+}
+function renderQuests() {
+  const ai = activeIndex();
+  const fill = '<span class="fill" id="pathfill" aria-hidden="true"></span>';
+  $("#path").innerHTML = fill + QUESTS.map((q, i) => {
+    const st = S.done[i] ? "done" : i === ai ? "active" : "locked";
+    return `<li class="q ${st}" id="q${i}">
+      <span class="node">${S.done[i] ? ico("check", 2.4) : st === "active" ? ico(q.icon) : "0" + (i + 1)}</span>
+      <div class="card">
+        <div class="card-head"><span class="qn">Quest 0${i + 1}</span><h3>${q.title}</h3>${st === "locked" ? `<span class="lockchip">${ico("lock")} Locked</span>` : ""}<span class="xpchip">${S.done[i] ? "✓ " : "+"}${q.xp} XP</span></div>
+        <div class="summary">${S.done[i] ? summary(i) : ""}</div>
+        <div class="card-body">${st === "active" ? body(i) : ""}</div>
+      </div></li>`;
+  }).join("");
+  const n = doneCount(); const pf = $("#pathfill");
+  requestAnimationFrame(() => { const last = $(`#q${Math.min(4, ai === -1 ? 4 : ai)}`); if (last) pf.style.height = Math.max(0, last.offsetTop + 28 - 20) + "px"; });
+  bindQuest(ai);
+}
+function bindQuest(i) {
+  const root = $(`#q${i}`); if (!root) return;
+  $$("[data-done]", root).forEach(b => b.addEventListener("click", () => complete(+b.dataset.done, b)));
+  if (i === 0) {
+    $$(".cls", root).forEach(b => b.addEventListener("click", () => {
+      S.cls = b.dataset.cls; save(); sfx("sfx_select");
+      $$(".cls", root).forEach(x => x.setAttribute("aria-pressed", x === b)); $("[data-done]", root).disabled = false;
+      const c = CLASSES.find(c => c.id === S.cls); say(null, c.line); wiggle();
+    }));
+    $("#nick", root).addEventListener("input", e => { S.nick = e.target.value.trim().slice(0, 16); save(); });
+  }
+  if (i === 1) {
+    $("#chk-addr", root).addEventListener("click", () => checkAddr());
+    const cb = $("#connect", root); if (cb) cb.addEventListener("click", connectWallet);
+    $("#addr", root).addEventListener("keydown", e => { if (e.key === "Enter") checkAddr(); });
+  }
+  if (i === 2) {
+    $("#send-move", root).addEventListener("click", runDemo);
+    const cb = $("#chk-bal", root); if (cb) cb.addEventListener("click", checkBal);
+  }
+  if (i === 3) {
+    $$("[data-play]", root).forEach(a => a.addEventListener("click", () => {
+      const g = GAMES.find(x => x.slug === a.dataset.play) || FALLBACK_GAMES.find(x => x.slug === a.dataset.play);
+      S.game = g ? { slug: g.slug, name: g.name, logo: g.logo } : null; save(); setTimeout(() => complete(3, a), 400);
+    }));
+    $("#shuffle", root).addEventListener("click", () => { shuffleSeed++; sfx("sfx_select"); renderQuests(); });
+  }
+  if (i === 4) $$("[data-proof]", root).forEach(a => a.addEventListener("click", () => setTimeout(() => complete(4, a), a.tagName === "A" ? 700 : 0)));
+}
+
+let seq = 0;
+async function complete(i, el) {
+  if (S.done[i]) return;
+  if (i === 0 && !S.cls) { sfx("sfx_nope"); return; }
+  S.done[i] = true; save();
+  const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  sfx("sfx_quest"); setTimeout(() => sfx("sfx_xp", .8), 250); setTimeout(() => sfx("sfx_badge", .7), 520);
+  confetti(r.left + r.width / 2, r.top + r.height / 2, 70);
+  xpPop(el, QUESTS[i].xp);
+  renderHud(i); renderQuests();
+  const my = ++seq;
+  if (i < 4) {
+    setTimeout(() => { sfx("sfx_energy", .8); glitch(); }, 450);
+    setTimeout(() => { renderProofy(); }, 900);
+    setTimeout(() => { if (my === seq) say(["q1_done", "q2_done", "q3_done", "q4_done"][i]); }, 600);
+    setTimeout(() => { const nq = $(`#q${i + 1}`); if (nq) nq.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); }, 1300);
+    setTimeout(() => { if (my === seq) say(["q2", "q3", "q4", "q5"][i]); }, i === 0 ? 3600 : 4200);
+  } else {
+    setTimeout(evolve, 900);
+  }
+}
+
+/* wallet helpers */
+const isAddr = a => /^0x[0-9a-fA-F]{1,64}$/.test(a);
+function hasWallet() { return !!(window.starknet || window.starknet_braavos || window.starknet_argentX || window.starknet_ready); }
+async function connectWallet() {
+  const w = window.starknet_ready || window.starknet_argentX || window.starknet_braavos || window.starknet; const res = $("#addr-res");
+  try {
+    let addr = null;
+    if (w.request) { try { const acc = await w.request({ type: "wallet_requestAccounts" }); addr = Array.isArray(acc) ? acc[0] : null; } catch {} }
+    if (!addr && w.enable) { const acc = await w.enable(); addr = (Array.isArray(acc) && acc[0]) || w.selectedAddress || (w.account && w.account.address); }
+    if (addr) { $("#addr").value = addr; checkAddr(); } else throw 0;
+  } catch { res.className = "res warn"; res.textContent = "Couldn't connect. Paste your address instead."; }
+}
+async function rpc(method, params) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+  try { const r = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: ctl.signal });
+    const j = await r.json(); return j; } finally { clearTimeout(t); }
+}
+async function checkAddr() {
+  const inp = $("#addr"), res = $("#addr-res"); const a = (inp.value || "").trim();
+  if (!isAddr(a)) { res.className = "res warn"; res.textContent = "That doesn't look like a Starknet address (0x + up to 64 hex characters)."; sfx("sfx_nope"); return; }
+  S.addr = a; save(); res.className = "res"; res.textContent = "Proofy is scanning the chain…"; setPose("think", 4000);
+  try {
+    const j = await rpc("starknet_getClassHashAt", { block_id: "latest", contract_address: a });
+    if (j && j.result) {
+      res.className = "res ok"; res.textContent = "✓ Smart account found on Starknet.";
+      if (!S.bonus.key) { S.bonus.key = 10; save(); renderHud(); xpPop(inp, 10); sfx("sfx_xp"); }
+      say(null, "Found you on Starknet! A real smart account. +10 bonus XP.");
+    } else {
+      res.className = "res warn"; res.textContent = "Not deployed yet. That's normal: it activates with your first move.";
+      say(null, "Not active yet, and that's fine. Your first move switches it on.");
+    }
+  } catch { res.className = "res warn"; res.textContent = "Couldn't reach the network right now. No worries, you can keep going."; }
+}
+async function checkBal() {
+  const res = $("#bal-res"); if (!S.addr) return; res.textContent = " Reading…";
+  try {
+    const j = await rpc("starknet_call", { request: { contract_address: STRK, entry_point_selector: SEL_BALANCE_OF, calldata: [S.addr] }, block_id: "latest" });
+    if (!j || !j.result) throw 0;
+    const low = BigInt(j.result[0]), high = BigInt(j.result[1] || 0), wei = low + (high << 128n);
+    const strk = Number(wei / 10n ** 14n) / 1e4;
+    res.textContent = ` ${strk.toLocaleString("en-US", { maximumFractionDigits: 2 })} STRK`; res.className = "res ok";
+    if (!S.bonus.bal) { S.bonus.bal = 10; save(); renderHud(); xpPop($("#chk-bal"), 10); sfx("sfx_xp"); }
+    say(null, strk > 0 ? `You've got ${strk.toLocaleString("en-US", { maximumFractionDigits: 2 })} STRK. Fueled up!` : "Zero STRK, and that's fine. Plenty of games are gasless.");
+  } catch { res.textContent = " Couldn't read it right now."; res.className = "res warn"; }
+}
+async function runDemo() {
+  const btn = $("#send-move"), pkt = $("#pkt"), st = $("#demo-st"); btn.disabled = true; $("#receipt").classList.remove("show");
+  $$(".lane .nd").forEach(n => n.classList.remove("hit"));
+  st.textContent = "Signing with session key…"; sfx("sfx_tx"); setPose("wow", 3000);
+  const lane = $(".lane"), w = lane.clientWidth; const pts = [w * .16, w * .5, w * .84];
+  pkt.style.opacity = 1; pkt.style.transition = "none"; pkt.style.left = pts[0] + "px"; $("#nd0").classList.add("hit");
+  await wait(60); pkt.style.transition = "left .7s cubic-bezier(.65,0,.35,1)";
+  pkt.style.left = pts[1] + "px"; await wait(720); $("#nd1").classList.add("hit"); st.textContent = "Paymaster covers the gas…";
+  pkt.style.left = pts[2] + "px"; await wait(720); $("#nd2").classList.add("hit"); st.textContent = "Included in a block";
+  pkt.style.opacity = 0; $("#receipt").classList.add("show"); btn.disabled = false; btn.lastChild.textContent = " Send another";
+  const r = $("#nd2").getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, 30, .6);
+  if (!S.demo) { S.demo = true; save(); const d = $("#fuel-done"); if (d) d.disabled = false; const h = $("#fuel-hint"); if (h) h.hidden = true; say("q3_done"); }
+}
+
+/* ------------------------------------------------------------ evolution */
+let evoSkip = false;
+async function evolve() {
+  const ov = $("#evo"), old = $("#evo-old"), sil = $("#evo-sil"), nw = $("#evo-new"), flash = $("#flash");
+  evoSkip = false; ov.hidden = false; drawPixel(old, 4); old.style.opacity = 1; sil.style.opacity = 0; nw.classList.remove("in");
+  $("#evo-k").textContent = "What?"; $("#evo-t").textContent = "Proofy is evolving…";
+  musicStop(); sfx("sfx_evolve"); say("evolve");
+  if (!RM) {
+    let gap = 420;
+    for (let t = 0; t < 3400 && !evoSkip; t += gap) {
+      old.style.opacity = 0; sil.style.opacity = 1; await wait(gap / 2);
+      old.style.opacity = 1; sil.style.opacity = 0; await wait(gap / 2); gap = Math.max(70, gap * .8);
+    }
+  }
+  flash.style.transition = "none"; flash.style.opacity = 1; old.style.opacity = 0; sil.style.opacity = 0;
+  await wait(60); flash.style.transition = "opacity 1.1s ease"; flash.style.opacity = 0;
+  nw.classList.add("in"); sfx("sfx_reveal"); setTimeout(victory, 300);
+  S.evolved = true; save(); pose = "party"; renderProofy(); renderHud();
+  confetti(innerWidth * .28, innerHeight * .62, 120, 1.3); confetti(innerWidth * .72, innerHeight * .62, 120, 1.3);
+  $("#evo-k").textContent = "Evolution complete"; $("#evo-t").textContent = "Proofy evolved into Proofy 2.0!";
+  setTimeout(() => say("evolved"), 700);
+  await wait(evoSkip ? 600 : 3200); ov.hidden = true;
+  showFinale(true); setTimeout(() => { pose = "wave"; renderProofy(); if (S.music) musicStart(); }, 4000);
+}
+$("#evo-skip").addEventListener("click", () => { evoSkip = true; });
+
+/* ------------------------------------------------------------ Bunker Pass */
+function loadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+async function drawPass() {
+  const cv = $("#pass"), c = cv.getContext("2d"), W = 1200, H = 630;
+  try { await document.fonts.load('800 80px "Inter Tight"'); await document.fonts.load('500 20px "JetBrains Mono"'); } catch {}
+  const [logo, pf, glogo] = await Promise.all([loadImg("../assets/brand/logo-192.png"), loadImg("../assets/proofy/v2.webp"), S.game && S.game.logo ? loadImg("../" + S.game.logo) : Promise.resolve(null)]);
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0d0b12"); g.addColorStop(1, "#0a0a0b"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // halftone galaxy
+  const ramp = [[0, [26, 11, 46]], [.4, [128, 41, 122]], [.75, [238, 126, 66]], [1, [255, 236, 206]]];
+  const col = t => { for (let i = 1; i < ramp.length; i++) if (t <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i]; const k = (t - a) / (b - a); return ca.map((v, j) => Math.round(v + (cb[j] - v) * k)); } return ramp[3][1]; };
+  for (let y = 6; y < H; y += 12) for (let x = 6; x < W; x += 12) {
+    const d = Math.hypot((x - 930) / 1.1, y - 300); let v = Math.exp(-(((d - 230) / 120) ** 2)) * (x > 560 ? 1 : 0) * (.6 + .4 * Math.sin(x * .02 + y * .013));
+    if (v < .12) continue; const k = col(Math.min(1, v)); c.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},${.25 + .5 * v})`; c.beginPath(); c.arc(x, y, 5.5 * Math.min(.95, .2 + v), 0, 7); c.fill();
+  }
+  c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(14, 14, W - 28, H - 28, 26) : c.rect(14, 14, W - 28, H - 28); c.stroke();
+  if (logo) { c.save(); c.beginPath(); c.arc(76, 78, 26, 0, 7); c.clip(); c.drawImage(logo, 50, 52, 52, 52); c.restore(); }
+  c.fillStyle = "#f2f2f3"; c.font = '700 24px "Inter Tight", sans-serif'; c.fillText("Starknet Gaming", 116, 87);
+  c.fillStyle = "#f2c39a"; c.font = '500 18px "JetBrains Mono", monospace'; c.fillText("B U N K E R   P A S S", 56, 168);
+  const nick = (S.nick || "anon").slice(0, 16); let fs = 92; c.font = `800 ${fs}px "Inter Tight", sans-serif`;
+  while (c.measureText(nick).width > 560 && fs > 48) { fs -= 4; c.font = `800 ${fs}px "Inter Tight", sans-serif`; }
+  const gg = c.createLinearGradient(56, 0, 620, 0); gg.addColorStop(0, "#ffffff"); gg.addColorStop(1, "#ffe2c2"); c.fillStyle = gg; c.fillText(nick, 52, 168 + fs);
+  const cls = CLASSES.find(x => x.id === S.cls); c.fillStyle = "rgba(242,242,243,.72)"; c.font = '500 26px "Inter", sans-serif';
+  c.fillText(`${cls ? cls.name : "Player"} · ${LEVELS[doneCount()]} · ${xpTotal()} XP`, 56, 168 + fs + 46);
+  // badges
+  QUESTS.forEach((q, i) => { const x = 82 + i * 74, y = 168 + fs + 110;
+    const bg = c.createLinearGradient(x - 28, y - 28, x + 28, y + 28); bg.addColorStop(0, "#ffe6c4"); bg.addColorStop(1, "#f39a5c");
+    c.fillStyle = S.done[i] ? bg : "rgba(255,255,255,.06)"; c.beginPath(); c.arc(x, y, 28, 0, 7); c.fill();
+    c.save(); c.translate(x - 13, y - 13); c.scale(26 / 24, 26 / 24); c.strokeStyle = S.done[i] ? "#1a0f07" : "rgba(255,255,255,.3)"; c.lineWidth = 2; c.lineCap = "round"; c.lineJoin = "round";
+    const tmp = document.createElement("div"); tmp.innerHTML = `<svg>${ICON[q.badge]}</svg>`;
+    tmp.querySelectorAll("path").forEach(p => c.stroke(new Path2D(p.getAttribute("d")))); tmp.querySelectorAll("circle").forEach(ci => { c.beginPath(); c.arc(+ci.getAttribute("cx"), +ci.getAttribute("cy"), +ci.getAttribute("r"), 0, 7); c.stroke(); });
+    c.restore(); });
+  // first game
+  const gy = 168 + fs + 176;
+  if (S.game) { if (glogo) { c.save(); c.beginPath(); c.roundRect ? c.roundRect(56, gy, 54, 54, 14) : c.rect(56, gy, 54, 54); c.clip(); c.drawImage(glogo, 56, gy, 54, 54); c.restore(); }
+    c.fillStyle = "rgba(242,242,243,.5)"; c.font = '500 15px "JetBrains Mono", monospace'; c.fillText("FIRST GAME", 126, gy + 20);
+    c.fillStyle = "#f2f2f3"; c.font = '700 26px "Inter Tight", sans-serif'; c.fillText(S.game.name, 126, gy + 48); }
+  // Proofy 2.0
+  if (pf) { const ph = 440, pw = pf.width * ph / pf.height; c.save(); c.shadowColor = "rgba(238,126,66,.45)"; c.shadowBlur = 60; c.drawImage(pf, 930 - pw / 2, 80, pw, ph); c.restore(); }
+  { const cap = `EVOLVED WITH ${nick.toUpperCase()}`; c.font = '500 16px "JetBrains Mono", monospace'; const tw = c.measureText(cap).width + 36;
+    c.fillStyle = "rgba(10,10,12,.88)"; c.beginPath(); c.roundRect ? c.roundRect(930 - tw / 2, 536, tw, 36, 18) : c.rect(930 - tw / 2, 536, tw, 36); c.fill(); c.strokeStyle = "rgba(243,154,92,.45)"; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = "#f2c39a"; c.textAlign = "center"; c.fillText(cap, 930, 560); c.textAlign = "left"; }
+  c.fillStyle = "rgba(242,242,243,.45)"; c.font = '500 15px "JetBrains Mono", monospace';
+  c.fillText(`starknet-gaming.com/start · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`, 56, H - 48);
+}
+function showFinale(scroll) {
+  const f = $("#finale"); f.classList.add("show"); drawPass();
+  const g = S.game ? S.game.name : "Starknet";
+  const t = encodeURIComponent(`I helped Proofy evolve into 2.0 🧬 and started playing ${g} on #Starknet 🎮 Your turn 👇 via @StarknetGaming`);
+  $("#share-pass").href = `https://x.com/intent/tweet?text=${t}&url=${encodeURIComponent(SHARE_URL)}`;
+  if (scroll) setTimeout(() => f.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }), 200);
+}
+$("#dl").addEventListener("click", () => { sfx("sfx_click"); $("#pass").toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "bunker-pass.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); });
+$("#share-pass").addEventListener("click", () => sfx("sfx_click"));
+
+/* ------------------------------------------------------------ controls */
+function renderSnd() {
+  const s = $("#btn-sfx"), m = $("#btn-music");
+  s.innerHTML = ico(S.sound === "on" ? "vol" : "mute"); s.setAttribute("aria-pressed", S.sound === "on");
+  m.innerHTML = ico("music"); m.setAttribute("aria-pressed", S.sound === "on" && S.music);
+}
+$("#btn-sfx").addEventListener("click", () => {
+  S.sound = S.sound === "on" ? "off" : "on"; save(); renderSnd();
+  if (S.sound === "on") { audioInit(); sfx("sfx_click"); if (S.music) musicStart(); } else { musicStop(); try { speechSynthesis.cancel(); } catch {} if (A.voiceEl) A.voiceEl.pause(); talking(false); }
+});
+$("#btn-music").addEventListener("click", () => {
+  if (S.sound !== "on") { S.sound = "on"; audioInit(); }
+  S.music = !S.music; save(); renderSnd(); if (S.music) musicStart(); else musicStop();
+});
+let pokeN = 0;
+$("#proofy").addEventListener("click", () => {
+  sfx("sfx_poke"); wiggle(); pokeN++;
+  if (S.evolved) setPose(["thumbs", "think", "wow", "party"][pokeN % 4], 2200);
+  say(["poke1", "poke2", "poke3"][pokeN % 3]);
+  const r = $("#proofy").getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height * .3, 14, .5);
+});
+$("#reset").addEventListener("click", () => {
+  if (!confirm("Start over? Your quest progress in this browser will be reset.")) return;
+  const keep = { sound: S.sound, music: S.music }; S = Object.assign(blank(), keep); save(); pose = "wave";
+  $("#finale").classList.remove("show"); renderAll(); say("intro"); musicStart();
+  $("#quests").scrollIntoView({ behavior: RM ? "auto" : "smooth" });
+});
+$("#cta-go").addEventListener("click", e => {
+  if (S.evolved) { e.preventDefault(); $("#finale").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }
+  else if (activeIndex() === -1) { e.preventDefault(); evolve(); }
+  else sfx("sfx_click");
+});
+document.addEventListener("click", e => { const b = e.target.closest(".btn,.cls,.link-btn"); if (b && !b.matches("[data-done],[data-proof],.cls,#send-move,#dl,#share-pass")) sfx("sfx_click", .6); }, true);
+
+/* gate */
+function startExperience(withSound) {
+  S.sound = withSound ? "on" : "off"; save(); $("#gate").hidden = true; renderSnd();
+  if (withSound) { audioInit(); sfx("sfx_select"); musicStart(); }
+  const n = doneCount();
+  setTimeout(() => say(S.evolved ? "done_back" : n === 0 ? "intro" : "back"), 350);
+  if (!S.evolved && n > 0) setTimeout(() => say(["q1", "q2", "q3", "q4", "q5"][activeIndex()]), 5200);
+  else if (!S.evolved && n === 0) setTimeout(() => say("q1"), 9000);
+}
+$("#gate-on").addEventListener("click", () => startExperience(true));
+$("#gate-off").addEventListener("click", () => startExperience(false));
+
+function renderAll() { renderHud(); renderQuests(); renderProofy(); renderSnd(); if (S.evolved) showFinale(false); }
+$("#year").textContent = new Date().getFullYear();
+imgV1.onload = () => { renderProofy(); drawPixel($("#gate-pf"), doneCount()); };
+halo(); renderAll();
+if (imgV1.complete) drawPixel($("#gate-pf"), doneCount());
+setTimeout(() => $("#gate-on").focus(), 300);
+})();
+</script>
+</body>
+</html>

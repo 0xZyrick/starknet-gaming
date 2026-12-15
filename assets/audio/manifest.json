@@ -1,0 +1,21 @@
+{
+  "music": {
+    "loop": "music_loop",
+    "loop_seconds": 38.4,
+    "victory": "music_victory"
+  },
+  "sfx": [
+    "sfx_badge",
+    "sfx_click",
+    "sfx_energy",
+    "sfx_evolve",
+    "sfx_nope",
+    "sfx_poke",
+    "sfx_quest",
+    "sfx_reveal",
+    "sfx_select",
+    "sfx_tx",
+    "sfx_xp"
+  ],
+  "voice": []
+}
