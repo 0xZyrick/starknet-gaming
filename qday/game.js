@@ -39,13 +39,13 @@
   };
   const ev = name => { if (Net.on) Net.call({ action: "ev", name }).catch(() => {}); };
   async function act(action, d) {                                        // every change of the profile goes through here
-    if (Net.on) { try { const r = await Net.call(Object.assign({ action }, d)); if (r.p) prof = r.p; return r; } catch (e) { if (e.body && e.body.p) prof = e.body.p; return { error: e.message }; } }
+    if (Net.on) { try { const r = await Net.call(Object.assign({ action }, d)); if (r.p) prof = r.p; if (r.gift) inbox.push({ k: "gift" }); return r; } catch (e) { if (e.body && e.body.p) prof = e.body.p; return { error: e.message }; } }
     const p = prof, k = today(); let out = {};
     if (action === "name") { const n = String(d.nick || "").replace(/[^\p{L}\p{N} _.\-]/gu, "").trim().slice(0, 16); if (n.length < 2) return { error: "bad_name" }; p.n = n; }
     else if (action === "visit") R.visit(p, d.id); else if (action === "claim") { const g = R.claim(p, k, d.id); if (!g) return { error: "not_ready" }; out.got = g; }
     else if (action === "collect") out.got = R.passCollect(p); else if (action === "buy") { if (p.r < R.SHOP_AFTER || !R.buy(p, d.id)) return { error: "cannot_buy" }; }
     else if (action === "equip") { if (!R.equip(p, d.slot, d.id)) return { error: "cannot_wear" }; } else if (action === "episode") p.ep = Math.max(p.ep, 1); else if (action === "quiz") out.got = R.double(p); else if (action === "code") { out.got = R.secret(p, k, d.word); out.ok = !!out.got; } else if (action === "want") p.q["w" + d.what] = 1; else if (action === "drill") { const g = R.drill(p, d.id); if (!g) return { error: "bad_drill" }; out.got = g; }
-    else if (action === "pick") { if (p.k == null) p.k = d.k ? 1 : 0; } else if (action === "list") { if (!p.g) p.g = { h: d.h, n: C.preview ? 1 : 0, t: Date.now() }; else if (!p.g.u) p.g.h = d.h; } else if (action === "listpost") { const g = p.g && R.postId(d.url, p.g.h); if (!g) return { error: "bad_link" }; p.g.u = g.id; out.line = { place: 1, total: 1 }; }
+    else if (action === "pick") { if (p.k == null) p.k = d.k ? 1 : 0; } else if (action === "list") { if (!p.g) p.g = { h: d.h, n: C.preview ? 1 : 0, t: Date.now() }; else if (!p.g.u) p.g.h = d.h; } else if (action === "listpost") { const g = p.g && R.postId(d.url, p.g.h); if (!g) return { error: "bad_link" }; p.g.u = g.id; out.line = { place: 1, total: 1 }; if (Date.now() >= R.opensAt(C.list, true) && R.guardian(p, 1, C.list)) inbox.push({ k: "gift" }); }
     M.p = p; keep(); return Object.assign(out, { p });
   }
   // training bots: only when there is no server, and always marked as bots

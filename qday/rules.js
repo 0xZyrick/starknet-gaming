@@ -479,12 +479,12 @@
     p.x += 30; p.s += 12; return { xp: 30, sparks: 12, ready: p.dr === READY };
   }
   // the list before the start: who may come in, and when. l = config.js `list`, member = the ticket is posted
-  const opensAt = (l, member) => Date.parse(l.opens) - (member ? l.early * 36e5 : 0);
+  const opensAt = (l, member) => member && l.early === "now" ? 0 : Date.parse(l.opens) - (member ? l.early * 36e5 : 0);
   function postId(url, handle) {                                         // "https://x.com/vy/status/123" of this very person -> {id, t}
     const m = /^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d{15,20})(?:[/?#]|$)/.exec(String(url || "").trim());
     if (!m || m[1].toLowerCase() !== String(handle || "").toLowerCase()) return null; return { id: m[2], t: Number(BigInt(m[2]) >> 22n) + 1288834974657 };      // the number of a post holds its time
   }
-  function guardian(p, place, l) { if (!p.g || !p.g.u || p.g.paid) return false; p.g.paid = 1; p.s += 100; ["aura:guard", place > 0 && place <= l.gold ? "hat:crown" : ""].forEach(i => { if (i && !p.o.includes(i)) p.o.push(i); }); return true; }
+  function guardian(p, place, l) { if (!p.g || !p.g.u || p.g.paid) return false; p.g.paid = 1; p.s += 100; ["aura:guard", place > 0 && place <= l.gold ? "hat:crown" : ""].forEach(i => { if (!i) return; if (!p.o.includes(i)) p.o.push(i); const [slot, n] = i.split(":"); if (!p.e[slot] || p.e[slot] === "peach") p.e[slot] = n; }); return true; }
   // the word hidden in the teaser on X. Kept as a number, so that reading this file does not spoil the riddle
   const WORDS = [3345912300, 390842773];
   function secret(p, key, word) {
