@@ -86,10 +86,12 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
   many people pressed "I want this" on the pass and the packs, shared a picture, passed the drills or joined the list.
 - **Remove a player**: see the list of Redis keys at the top of `api/qday.js`.
 
-- **Database**: a player who keeps three nights a day costs about 160 Redis commands a day. The free Upstash plan (500,000 commands a month)
-  is enough for about 100 such players a day; when it runs out, both this game and the `/start` table stop saving. The list is cheaper: about 20 commands
-  for a visitor, about 55 for somebody who takes a place, 75 for all six drills. Pay-as-you-go is $0.20 per 100,000 commands, so a thousand player-days
-  cost about 30 cents. Switch before a big announcement.
+- **Database**: a player who keeps three nights a day costs about 95 Redis commands a day. The free Upstash plan (500,000 commands a month)
+  is enough for about 170 such players a day; when it runs out, both this game and the `/start` table stop saving. The list is cheaper: about 10 commands
+  for a visitor, about 30 for somebody who takes a place, 26 for all six drills. Pay-as-you-go is $0.20 per 100,000 commands, so a thousand player-days
+  cost about 20 cents. Switch before a big announcement.
+- **No signal**: what a player does without a connection is done on the screen at once and sent later; a night played without the server is kept in the
+  browser and counted when the server answers.
 
 Optional environment variables: `QDAY_SECRET` (signs tickets), `QDAY_ADMIN`, `QDAY_SEASON` (change it together with `season.id`).
 

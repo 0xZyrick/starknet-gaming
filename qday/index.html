@@ -38,16 +38,16 @@
   <div class="bars" aria-hidden="true"><i></i><i></i></div>
 
   <div id="film" class="film">
-    <button class="rb" id="film-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button class="rb" id="film-pause" type="button" data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
     <button id="skip" class="skip" type="button" hidden><span data-t="skip">Skip</span></button>
   </div>
   <p id="cap" class="cap" hidden></p>
 
   <div id="hud" class="hud" hidden>
     <div class="h1">
-      <button class="rb" id="btn-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button class="rb" id="btn-pause" type="button" data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
       <div class="sc"><b id="score">0</b><em id="chain">×1.0</em></div>
-      <button class="rb" data-sound type="button" aria-label="Sound"></button>
+      <button class="rb" data-sound type="button" data-a="soundBtn" aria-label="Sound"></button>
     </div>
     <div class="h2">
       <div class="meter hp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-8 9-4.500-1.500-8-4-8-9V6a1 1 0 0 1 1-1c2 0 4.500-1.200 7-3 2.500 1.800 5 3 7 3a1 1 0 0 1 1 1z"/></svg><div class="tr"><i id="hp"></i></div><span id="hp-n">100</span></div>
@@ -69,7 +69,7 @@
       <a class="logo" href="../" aria-label="Starknet Gaming"><img src="../assets/brand/logo-192.png" alt="" width="36" height="36"></a>
       <div id="hub-title" class="ht"></div>
       <button class="rb tx" data-lang type="button"></button>
-      <button class="rb" data-sound type="button" aria-label="Sound"></button>
+      <button class="rb" data-sound type="button" data-a="soundBtn" aria-label="Sound"></button>
     </header>
     <div class="dock">
       <div id="sheet" class="sheet"></div>
@@ -82,7 +82,7 @@
   <div id="pause" class="modal" role="dialog" aria-modal="true" hidden><div id="pause-box" class="box small"></div></div>
 
   <section id="boot" class="boot">
-    <div class="bt"><button class="pv" id="pv" type="button" hidden></button><button class="rb tx" data-lang type="button"></button><button class="rb" data-sound type="button" aria-label="Sound"></button></div>
+    <div class="bt"><button class="pv" id="pv" type="button" hidden></button><button class="rb tx" data-lang type="button"></button><button class="rb" data-sound type="button" data-a="soundBtn" aria-label="Sound"></button></div>
     <div class="bh"><h1>Proofy<span>Q-Day</span></h1><p class="tag" data-t="tagline">A one-finger cartoon that gets you ready for Starknet L1</p><p class="lie" id="lie" data-t="lie">One of them is lying.</p></div>
     <div class="bf">
       <p id="boot-duel" class="bd" hidden></p>
@@ -90,7 +90,7 @@
       <button id="boot-go" class="btn amber big" type="button"><span data-t="play">Play</span></button>
       <div class="bl0"><i id="boot-bar"></i></div>
       <p class="fine"><span data-t="noWallet">No wallet. No sign-up. Free.</span> <span data-t="sound">Best with sound</span></p>
-      <button id="code" class="code" type="button" aria-label="Signal"></button>
+      <button id="code" class="code" type="button" data-a="codeT" aria-label="Signal"></button>
     </div>
   </section>
   <p id="toast" class="toast" role="status" hidden></p>
