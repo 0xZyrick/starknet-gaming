@@ -147,3 +147,7 @@ h3{margin:20px 0 10px;font:800 18px/1.200 var(--fd);letter-spacing:-.01em}h3:fir
 @media (max-width:380px){.box{padding:18px 15px 16px}.box.call .btn{padding:8px 10px;font-size:15px}.card{padding:12px;gap:11px}.ci{width:46px;height:46px}.sc b{font-size:33px}}
 @media (max-height:560px){.box.call{width:min(500px,100%)}.ava{width:58px;height:58px;margin:6px auto 4px}.ava span{font-size:27px}.ava img{width:92px;top:-6px}.ava.odd img{width:60px}.ava.odd img.eyes{width:30px;left:29px;top:16px}.ava.odd img.mouth{width:10px;left:31px;top:27px}.box h2{font-size:19px}.msg{margin:6px 0 0;padding:8px 12px;font-size:16px}.two{margin-top:9px}.timer{margin-top:8px}.prove{height:62px;bottom:10px}.prove b{font-size:23px}.prove span{margin-top:2px;font-size:12px}.hint{bottom:82px}.hint.low{bottom:8px;padding:6px 14px;font-size:14px}.sc b{font-size:28px}.box{padding:14px 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.asks{max-width:380px}.ask{margin-top:16px}.ask .btn{min-height:62px;font-size:18px}.btn.red{background:linear-gradient(180deg,#ff5c7c,#d81f55);color:#fff;box-shadow:0 12px 30px -10px rgba(255,45,99,.75)}
+.glow img.px8{image-rendering:pixelated}.it img[src*="pet-old"],.sp img[src*="pet-old"]{image-rendering:pixelated}
+.sector.open{border-color:#ffc48a;box-shadow:0 0 0 3px rgba(255,178,114,.18),0 12px 34px -14px rgba(255,150,80,.8)}.sector.open small{color:#ffd9ac}

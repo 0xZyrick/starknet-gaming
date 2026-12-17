@@ -7,7 +7,7 @@
   class Skip extends Error {}
 
   /* ---------------------------------------------------------------- time that stops when the game is paused */
-  let waits = [], token = 0, line = null, beat = null;
+  let waits = [], token = 0, line = null, beat = null, cast = null;      // cast: the lines of this episode that have a recording
   function wait(ms) { const tk = token; return new Promise((res, rej) => waits.push({ t: ms / 1000, res, rej, tk })); }
   function step(dt) {
     if (waits.length) { const ready = []; waits.forEach(w => { w.t -= dt; if (w.t <= 0) ready.push(w); }); if (ready.length) { waits = waits.filter(w => !ready.includes(w)); ready.forEach(w => w.res()); } }
@@ -21,9 +21,9 @@
     proofy: { name: "Proofy", at: () => [P.x, P.y - 178 * P.k / 0.72], set: v => { P.talk = v; } },
     low: { name: "Proofy", at: () => [P.x, St.PAD - 2, 1], set: v => { P.talk = v; } },
     fake: { name: "Proofy", at: () => [A.fake.x, A.fake.y - 178 * A.fake.k / 0.72], set: v => { A.fake.talk = v; } },
-    mimic: { name: "MIMIC", cls: "bad", at: () => W.screen.mode === "mimic" && !A.mimic.show ? [0, 318, 1] : [A.mimic.x, A.mimic.y - A.mimic.h * 0.4], set: v => { A.mimic.talk = v; W.screen.talk = v; } },
+    mimic: { name: "MIMIC", cls: "bad", at: () => W.wall === "mimic" ? [0, 446, 1] : W.screen.mode === "mimic" && !A.mimic.show ? [0, 318, 1] : [A.mimic.x, A.mimic.y - A.mimic.h * 0.4], set: v => { A.mimic.talk = v; W.screen.talk = v; } },
     q: { name: "Q", cls: "ice", at: () => [0, Math.max(190, A.q.y + 424)], set: v => { A.q.talk = v; } },
-    old: { name: "v0.1", cls: "old", at: () => [A.mask.x, A.mask.y - 66], set: v => { A.mask.talk = v; W.oldTalk = v; } }
+    old: { name: "v0.1", cls: "old", at: () => A.old && A.old.show ? A.old.head() : [A.mask.x, A.mask.y - 66], set: v => { A.mask.talk = v; W.oldTalk = v; if (A.old) A.old.talk = v; } }
   };
   St.PEOPLE.forEach(p => { WHO[p.id] = { name: { rose: ["Rose", "Роза"], max: ["Max", "Макс"], kira: ["Kira", "Кіра"], leo: ["Leo", "Лео"] }[p.id], at: () => [p.x, p.y - 168], set: v => { p.talk = v; } }; });
   const B = $("balloon"), Bt = $("balloon-text"), Bn = $("balloon-name");
@@ -33,7 +33,7 @@
     // the balloon takes its final size at once, so it does not jump while the words appear
     Bn.textContent = T.L(w.name); B.className = "balloon " + (w.cls || ""); Bt.style.width = Bt.style.height = ""; Bt.textContent = txt; B.hidden = false; const bw = Bt.offsetWidth, bh = Bt.offsetHeight; Bt.style.width = bw + 1 + "px"; Bt.style.height = bh + "px"; Bt.textContent = ""; B.style.animation = "none"; void B.offsetWidth; B.style.animation = ""; cur = w; w.set(1);
     $("live").textContent = T.L(w.name) + ": " + txt;
-    const voiced = Snd.say(o.voice || id);
+    const voiced = !cast || cast.includes(id) || o.voice ? Snd.say(o.voice || id) : 0;
     return new Promise((res, rej) => { line = { who, txt, n: 0, t: 0, hold: o.hold || Math.max(950, 420 + txt.length * 30), voiced, res, rej, keep: o.keep, cps: o.cps || (who === "q" ? 22 : 40), done: false }; if (voiced) { line.cps = txt.length / Math.max(0.5, voiced * 0.86); line.hold = voiced * 140 + (o.after == null ? 260 : o.after); } placeBalloon(); });
   }
   function stepLine(dt) {
@@ -71,8 +71,9 @@
   // anything that waits for the player. stop() breaks all of them, so leaving the episode never hangs
   const holds = new Set();
   function hold(make) { return new Promise((res, rej) => { holds.add(rej); const off = f => v => { holds.delete(rej); f(v); }; make(off(res), off(rej)); }); }
-  function taps(n, k, on) { tip(k); $("skip").hidden = true; return hold(res => { beat = { n, i: 0, on, res }; }).then(() => { tip(); $("skip").hidden = false; }); }
+  function taps(n, k, on) { const was = $("skip").hidden; tip(k); $("skip").hidden = true; return hold(res => { beat = { n, i: 0, on, res }; }).then(() => { tip(); $("skip").hidden = was; }); }
   function tap(x, y) {                                                   // returns true when the story has used the tap
+    if (W.torch && W.torch.on) { W.torch.to(x, y); return true; }
     if (beat) { const b = beat; b.i++; b.on && b.on(b.i / b.n, b.i, x, y); if (b.i >= b.n) { beat = null; b.res(); } return true; }
     return nudge();
   }
@@ -85,13 +86,14 @@
   };
   // the camera: where it looks, how close, how much it leans. shot(to, 0) is a cut
   const shot = (to, ms, ease) => { const c = Object.assign({ x: 0, y: 0, z: 1, r: 0 }, to); if (St.RM) { c.r = 0; c.z = 1 + (c.z - 1) * 0.5; }
-    const V = St.V, half = V.vh / 2 / c.z + Math.abs(c.r) * V.vw / 2 / c.z, low = 1000 - V.cy - half + 34 / c.z; if (c.y > low) c.y = Math.max(0, low); if (W.scene === "bunker") c.y = Math.max(c.y, Math.min(0, half - V.cy - 34 / c.z));      // never past the edge of the picture
-    return St.tween(St.cam, c, ms || 0, ease || "io"); };
+    const V = St.V, half = V.vh / 2 / c.z + Math.abs(c.r) * V.vw / 2 / c.z, low = 1000 - V.cy - half + 34 / c.z; if (c.y > low) c.y = Math.max(0, low); if (W.scene === "bunker" || W.scene === "sector") c.y = Math.max(c.y, Math.min(0, half - V.cy - 34 / c.z));      // never past the edge of the picture
+    if (!ms) { St.halt(St.cam); Object.assign(St.cam, c); return Promise.resolve(); }                      // a cut happens at once, so a move can start right after it
+    return St.tween(St.cam, c, ms, ease || "io"); };
   const fit = (w, z) => Math.max(1, Math.min(z, St.V.vw / w));           // closer, but not so close that something this wide is cut off on a phone
   // things that happen while a line is being said: [[ms, what], ...]. What is left is dropped when the line is tapped away
   async function during(talk, acts) { let live = true; (async () => { let t = 0; try { for (const [ms, f] of acts) { await wait(ms - t); t = ms; if (!live) return; f(); } } catch {} })(); try { await talk; } finally { live = false; } }
   const light = (x, y) => St.part({ k: "tx", x, y, r: 15, vx: St.rnd(-90, 90), vy: St.rnd(-330, -170), vr: 4, d: 0.95, to: [P.x, P.y] });
-  function base(keep) { W.scene = "city"; W.frost = 0; W.dark = 0; W.alarm = 0; W.holo = 0; W.charge = 0; W.day = 0; W.fog = 0; W.people = 1; W.feed = 0; W.cut = 0; W.chop = 0; W.iris = 1; W.screen.noise = 0; W.screen.mode = "chart"; A.mimic.show = false; A.mimic.back = false; A.q.show = false; A.fake.show = false; A.mask.show = false; if (!keep && !St.moving(St.cam)) Object.assign(St.cam, { x: 0, y: 0, z: 1, r: 0 }); St.halt(P); Object.assign(P, { show: true, x: 0, y: St.PY, k: 0.72, rot: 0, sx: 1, sy: 1, a: 1, talk: 0, pix: 0, glitch: 0, ring: true, zzz: false, hover: 1, flip: 1 }); look("down", "open", "smile"); St.people("happy"); }
+  function base(keep) { W.scene = "city"; W.frost = 0; W.dark = 0; W.alarm = 0; W.holo = 0; W.charge = 0; W.day = 0; W.fog = 0; W.people = 1; W.feed = 0; W.cut = 0; W.chop = 0; W.iris = 1; W.screen.noise = 0; W.screen.mode = "chart"; W.wall = ""; W.beam = 0; if (W.torch) W.torch.on = false; if (A.old) A.old.show = false; A.mimic.show = false; A.mimic.back = false; A.q.show = false; A.fake.show = false; A.mask.show = false; if (!keep && !St.moving(St.cam)) Object.assign(St.cam, { x: 0, y: 0, z: 1, r: 0 }); St.halt(P); Object.assign(P, { show: true, x: 0, y: St.PY, k: 0.72, rot: 0, sx: 1, sy: 1, a: 1, talk: 0, pix: 0, glitch: 0, ring: true, bare: false, zzz: false, hover: 1, flip: 1 }); look("down", "open", "smile"); St.people("happy"); }
 
   /* ---------------------------------------------------------------- episode 1 */
   const SC = {
@@ -226,17 +228,18 @@
   const EP1 = ["bunker", "charge", "tunnel", "arrive", "learn", "trick", "mimic", "bots", "phones", "calls", "double", "shuffle", "gadget", "machine", "boss", "stuck", "mash", "dawn", "twist"];
   const VOICED = ["b1", "b2", "b3", "b4", "b5", "b6", "t1", "c1", "c2", "c3", "c4", "c5", "c6", "m1", "m2", "m3", "m4", "lol", "m5", "p1", "k0", "k1", "k6", "p2", "f1", "f2", "fa", "fb", "f4", "f5", "q2", "q3", "q4", "e1", "e2", "e3", "e4", "e5", "e6", "x1", "x2", "x3"];
   let running = false;
-  async function play(G, from) {
-    running = true; document.body.classList.add("filming"); Story.card = null; Snd.tracks(["story", "tense", "calm", "battle", "boss", "fever", "dawn", "sad"]); Snd.voices(VOICED);
-    for (const id of EP1.slice(Math.max(0, EP1.indexOf(from || EP1[0])))) {
-      if (!running) break; const s = SC[id]; $("skip").hidden = !!s.solid; Story.scene = id; St.cam.sway = s.still ? 0 : 1;
+  const ONE = { list: EP1, SC, voiced: VOICED, tracks: ["story", "tense", "calm", "battle", "boss", "fever", "dawn", "sad"] };
+  async function play(G, from, ep) {
+    ep = ep || ONE; running = true; cast = ep.voiced; document.body.classList.add("filming"); Story.card = null; Snd.tracks(ep.tracks); Snd.voices(ep.voiced); if (ep.list.indexOf(from) > 0) ep.SC[ep.list[ep.list.indexOf(from) - 1]].end(G);      // started from the middle: as if the scene before it had been skipped
+    for (const id of ep.list.slice(Math.max(0, ep.list.indexOf(from || ep.list[0])))) {
+      if (!running) break; const s = ep.SC[id]; $("skip").hidden = !!s.solid; Story.scene = id; St.cam.sway = s.still ? 0 : 1;
       try { await s.run(G); } catch (e) { if (!(e instanceof Skip)) { if (e && e.stop) break; console.error(id, e); } }
       if (!running) break;                                               // left in the middle: the city is on the stage already
       hideBalloon(); line = null; s.end(G);
     }
-    $("skip").hidden = true; tip(); document.body.classList.remove("filming"); const full = running; running = false; St.cam.sway = 0; return full;
+    $("skip").hidden = true; tip(); document.body.classList.remove("filming"); const full = running; running = false; cast = null; St.cam.sway = 0; return full;
   }
   function stop() { running = false; beat = null; St.cam.sway = 0; W.iris = 1; W.feed = 0; $("tbc").className = "tbc"; const h = [...holds]; holds.clear(); h.forEach(r => r({ stop: true })); skip(); tip(); }
-  const Story = { VOICED, shot, say, wait, step, skip, hold, tap, tip, caption, bark, base, look, hop, light, play, stop, hide() { line = null; hideBalloon(); }, SCENES: EP1, scene: "", card: null, get busy() { return !!line; }, get on() { return running; } };
+  const Story = { VOICED, during, taps, fit, light, hush: () => { line = null; hideBalloon(); }, shot, say, wait, step, skip, hold, tap, tip, caption, bark, base, look, hop, light, play, stop, hide() { line = null; hideBalloon(); }, SCENES: EP1, scene: "", card: null, get busy() { return !!line; }, get on() { return running; } };
   root.QStory = Story;
 })(window);

@@ -34,14 +34,14 @@
     }; requestAnimationFrame(f);
   }
 
-  /* a picture for X: how far it is today */
-  function poster(n, logo) {
+  /* a picture for X: how far it is today, or (done) an invitation to episode 2 */
+  function poster(n, logo, done) {
     const D = root.QDots, c = document.createElement("canvas"); c.width = 1600; c.height = 900; const x = c.getContext("2d"), FD = D.FD, FM = D.FM, en = k => T.UI[k][0]; x.fillStyle = "#0a0a0b"; x.fillRect(0, 0, 1600, 900);
     const b = document.createElement("canvas"); b.width = b.height = 800; paint(b, n, { grid: true, bg: "#0a0a0b" }); x.drawImage(b, 750, 50); x.textBaseline = "alphabetic"; x.textAlign = "left";
     if (logo) { x.save(); x.beginPath(); x.arc(116, 112, 36, 0, Math.PI * 2); x.clip(); x.drawImage(logo, 80, 76, 72, 72); x.restore(); } x.fillStyle = "#f2f2f3"; x.font = `800 34px ${FD}`; x.fillText(en("title"), 170, 124);
-    x.fillStyle = "#ffffff"; x.font = `800 78px ${FD}`; x.fillText(en("sector"), 78, 318); const s = T.UI.sector[0] && Math.min(GOAL, Math.floor(n)).toLocaleString("en-US"), gr = x.createLinearGradient(78, 340, 640, 500); gr.addColorStop(0, "#ffe6c4"); gr.addColorStop(0.55, "#f39a5c"); gr.addColorStop(1, "#ff6f8f"); x.fillStyle = gr; x.font = `800 176px ${FD}`; x.fillText(s, 70, 486);
-    x.fillStyle = "#e9e7ec"; x.font = `700 44px ${FD}`; x.fillText(en("secOf").replace("{all}", GOAL.toLocaleString("en-US")), 80, 556); x.fillStyle = "#b9b5c4"; x.font = `500 32px ${FD}`; x.fillText(en("secRule"), 80, 608);
-    x.fillStyle = "#ffd9ac"; x.font = `800 52px ${FD}`; x.fillText(en("secWho"), 80, 762); x.fillStyle = "#9a97a3"; x.font = `500 21px ${FM}`; x.fillText(C.url.replace(/^https:\/\/|\/$/g, ""), 82, 812); return c;
+    x.fillStyle = "#ffffff"; x.font = `800 78px ${FD}`; x.fillText(en(done ? "pt1" : "sector"), 78, 318); const s = done ? "v0.1" : Math.min(GOAL, Math.floor(n)).toLocaleString("en-US"), gr = x.createLinearGradient(78, 340, 640, 500); gr.addColorStop(0, "#ffe6c4"); gr.addColorStop(0.55, "#f39a5c"); gr.addColorStop(1, "#ff6f8f"); x.fillStyle = gr; x.font = `800 176px ${FD}`; x.fillText(s, 70, 486);
+    x.fillStyle = "#e9e7ec"; x.font = `700 44px ${FD}`; x.fillText(done ? en("pt2") : en("secOf").replace("{all}", GOAL.toLocaleString("en-US")), 80, 556); x.fillStyle = "#b9b5c4"; x.font = `500 32px ${FD}`; x.fillText(en(done ? "pt3" : "secRule"), 80, 608);
+    x.fillStyle = "#ffd9ac"; x.font = `800 52px ${FD}`; x.fillText(en(done ? "pt4" : "secWho"), 80, 762); x.fillStyle = "#9a97a3"; x.font = `500 21px ${FM}`; x.fillText(C.url.replace(/^https:\/\/|\/$/g, ""), 82, 812); return c;
   }
   root.QSector = { GOAL, SIDE, ALL, paint, drop, poster, shown, full, open, get order() { unpack(); return order; }, colour: i => { unpack(); return rgb[colour[i]]; } };
 })(window);

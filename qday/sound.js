@@ -114,6 +114,7 @@
     siren() { if (!ready()) return; for (let i = 0; i < 3; i++) { const a = ctx.currentTime + i * 0.62; tone({ f: 520, to: 780, t: 0.3, type: "triangle", v: 0.07, at: a, a: 0.06 }); tone({ f: 780, to: 520, t: 0.3, type: "triangle", v: 0.07, at: a + 0.3, a: 0.04 }); } },
     charge(k) { if (ready()) { tone({ f: 180 + 900 * k, to: 260 + 1300 * k, t: 0.12, type: "triangle", v: 0.14 }); tone({ f: 60 + 60 * k, t: 0.12, type: "sine", v: 0.2 }); } },
     frost() { if (!ready()) return; for (let i = 0; i < 12; i++) tone({ f: 2400 + Math.random() * 3600, t: 0.3 + Math.random() * 0.4, type: "sine", v: 0.03, at: ctx.currentTime + Math.random() * 1.2, wet: true }); noise({ t: 1.6, v: 0.08, f: 6000, type: "highpass" }); },
+    blip(k) { if (ready()) { tone({ f: hz(67 + (k || 0)), t: 0.07, type: "square", v: 0.085 }); tone({ f: hz(79 + (k || 0)), t: 0.04, type: "square", v: 0.03 }); } },      // a step of somebody made of 22 pixels
     card() { sample("sfx_select", 0.6); }, ok() { sample("sfx_quest", 0.55); }, no() { sample("sfx_nope", 0.6); }, click() { sample("sfx_click", 0.6); }, level() { sample("sfx_badge", 0.7); }, reveal() { sample("sfx_reveal", 0.6); }, warp() { sample("sfx_evolve", 0.7); }, poke() { sample("sfx_poke", 0.7, 0.95 + Math.random() * 0.2); }, tx() { sample("sfx_tx", 0.35); }, victory() { duck(4); load("music_victory").then(() => sample("music_victory", 0.8)); }
   };
 
