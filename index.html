@@ -318,6 +318,17 @@ button{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- stats ---------- */
+.qband{margin-top:56px}
+.qband a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;min-height:360px;border-radius:28px;overflow:hidden;border:1px solid var(--line-2);background:#0a0a0b;text-decoration:none;color:var(--ink);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);transition:border-color .3s}
+.qband img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:74% 50%;transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.qband-txt{position:relative;padding:38px 0 38px 44px}
+.qband h2{font:800 clamp(40px,5vw,66px)/.92 "Inter Tight",sans-serif;letter-spacing:-.05em}
+.qband h2 b{display:block;width:max-content;padding:0 .08em .06em 0;font-weight:800;background:linear-gradient(90deg,#ffe6c4,#f39a5c 55%,#ff6f8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.qband p{margin-top:14px;max-width:22em;text-wrap:balance;font:600 18px/1.35 "Inter Tight",sans-serif}
+.qband p em{display:block;font-style:normal;color:var(--amber)}
+.qband .btn{margin-top:22px}
+.qband a:hover{border-color:rgba(242,195,154,.5)}
+.qband a:hover img{transform:scale(1.025)}
 .stats-band{padding:84px 0 20px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));overflow:hidden}
 .stat{position:relative;padding:34px 30px 30px;border-left:1px solid var(--line);overflow:hidden}
@@ -596,6 +607,10 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
   .ticker{padding:16px 0}
   .tk-game{font-size:16px}
   .tk-logo{width:28px;height:28px}
+  .qband{margin-top:34px}
+  .qband a{display:flex;flex-direction:column;align-items:stretch;min-height:0;border-radius:22px}
+  .qband img{position:static;height:auto;aspect-ratio:7/5;object-position:89% 50%}
+  .qband-txt{padding:4px 22px 24px}
   .stats-band{padding:60px 0 10px}
   .stat{padding:24px 18px 22px}
   .stat-lbl{font-size:10px;letter-spacing:.12em}
@@ -758,6 +773,7 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
       <span>Starknet Gaming</span>
     </a>
     <nav class="nav-links" aria-label="Main">
+      <a href="qday/">Q-Day</a>
       <a href="#featured">Featured</a>
       <a href="#games">Games</a>
       <a href="#why">Why Starknet</a>
@@ -776,12 +792,13 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
   <nav aria-label="Mobile">
     <a href="start/" style="--i:0"><small>▶</small>Start playing</a>
-    <a href="#featured" style="--i:1"><small>01</small>Featured</a>
-    <a href="#games" style="--i:2"><small>02</small>Games</a>
-    <a href="#why" style="--i:3"><small>03</small>Why Starknet</a>
-    <a href="#events" style="--i:4"><small>04</small>Events</a>
-    <a href="#stack" style="--i:5"><small>05</small>Stack</a>
-    <a href="analytics/" style="--i:6"><small>↗</small>Analytics</a>
+    <a href="qday/" style="--i:1"><small>▶</small>Proofy: Q-Day</a>
+    <a href="#featured" style="--i:2"><small>01</small>Featured</a>
+    <a href="#games" style="--i:3"><small>02</small>Games</a>
+    <a href="#why" style="--i:4"><small>03</small>Why Starknet</a>
+    <a href="#events" style="--i:5"><small>04</small>Events</a>
+    <a href="#stack" style="--i:6"><small>05</small>Stack</a>
+    <a href="analytics/" style="--i:7"><small>↗</small>Analytics</a>
   </nav>
   <div class="mm-actions">
     <a class="btn btn-primary" href="https://t.me/Starknet_Gaming" target="_blank" rel="noopener">Join Telegram</a>
@@ -803,6 +820,7 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
         <div class="hero-actions">
           <a class="btn btn-amber magnetic" href="start/">Start playing
             <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-primary magnetic" href="qday/">Enter Q-Day</a>
           <a class="btn btn-ghost magnetic" href="#games">Explore games</a>
           <a class="btn btn-ghost btn-icon magnetic" href="https://x.com/StarknetGaming" target="_blank" rel="noopener" aria-label="Follow Starknet Gaming on X">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
@@ -844,6 +862,21 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
         <div class="stat"><span class="stat-num"><span data-count="cats">8</span></span><span class="stat-lbl">Genres</span></div>
         <div class="stat"><span class="stat-num">24/7</span><span class="stat-lbl">Community lobby</span></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============================== PROOFY: Q-DAY ============================== -->
+  <section class="qband" id="qday" aria-label="Proofy: Q-Day">
+    <div class="wrap">
+      <a class="rv" href="qday/">
+        <img src="assets/qday/promo.webp" alt="Two identical Proofys. In the puddle one of them is somebody else" width="1800" height="675" loading="lazy" decoding="async">
+        <div class="qband-txt">
+          <h2>Proofy <b>Q-Day</b></h2>
+          <p>A one-finger cartoon that gets you ready for Starknet L1 <em>One of them is lying.</em></p>
+          <span class="btn btn-amber">Enter
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
     </div>
   </section>
 
@@ -1076,6 +1109,7 @@ span.ph{display:grid;place-items:center;font:700 13px var(--f-display);color:var
       <div class="foot-col">
         <h4>Tools</h4>
         <a href="start/">Start playing</a>
+        <a href="qday/">Proofy: Q-Day</a>
         <a href="analytics/">Analytics</a>
         <a href="https://starknet-ecosystem.com/" target="_blank" rel="noopener">Ecosystem map</a>
       </div>

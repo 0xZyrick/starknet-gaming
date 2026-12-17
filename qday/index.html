@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Vercel answers /qday and /qday/ with this page and does not redirect, so every address here starts with "../" -->
+<meta charset="UTF-8">
+<title>Proofy: Q-Day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A one-finger cartoon that gets you ready for Starknet L1. Teleport with Proofy into the real world and protect Starknet from an AI and a quantum machine. Free, no wallet.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://starknet-gaming.com/qday/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starknet Gaming">
+<meta property="og:url" content="https://starknet-gaming.com/qday/">
+<meta property="og:title" content="Proofy: Q-Day. One of them is lying">
+<meta property="og:description" content="A one-finger cartoon that gets you ready for Starknet L1. Free, no wallet.">
+<meta property="og:image" content="https://starknet-gaming.com/assets/qday/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@StarknetGaming">
+<meta name="twitter:title" content="Proofy: Q-Day. One of them is lying">
+<meta name="twitter:description" content="A one-finger cartoon that gets you ready for Starknet L1. Free, no wallet.">
+<meta name="twitter:image" content="https://starknet-gaming.com/assets/qday/card.jpg">
+<link rel="icon" href="../assets/brand/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../assets/qday/icon-180.png">
+<link rel="manifest" href="../qday/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Q-Day">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../qday/style.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="stage" aria-label="Proofy: Q-Day"></canvas>
+  <div class="bars" aria-hidden="true"><i></i><i></i></div>
+
+  <div id="film" class="film">
+    <button class="rb" id="film-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="skip" class="skip" type="button" hidden><span data-t="skip">Skip</span></button>
+  </div>
+  <p id="cap" class="cap" hidden></p>
+
+  <div id="hud" class="hud" hidden>
+    <div class="h1">
+      <button class="rb" id="btn-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="sc"><b id="score">0</b><em id="chain">×1.0</em></div>
+      <button class="rb" data-sound type="button" aria-label="Sound"></button>
+    </div>
+    <div class="h2">
+      <div class="meter hp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-8 9-4.500-1.500-8-4-8-9V6a1 1 0 0 1 1-1c2 0 4.500-1.200 7-3 2.500 1.800 5 3 7 3a1 1 0 0 1 1 1z"/></svg><div class="tr"><i id="hp"></i></div><span id="hp-n">100</span></div>
+      <div class="meter nt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.790A9 9 0 1 1 11.210 3 7 7 0 0 0 21 12.790z"/></svg><div class="tr"><i id="night-fill"></i></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400"/></svg></div>
+    </div>
+    <div class="h3"><div id="owned" class="owned"></div><div id="rival" class="rival" hidden><span id="rival-n"></span><b id="rival-s"></b></div></div>
+    <div id="boss" class="bossbar"><span data-t="machine">Machine Q</span><div class="tr"><i id="boss-fill"></i></div></div>
+    <p id="fever" class="fever" data-t="fever">FEVER ×1.5</p>
+  </div>
+  <div id="banner" class="banner" hidden></div>
+  <div id="hint" class="hint" hidden><span></span></div>
+  <button id="prove" class="prove" type="button" hidden><b data-t="prove">PROVE</b><span id="batch"></span><span id="fee"></span></button>
+
+  <div id="balloon" class="balloon" hidden><span id="balloon-name" class="bn"></span><p id="balloon-text"></p></div>
+  <p id="live" class="sr" aria-live="polite"></p>
+
+  <section id="hub" class="hub" hidden>
+    <header class="top">
+      <a class="logo" href="../" aria-label="Starknet Gaming"><img src="../assets/brand/logo-192.png" alt="" width="36" height="36"></a>
+      <div id="hub-title" class="ht"></div>
+      <button class="rb tx" data-lang type="button"></button>
+      <button class="rb" data-sound type="button" aria-label="Sound"></button>
+    </header>
+    <div class="dock">
+      <div id="sheet" class="sheet"></div>
+      <nav id="tabs" class="tabs" role="tablist"></nav>
+    </div>
+  </section>
+
+  <div id="tbc" class="tbc" hidden><b id="tbc-a"></b><span id="tbc-b"></span></div>
+  <div id="modal" class="modal" role="dialog" aria-modal="true" hidden><div id="modal-box" class="box"></div></div>
+  <div id="pause" class="modal" role="dialog" aria-modal="true" hidden><div id="pause-box" class="box small"></div></div>
+
+  <section id="boot" class="boot">
+    <div class="bt"><button class="pv" id="pv" type="button" hidden></button><button class="rb tx" data-lang type="button"></button><button class="rb" data-sound type="button" aria-label="Sound"></button></div>
+    <div class="bh"><h1>Proofy<span>Q-Day</span></h1><p class="tag" data-t="tagline">A one-finger cartoon that gets you ready for Starknet L1</p><p class="lie" id="lie" data-t="lie">One of them is lying.</p></div>
+    <div class="bf">
+      <p id="boot-duel" class="bd" hidden></p>
+      <div id="pick" class="pick" hidden></div>
+      <button id="boot-go" class="btn amber big" type="button"><span data-t="play">Play</span></button>
+      <div class="bl0"><i id="boot-bar"></i></div>
+      <p class="fine"><span data-t="noWallet">No wallet. No sign-up. Free.</span> <span data-t="sound">Best with sound</span></p>
+      <button id="code" class="code" type="button" aria-label="Signal"></button>
+    </div>
+  </section>
+  <p id="toast" class="toast" role="status" hidden></p>
+</main>
+<script src="../qday/config.js"></script>
+<script src="../qday/text.js"></script>
+<script src="../qday/rules.js"></script>
+<script src="../qday/sound.js"></script>
+<script src="../qday/stage.js"></script>
+<script src="../qday/dots.js"></script>
+<script src="../qday/story.js"></script>
+<script src="../qday/drills.js"></script>
+<script src="../qday/list.js"></script>
+<script src="../qday/game.js"></script>
+</body>
+</html>
