@@ -12,6 +12,7 @@
 
   /* ---------------------------------------------------------------- pictures */
   const IMG = {};
+  const TITLE = ["p-wave", "eye-open", "eye-happy", "mouth-smile", "mimic"];      // all that the first screen needs: 80 KB
   const FIRST = ["bunker", "p-down", "p-up", "p-wave", "p-think", "p-thumbs", "eye-open", "eye-up", "eye-wide", "eye-happy", "mouth-smile", "mouth-line", "mouth-o", "mouth-laugh"];
   const REST = ["city-mid", "city-far", "tx", "bot", "dart", "tank", "gift", "gift-open", "mimic", "mimic-hand-open", "mimic-hand-point", "q-open", "q-half", "q-off", "lock-old", "lock-pq",
     ...["rose", "max", "kira", "leo"].flatMap(k => [`who-${k}-happy`, `who-${k}-scared`]), "city-mid-dawn", "city-far-dawn"];
@@ -50,11 +51,14 @@
   /* ---------------------------------------------------------------- tweens */
   const E = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, io: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, back: t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2), bounce: t => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; } };
   let tws = [];
+  // a new move takes over only what it moves itself: a jump in the middle of a run does not stop the run
   function tween(o, to, ms, ease) {
-    return new Promise(res => { const from = {}; for (const k in to) from[k] = o[k] || 0; tws = tws.filter(w => w.o !== o || !Object.keys(to).some(k => k in w.to)); tws.push({ o, from, to, t: 0, d: ms / 1000, e: E[ease || "out"] || E.out, res }); });
+    if ("y" in to) o.hy = null; return new Promise(res => { const from = {}; for (const k in to) from[k] = o[k] || 0; tws = tws.filter(w => { if (w.o !== o) return true; const left = Object.entries(w.to).filter(([k]) => !(k in to)); w.to = Object.fromEntries(left); return left.length > 0; }); tws.push({ o, from, to, t: 0, d: ms / 1000, e: E[ease || "out"] || E.out, res }); });
   }
+  const goal = (o, k) => { const w = tws.find(w => w.o === o && k in w.to); return w ? w.to[k] : o[k]; };      // where a running move will bring it
+  const halt = o => { tws = tws.filter(w => w.o !== o); o.hy = null; };
   const moving = o => tws.some(w => w.o === o);
-  function settle() { const a = tws; tws = []; a.forEach(w => { Object.assign(w.o, w.to); w.res(); }); }
+  function settle() { const a = tws; tws = []; a.forEach(w => { Object.assign(w.o, w.to); if (w.o.hy != null) { w.o.y = w.o.hy; w.o.hy = null; } w.res(); }); }
   function stepTweens(dt) {
     if (!tws.length) return;
     const done = [];
@@ -405,7 +409,7 @@
   }
 
   root.QStage = {
-    IMG, img, load, FIRST, REST, LATER, V, cam, resize, frame, toWorld, toScreen, tween, moving, settle, W, A, PEOPLE, B, AURA, RM, PAD, PX, PY, RING, foeAt, foeUnder, waveU, bodyOf,
+    IMG, img, load, TITLE, FIRST, REST, LATER, V, cam, resize, frame, toWorld, toScreen, tween, goal, halt, moving, settle, W, A, PEOPLE, B, AURA, RM, PAD, PX, PY, RING, foeAt, foeUnder, waveU, bodyOf,
     shake, flash: flashNow, slowmo, burst, part, shock, pop, confetti, speed: v => { lines = Math.max(lines, v); }, clearFx() { parts = []; pops = []; rings = []; lines = 0; }, pixelFace, face, rnd, clamp, lerp, get clock() { return clock; }, get slow() { return slow; },
     people(m) { PEOPLE.forEach(p => { p.mood = m; }); }, cheer(t) { PEOPLE.forEach(p => { p.mood = "happy"; p.jump = t; }); }
   };

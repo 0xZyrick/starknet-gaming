@@ -63,6 +63,7 @@
         k += (found / 3 - k) * Math.min(1, dt * 6); gl = Math.max(0, gl - dt * 1.6); if (away) away = Math.min(1, away + dt * 1.8); const peek = !found && c % 3.4 < 0.07 && !RM, m = peek ? 0.8 : k, talk = Math.abs(Math.sin(c * 9)) * (done ? 0 : 1), y = 84 - away * away * 190;
         if (m < 0.98) { x.globalAlpha = 1 - m; P.disc(112, y, 56, 0.5); P.disc(112, y + 4, 45, 0.82); P.ring(112, y - 2, 60, 9, 0.95, 1); P.box(96, y + 48, 32, 30, 0, 0); P.box(44, y - 16, 18, 36, 0.95, 8); P.box(162, y - 16, 18, 36, 0.95, 8); [-18, 18].forEach(a => P.disc(112 + a, y - 8, (c * 0.4) % 1 < 0.04 ? 1.5 : 6, 0)); x.strokeStyle = "#000"; x.lineWidth = 6; x.lineCap = "round"; x.beginPath(); x.arc(112, y + 10, 19, 0.25, Math.PI - 0.25); x.stroke(); x.fillStyle = "#000"; x.beginPath(); x.ellipse(112, y + 29, 9, 2 + talk * 6, 0, 0, TAU); x.fill(); x.globalAlpha = 1; }
         if (m > 0.02) P.mimic(112, y, 206, 1, 1, done ? 1 : talk, Math.min(1, m * 1.1));
+        if (away > 0.55) { const u = ease(Math.min(1, (away - 0.55) / 0.45)); x.globalAlpha = u; P.ring(112, 84, 50, 10, 1, u); P.line(90, 86, 106, 102, 11, 1); P.line(106, 102, 136, 68, 11, 1); x.globalAlpha = 1; }      // he is gone: all clear
         if (gl > 0.02 && !RM) for (let i = 0; i < 7; i++) { const yy = Math.random() * H, h = 4 + Math.random() * 14, o = (Math.random() - 0.5) * 70 * gl; x.drawImage(x.canvas, 0, yy, W, h, o, yy, W, h); }
       } };
     },
@@ -107,7 +108,7 @@
         P.box(0, 0, W, 100, 0.05 + day * 0.2); if (day < 0.5) [[20, 14], [52, 34], [170, 12], [200, 40], [34, 62], [186, 70]].forEach(([a, b], i) => P.disc(a, b, 2.4, 0.35 + 0.3 * Math.sin(c * 2 + i))); else P.disc(190, 70 - day * 40, 14, 1);
         const h = (Math.floor(hour) % 24 + 24) % 24; P.num(String(h).padStart(2, "0") + ":00", 116, 14, 0.95); if (ph === "morning") P.box(112 - 56 * Math.max(0, hurry), 52, 112 * Math.max(0, hurry), 7, hurry < 0.35 ? PINK : 0.8);
         P.box(8, 96, 62, 56, 0.55 + safe * 0.45, 8); P.box(14, 102, 50, 44, 0.18, 5); P.ring(39, 124, 13, 5, 0.9); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + c * (ph === "saved" ? 3 : 0.15); P.line(39, 124, 39 + Math.cos(a) * 17, 124 + Math.sin(a) * 17, 4, 0.9); }
-        for (let i = 0; i < 9; i++) P.disc(80 + i * 8, 126, 2, 0.3); P.mimic(186, 124 + (ph === "saved" ? safe * 60 : 0), 84, 1, 1, laugh ? Math.abs(Math.sin(c * 12)) : 0);
+        for (let i = 0; i < 9; i++) P.disc(80 + i * 8, 126, 2, 0.3); P.mimic(186, 124 + (ph === "saved" ? safe * 100 : 0), 84, 1, 1, laugh ? Math.abs(Math.sin(c * 12)) : 0);
         if (at > -0.01 && at < 1) P.coin(lerp(52, 176, at), 126 - Math.sin(at * Math.PI) * (ph === "fly" ? 40 : 8), 10, 1);
       } };
     },

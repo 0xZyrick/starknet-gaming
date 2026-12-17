@@ -22,7 +22,7 @@
   function ready() { return ctx && on && ctx.state === "running"; }
   function gain(v, to) { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }
   function start() {                       // must be called from a tap or a click
-    if (ctx) { if (ctx.state === "suspended") ctx.resume().catch(() => {}); return; }
+    if (ctx) { wake(); return; }
     const AC = root.AudioContext || root.webkitAudioContext;
     if (!AC) return;
     try { ctx = new AC({ latencyHint: "interactive" }); } catch { return; }
@@ -162,7 +162,9 @@
   function loud() { if (!voiceEl || !ear) return 0; ear.getFloatTimeDomainData(earBuf); let e = 0; for (let i = 0; i < 512; i += 2) e += earBuf[i] * earBuf[i]; return Math.min(1, Math.sqrt(e / 256) * 7); }
   const voices = ids => queue(ids.map(file)), tracks = ids => queue(ids.map(k => TRACKS[k].f));
   function enable(v) { on = v; if (ctx) { master.gain.setTargetAtTime(v ? 0.82 : 0.0001, ctx.currentTime, 0.05); if (v) ctx.resume().catch(() => {}); } }
-  function wake() { if (ctx && on && ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {}); }      // iPhones put the sound to sleep on their own
-  function sleep(v) { if (!ctx) return; if (v) ctx.suspend().catch(() => {}); else if (on) ctx.resume().catch(() => {}); }
+  let asleep = false;
+  function wake() { if (ctx && on && !asleep && ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {}); }      // iPhones put the sound to sleep on their own
+  function sleep(v) { asleep = !!v; if (!ctx) return; if (v) ctx.suspend().catch(() => {}); else if (on) ctx.resume().catch(() => {}); }
+  ["pointerdown", "pointerup", "click", "keydown"].forEach(n => document.addEventListener(n, wake, true));      // any touch wakes it, also in the windows
   root.QSound = { start, enable, sleep, wake, music, fresh, duck, babble, say, hush, loud, voices, tracks, get on() { return on; }, fx: S, play: (k, ...a) => { try { if (S[k]) S[k](...a); } catch {} } };
 })(window);

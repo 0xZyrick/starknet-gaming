@@ -25,7 +25,7 @@
 //   GET  ?list=<QDAY_ADMIN>                 -> the list as a table (CSV): number, place, name on X, answer, link to the post, friends, time
 //
 // Redis keys: qd:p:<pid> player, qd:n:<date> best of a night, qd:s:<season> season points, qd:names names for the tables,
-// qd:lh names on X -> player, qd:lu posts of the list, qd:wl the line, qd:list its rows, qd:lc tickets brought back, qd:d:<id> duel, qd:lr:<pid> last run, qd:in:<pid> inbox, qd:f:<pid> friends, qd:c city totals, qd:ev:<date> funnel, qd:want demand.
+// qd:lh names on X -> player, qd:lu posts of the list, qd:wl the line, qd:list its rows, qd:lc tickets brought back, qd:lf friends who took a place, qd:iv friends who played, qd:d:<id> duel, qd:lr:<pid> last run, qd:in:<pid> inbox, qd:f:<pid> friends, qd:c city totals, qd:ev:<date> funnel, qd:want demand.
 // To remove a player: DEL qd:p:<pid>, HDEL qd:names <pid>, ZREM qd:n:<date> <pid>, ZREM qd:s:<season> <pid>.
 const crypto = require("crypto");
 const R = require("../qday/rules.js");
@@ -73,7 +73,7 @@ function cleanNick(v) {
   if (s.length < 2 || BAD.test(s.toLowerCase().replace(/[^a-zа-яіїєґ]/g, ""))) return "";
   return s;
 }
-const shown = p => p.n || "Guest-" + (p.id || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 4);
+const shown = p => p.n || (p.g && p.g.u && p.g.h) || "Guest-" + (p.id || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 4);
 const card = p => JSON.stringify({ n: shown(p), h: p.e.hat || undefined, l: p.dr === R.READY ? 1 : undefined, g: p.g && p.g.u ? p.g.n : undefined });
 
 async function load(pid) {
@@ -113,11 +113,15 @@ async function city() {
   const [c] = await redis([["HMGET", "qd:c", "proofs", "nights", "players", "ready"]]);
   return { proofs: Number(c[0]) || 0, nights: Number(c[1]) || 0, players: Number(c[2]) || 0, ready: Number(c[3]) || 0 };      // ready: passed all six drills for Starknet L1
 }
+// At most 240 calls a minute from one address: phones of one mobile network often share it.
+// The first 40 are counted right here, so an ordinary player costs the database nothing; only a busy address gets a shared counter
+let minute = 0; const calls = new Map();
 async function limited(req) {
-  const ip = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "?").split(",")[0].trim().slice(0, 64);
-  const key = `qd:rl:${ip}:${Math.floor(Date.now() / 60000)}`;
-  const [n] = await redis([["INCR", key], ["EXPIRE", key, 120]]);
-  return n > 240;                                                        // phones of one mobile network often share an address
+  const ip = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "?").split(",")[0].trim().slice(0, 64), m = Math.floor(Date.now() / 60000);
+  if (m !== minute) { minute = m; calls.clear(); }
+  const here = (calls.get(ip) || 0) + 1; calls.set(ip, here); if (here <= 40) return false;
+  const key = `qd:rl:${ip}:${m}`, [n] = await redis([["INCR", key], ["EXPIRE", key, 120]]);
+  return n > 200;
 }
 
 async function finish(body, p, now) {
@@ -169,8 +173,7 @@ async function finish(body, p, now) {
   // an invite counts when the friend has really played, not when the link was opened
   if (p.ref && !p.refok && s.t > 40 * R.TPS) {
     p.refok = 1;
-    const host = await load(p.ref);
-    if (host && host.inv < 50) { host.inv++; cmds.push(saveCmd(host), ...note(host.id, { k: "friend", n: shown(p), inv: host.inv }), ...friends(p.id, host.id)); }
+    cmds.push(["HINCRBY", "qd:iv", p.ref, 1], ...note(p.ref, { k: "friend", n: shown(p) }), ...friends(p.id, p.ref));
   }
   cmds.push(saveCmd(p));
   await redis(cmds);
@@ -186,7 +189,7 @@ async function line(p) {
   return { place: rank == null ? 0 : Number(rank) + 1, total: Number(total) || 0 };
 }
 async function votes() { const [c] = await redis([["HMGET", "qd:c", "left", "right"]]); return [Number(c[0]) || 0, Number(c[1]) || 0]; }
-const listRow = p => ["HSET", "qd:list", p.g.n, JSON.stringify({ id: p.id, h: p.g.h, k: p.k, u: p.g.u, t: p.g.t, f: p.g.f || 0 })];
+const listRow = p => ["HSET", "qd:list", p.g.n, JSON.stringify({ id: p.id, h: p.g.h, k: p.k, u: p.g.u, t: p.g.t })];
 async function listJoin(p, h, now) {
   h = String(h || "").replace(/^@/, "").trim(); if (!/^[A-Za-z0-9_]{1,15}$/.test(h)) return "bad_handle";
   const key = h.toLowerCase(), old = p.g && p.g.h.toLowerCase(); if (old === key) return ""; if (p.g && p.g.u) return "done";
@@ -204,14 +207,14 @@ async function listAgain(p, h, url, cmds) {
 async function listPost(p, url, now, cmds) {
   if (!p.g) return "no_name"; if (p.g.u) return ""; const m = R.postId(url, p.g.h); if (!m) return "bad_link"; if (m.t < p.g.t - 2 * 36e5 || m.t > now + 6e5) return "old";
   const key = p.g.h.toLowerCase(), [, own] = await redis([["HSETNX", "qd:lh", key, p.id], ["HGET", "qd:lh", key]]); if (own !== p.id) return "taken";
-  const [fresh] = await redis([["HSETNX", "qd:lu", m.id, p.id]]); if (!Number(fresh)) return "used"; p.g.u = m.id;
-  cmds.push(["ZADD", "qd:wl", p.g.n, p.id], ["HSET", "qd:names", p.id, card(p)], listRow(p)); let host = p.ref ? await load(p.ref) : null; if (host && host.g && host.g.o) host = await load(host.g.o);
-  if (host && host.g) { host.g.f = (host.g.f || 0) + 1; cmds.push(saveCmd(host), ...note(host.id, { k: "list", n: p.g.h }), ...friends(p.id, host.id)); if (host.g.u) cmds.push(["ZINCRBY", "qd:wl", -LIST.up, host.id], listRow(host)); }
+  const [, by] = await redis([["HSETNX", "qd:lu", m.id, p.id], ["HGET", "qd:lu", m.id]]); if (by !== p.id) return "used"; p.g.u = m.id;
+  cmds.push(["ZADD", "qd:wl", p.g.n, p.id], ["HSET", "qd:names", p.id, card(p)], listRow(p)); const host = p.ref ? await load(p.ref) : null, owner = host && (host.g && host.g.o || host.id);
+  if (host && host.g) cmds.push(["HINCRBY", "qd:lf", owner, 1], ...note(host.id, { k: "list", n: p.g.h }), ...friends(p.id, host.id), ["ZADD", "qd:wl", "XX", "INCR", -LIST.up, owner]);
   return "";
 }
 async function listCsv() {
-  const [rows, order] = await redis([["HGETALL", "qd:list"], ["ZRANGE", "qd:wl", 0, -1]]), place = new Map((order || []).map((id, i) => [id, i + 1])), out = ["number,place,x,answer,post,friends,time"];
-  for (let i = 0; i < (rows || []).length; i += 2) { const r = parse(rows[i + 1]) || {}; out.push([rows[i], place.get(r.id) || "", r.h, r.k ? "right" : "left", `https://x.com/${r.h}/status/${r.u}`, r.f, new Date(r.t).toISOString()].join(",")); }
+  const [rows, order, fr] = await redis([["HGETALL", "qd:list"], ["ZRANGE", "qd:wl", 0, -1], ["HGETALL", "qd:lf"]]), came = new Map(Array.from({ length: (fr || []).length / 2 }, (_, i) => [fr[i * 2], fr[i * 2 + 1]])), place = new Map((order || []).map((id, i) => [id, i + 1])), out = ["number,place,x,answer,post,friends,time"];
+  for (let i = 0; i < (rows || []).length; i += 2) { const r = parse(rows[i + 1]) || {}; out.push([rows[i], place.get(r.id) || "", r.h, r.k ? "right" : "left", `https://x.com/${r.h}/status/${r.u}`, came.get(r.id) || 0, new Date(r.t).toISOString()].join(",")); }
   return out.join("\n") + "\n";
 }
 
@@ -239,7 +242,7 @@ module.exports = async function qday(req, res) {
 
     if (body.action === "ev") {
       if (!EVENTS.includes(body.name)) return send(res, 400, { error: "bad_event" });
-      await redis([["HINCRBY", "qd:ev:" + today, body.name, 1], ["EXPIRE", "qd:ev:" + today, 120 * DAY]]);
+      await redis([["HINCRBY", "qd:ev:" + today, body.name, 1], ...(body.name === "open" ? [["EXPIRE", "qd:ev:" + today, 120 * DAY]] : [])]);
       return send(res, 200, {});
     }
     if (body.action === "duelinfo") {
@@ -250,16 +253,21 @@ module.exports = async function qday(req, res) {
     let pid = readMe(body.me), p = pid ? await load(pid) : null;
     if (body.action === "hello") {
       const cmds = [];
-      if (!p) {
+      const fresh = !p; if (fresh) {
         pid = newId(9);
         p = Object.assign(R.blankProfile(), { id: pid, t: now });
         const ref = /^[A-Za-z0-9_-]{12}$/.test(body.ref || "") ? body.ref : "";
         if (ref && await load(ref)) p.ref = ref;
         cmds.push(saveCmd(p), ["HINCRBY", "qd:c", "players", 1]);
       }
+      else {                                                             // friends who came by the links of this player
+        const [iv, lf] = await redis([["HGET", "qd:iv", pid], ["HGET", "qd:lf", p.g && p.g.o || pid]]), inv = Math.min(50, Number(iv) || 0), f = p.g ? Number(lf) || 0 : 0;
+        const f0 = p.g && !p.g.o && p.g.f || 0; if (p.inv > inv) cmds.push(["HSET", "qd:iv", pid, p.inv]); if (f0 > f) cmds.push(["HSET", "qd:lf", pid, f0]);      // counted before these counters existed
+        if (inv > p.inv || f > (p.g && p.g.f || 0)) { p.inv = Math.max(p.inv, inv); if (f) p.g.f = f; cmds.push(saveCmd(p)); }
+      }
       const waiting = LIST && LIST.on && now < R.opensAt(LIST, false), at = p.g && p.g.u ? await line(p) : undefined, gift = !!at && now >= R.opensAt(LIST, true) && R.guardian(p, at.place, LIST);
       if (gift) cmds.push(saveCmd(p), ["HSET", "qd:names", pid, card(p)]);
-      const r = await redis([...cmds, ["LRANGE", "qd:in:" + pid, 0, 9], ["DEL", "qd:in:" + pid]]), inbox = (r[cmds.length] || []).map(parse).filter(Boolean);
+      const r = await redis([...cmds, ...(fresh ? [] : [["LRANGE", "qd:in:" + pid, 0, 9], ["DEL", "qd:in:" + pid]])]), inbox = (r[cmds.length] || []).map(parse).filter(Boolean);
       return send(res, 200, { me: pid + "." + sign("p|" + pid), p, inbox: gift ? [{ k: "gift" }, ...inbox] : inbox, night: { key: today, mood: moodOf(today) }, city: await city(), line: at, split: waiting && p.k != null ? await votes() : undefined });
     }
     if (!p) return send(res, 401, { error: "who" });

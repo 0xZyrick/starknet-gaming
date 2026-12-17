@@ -22,36 +22,78 @@
   const KEY = "sg-qday-v1";
   const M = Object.assign({ me: "", lang: "", sound: true, p: null, best: {}, sig: 0, tips: {}, nights: 0, friends: [] }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch {} };
-  let prof = R.blankProfile(), inbox = [], cityNow = { proofs: 0, nights: 0, players: 0 }, boards = {}, lastRun = null, lastDuel = "";
+  let prof = R.blankProfile(), refId = "", inbox = [], cityNow = { proofs: 0, nights: 0, players: 0 }, boards = {}, lastRun = null, lastDuel = "";
   const today = () => new Date().toISOString().slice(0, 10), moodNow = () => new Date(today() + "T00:00:00Z").getUTCDay();
   const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
   const nightNo = () => Math.max(1, dayDiff(C.season.start, today()) + 1), daysLeft = () => Math.max(0, dayDiff(today(), C.season.end));
 
   /* ---------------------------------------------------------------- the server, or the same rules in this browser when there is none */
   const Net = {
-    on: false,
-    async call(body) {
-      if (!C.api) throw new Error("offline"); const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
-      try { const r = await fetch(C.api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ me: M.me || undefined }, body)), signal: ac.signal }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "http"), { body: j, code: r.status }); return j; } finally { clearTimeout(tm); }
+    on: false, tried: 0, busy: null,
+    async ask(url, o) {                                                  // a weak signal gets a second try; an answer from the server, even a "no", does not
+      for (let n = 0; ; n++) {
+        const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
+        try { const r = await fetch(url, Object.assign({ signal: ac.signal }, o)), j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "http"), { body: j, code: r.status }); return j; }
+        catch (e) { if (n || (e.code && e.code < 500) || (o && o.once)) throw e; } finally { clearTimeout(tm); }
+        await sleep(900);
+      }
     },
-    async board(tab) { const r = await fetch(`${C.api}?board=${tab}&me=${encodeURIComponent(M.me)}`); if (!r.ok) throw new Error("board"); return r.json(); },
-    async hello(ref) { const r = await Net.call({ action: "hello", ref }); Net.on = true; M.me = r.me; prof = r.p; inbox = r.inbox || []; cityNow = r.city || cityNow; if (r.line) List.line = r.line; if (r.split) List.split = r.split; if (prof.k != null && M.pick == null) M.pick = prof.k; if (M.p && M.p.ep && !prof.ep) { try { prof = (await Net.call({ action: "episode", n: 1 })).p; } catch {} } keep(); }
+    async call(body) { if (!C.api) throw new Error("offline"); return Net.ask(C.api, { once: body.action === "ev", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ me: M.me || undefined }, body)) }); },
+    async board(tab) { return Net.ask(`${C.api}?board=${tab}&me=${encodeURIComponent(M.me)}`); },
+    hello(ref) { return Net.busy || (Net.busy = Net.greet(ref).finally(() => { Net.busy = null; })); },
+    async greet(ref) {
+      Net.tried = Date.now(); const r = await Net.call({ action: "hello", ref }), was = M.p; Net.on = true; M.me = r.me; take(r.p); inbox = inbox.concat(r.inbox || []); cityNow = r.city || cityNow; if (r.line) List.line = r.line; if (r.split) List.split = r.split;
+      if (prof.k != null && M.pick == null) M.pick = prof.k; else if (prof.k == null && M.pick != null) owe("pick", { k: M.pick });
+      if (was && was.ep && !prof.ep) owe("episode", { n: 1 }); if (was) R.DRILLS.forEach((id, i) => { if (was.dr >> i & 1 && !(prof.dr >> i & 1)) owe("drill", { id }); }); keep();
+    },
+    again() { return Net.busy ? Net.busy.catch(() => {}) : !C.api || Net.on || Date.now() - Net.tried < 12000 ? Promise.resolve() : Net.hello(refId).catch(() => {}); }      // perhaps it is back
   };
+  // what has surely happened but could not be sent waits in M.owe and goes out as soon as the signal is back: the answer on the title, the cartoon, a drill, a whole night
+  const LATER = /^(pick|episode|drill|visit|quiz)$/, owed = () => (M.owe || []).map(x => JSON.parse(x));
+  const owe = (action, d) => { const x = JSON.stringify([action, d || {}]); if (!(M.owe || []).includes(x)) M.owe = (M.owe || []).concat(x).slice(-24); keep(); };
+  const take = p => { prof = p; owed().forEach(([a, d]) => { if (LATER.test(a)) local(p, a, d); }); M.p = p; keep(); };      // the last known profile also lives here: a slow or a lost server does not turn a player into a newcomer
+  let later = null;                                                      // the night that waits while its result is on the screen
+  async function pay() {                                                 // only inside turn(). False: still no signal
+    while (M.owe && M.owe.length) {
+      const x = M.owe[0], [action, d] = JSON.parse(x); let r = null, used = false;
+      try { r = await Net.call(Object.assign({ action }, d)); } catch (e) { if (!e.code || e.code >= 429) return false; used = e.message === "used"; }
+      M.owe = M.owe.filter(y => y !== x); if (r && r.p) take(r.p); if (r && r.split) List.split = r.split; keep();
+      if (action === "finish" && (r || used)) { boards = {}; if (r && r.city) cityNow = r.city; if (used) { await Net.hello().catch(() => {}); await board("night"); } else if (/\.\d{4}-\d\d-\d\d\./.test(d.run)) boards.night = r.board; if (later && later.run === d.run) later.done(r); else toast(t("nightIn")); }
+    }
+    return true;
+  }
+  const flush = () => { if (C.api && M.owe && M.owe.length && !F) turn(async () => { await Net.again(); if (Net.on && await pay() && hubOn) draw(); }); };
+  setInterval(() => { if (!document.hidden) flush(); }, 15000); addEventListener("online", flush);
+  let turns = Promise.resolve(); const turn = f => { const r = turns.then(f); turns = r.catch(() => {}); return r; };      // changes go one after another, so that none of them overwrites another
   const ev = name => { if (Net.on) Net.call({ action: "ev", name }).catch(() => {}); };
-  async function act(action, d) {                                        // every change of the profile goes through here
-    if (Net.on) { try { const r = await Net.call(Object.assign({ action }, d)); if (r.p) prof = r.p; if (r.gift) inbox.push({ k: "gift" }); return r; } catch (e) { if (e.body && e.body.p) prof = e.body.p; return { error: e.message }; } }
-    const p = prof, k = today(); let out = {};
+  // every change of the profile goes through here. What cannot be refused is done at once and sent in the background, the rest waits for the server
+  const SURE = /^(episode|drill|visit|quiz)$/, act = (action, d) => SURE.test(action) ? sure(action, d || {}) : turn(() => change(action, d || {}));
+  async function sure(action, d) {
+    const out = local(prof, action, d); if (out.error) return out; M.p = prof; keep(); if (C.api) { owe(action, d); turn(async () => { await Net.again(); if (Net.on) await pay(); }); } return Object.assign(out, { p: prof });
+  }
+  async function change(action, d) {
+    await Net.again(); let lost = !Net.on;
+    if (Net.on) {
+      lost = !await pay();
+      if (!lost) try { const r = await Net.call(Object.assign({ action }, d)); if (r.p) take(r.p); if (r.gift) inbox.push({ k: "gift" }); return r; } catch (e) { if (e.body && e.body.p) take(e.body.p); lost = !e.code || e.code >= 429; if (!lost) return { error: e.message }; }
+    }
+    if (C.api && !LATER.test(action) && (Net.on || /^list/.test(action))) return { error: "offline", lost: true };      // a place on the list is given only by the server
+    const out = local(prof, action, d); if (C.api && !out.error && LATER.test(action)) owe(action, d); M.p = prof; keep(); return out.error ? out : Object.assign(out, { p: prof });
+  }
+  function local(p, action, d) {                                         // the same rules, the same answers
+    const k = today(), out = {};
     if (action === "name") { const n = String(d.nick || "").replace(/[^\p{L}\p{N} _.\-]/gu, "").trim().slice(0, 16); if (n.length < 2) return { error: "bad_name" }; p.n = n; }
     else if (action === "visit") R.visit(p, d.id); else if (action === "claim") { const g = R.claim(p, k, d.id); if (!g) return { error: "not_ready" }; out.got = g; }
     else if (action === "collect") out.got = R.passCollect(p); else if (action === "buy") { if (p.r < R.SHOP_AFTER || !R.buy(p, d.id)) return { error: "cannot_buy" }; }
     else if (action === "equip") { if (!R.equip(p, d.slot, d.id)) return { error: "cannot_wear" }; } else if (action === "episode") p.ep = Math.max(p.ep, 1); else if (action === "quiz") out.got = R.double(p); else if (action === "code") { out.got = R.secret(p, k, d.word); out.ok = !!out.got; } else if (action === "want") p.q["w" + d.what] = 1; else if (action === "drill") { const g = R.drill(p, d.id); if (!g) return { error: "bad_drill" }; out.got = g; }
     else if (action === "pick") { if (p.k == null) p.k = d.k ? 1 : 0; } else if (action === "list") { if (!p.g) p.g = { h: d.h, n: C.preview ? 1 : 0, t: Date.now() }; else if (!p.g.u) p.g.h = d.h; } else if (action === "listpost") { const g = p.g && R.postId(d.url, p.g.h); if (!g) return { error: "bad_link" }; p.g.u = g.id; out.line = { place: 1, total: 1 }; if (Date.now() >= R.opensAt(C.list, true) && R.guardian(p, 1, C.list)) inbox.push({ k: "gift" }); }
-    M.p = p; keep(); return Object.assign(out, { p });
+    return out;
   }
+  const myName = () => prof.n || (prof.g && prof.g.u ? prof.g.h : "");
   // training bots: only when there is no server, and always marked as bots
   const BOTS = [["Nano", 2600], ["Pixel", 8200], ["Turbo", 19500], ["Quanta", 43000], ["Zero", 88000]];
   function localBoard(tab) {
-    const k = today(), mine = { n: prof.n || t("guest"), h: prof.e.hat, l: prof.dr === R.READY || undefined, s: tab === "season" ? Object.values(M.best).reduce((a, s) => a + R.nightPoints(s), 0) : M.best[k] || 0, me: true };
+    const k = today(), mine = { n: myName() || t("guest"), h: prof.e.hat, l: prof.dr === R.READY || undefined, s: tab === "season" ? Object.values(M.best).reduce((a, s) => a + R.nightPoints(s), 0) : M.best[k] || 0, me: true };
     const others = tab === "friends" ? M.friends.map(f => ({ n: f.n, s: f.s })) : BOTS.map(([n, s]) => ({ n, s: tab === "season" ? R.nightPoints(s) * nightNo() : s, bot: true }));
     const top = others.concat(mine.s || tab === "friends" ? mine : []).sort((a, b) => b.s - a.s).map((r, i) => Object.assign(r, { r: i + 1 }));
     return { tab, total: top.length, top, me: top.find(x => x.me) || null, local: true };
@@ -67,12 +109,12 @@
     return Story.hold(res => {
       const s = R.create(cfg); F = { s, o, cfg, log: [], acc: 0, roll: 0, res, px: 0, py: 0, taps: 0, end: 0 };
       Object.assign(St.B, { sim: s, goal: 40, batchShow: 0, lead: 0, hideRing: false, off: false, fog: !!(s.mood && s.mood.id === "fog") });
-      HUD.hud.hidden = false; HUD.prove.hidden = false; HUD.hud.classList.toggle("story", !o.ranked); setC(HUD.boss, "on", !!(o.boss || false)); HUD.rival.hidden = true; HUD.cards.innerHTML = ""; s.cards.forEach(ownCard); setC(HUD.fever, "on", false); hudStep();
+      HUD.hud.hidden = false; HUD.prove.hidden = false; document.body.classList.add("fighting"); HUD.hud.classList.toggle("story", !o.ranked); setC(HUD.boss, "on", !!(o.boss || false)); HUD.rival.hidden = true; HUD.cards.innerHTML = ""; s.cards.forEach(ownCard); setC(HUD.fever, "on", false); hudStep();
     });
   }
   function ownCard(c) { const i = document.createElement("i"); i.innerHTML = icoCard(c); i.title = L(T.CARDS[c][0]); HUD.cards.append(i); }
   function endFight(ms) { if (!F || F.end) return; F.end = ms / 1000; }
-  function closeFight() { const f = F; F = null; St.B.sim = null; A.q.beam = 0; HUD.hud.hidden = true; HUD.prove.hidden = true; f.res({ s: f.s, log: f.log }); }
+  function closeFight() { const f = F; F = null; St.B.sim = null; A.q.beam = 0; HUD.hud.hidden = true; HUD.prove.hidden = true; document.body.classList.remove("fighting"); f.res({ s: f.s, log: f.log }); }
   function play(a, v) {
     if (!F || F.end || paused) return; const s = F.s; if (s.over) return;
     if ((a === "t" || a === "h") && s.t - s.lastTap < R.K.TAP_CD) return;
@@ -94,7 +136,7 @@
     setT(HUD.score, T.num(F.roll)); setT(HUD.chain, "×" + T.dec(s.chain, 1)); setC(HUD.chain, "up", s.chain > 1.05); HUD.hp.style.transform = `scaleX(${s.hp / 100})`; setC(HUD.hp, "low", s.hp < 35); setC(HUD.hud, "danger", s.hp < 35 && !s.over && !!F.o.ranked); setT(HUD.hpn, String(Math.ceil(s.hp)));
     HUD.sun.style.transform = `scaleX(${St.clamp(s.t / s.plan.total, 0, 1)})`;
     const b = Math.floor(s.batch), h = R.nextHit(s), left = h && !h.blocked ? h.b - s.t : 999, hot = s.phase === "play" && b >= R.K.MIN_BATCH && left <= R.K.PERFECT * s.m.window + 1, warm = !hot && b >= R.K.MIN_BATCH && left <= R.K.GOOD;
-    setT(HUD.batch, b ? `${b} ${t("batch")}` : t("hTap")); setT(HUD.fee, b ? `${t("feeEach")} ${money(R.fee(b))}` : ""); setC(HUD.prove, "hot", hot); setC(HUD.prove, "warm", warm); setC(HUD.prove, "dim", b < (F.o.proveFrom || R.K.MIN_BATCH));
+    setT(HUD.batch, b ? `${b} ${t("batch")}` : t("hTap")); setT(HUD.fee, b ? `${t("feeEach")} ${money(R.fee(b))}` : ""); setC(HUD.prove, "solo", !b); setC(HUD.prove, "hot", hot); setC(HUD.prove, "warm", warm); setC(HUD.prove, "dim", b < (F.o.proveFrom || R.K.MIN_BATCH));
     setC(HUD.boss, "on", !!s.boss && (s.q === s.plan.quarters.length - 1)); if (s.boss) HUD.bossFill.style.transform = `scaleX(${s.boss.hp / s.boss.max})`; setC(HUD.fever, "on", s.fever && !s.over);
     if (F.o.rival) { const g = F.o.rival.ghost || [], i = s.t / 120, k = Math.floor(i), end = F.o.rival.score, a = k ? g[Math.min(g.length, k) - 1] || 0 : 0, z = k < g.length ? g[k] || 0 : end, now = k > g.length ? end : a + (z - a) * (i % 1); HUD.rival.hidden = false; const d = s.score - now; setT(HUD.rn, F.o.rival.n); setT(HUD.rs, (d >= 0 ? "+" : "−") + T.num(Math.abs(d))); setC(HUD.rival, "ahead", d >= 0); }
     else if (F.o.targets) { const n = F.o.targets.find(x => x.s > s.score); HUD.rival.hidden = !n; if (n) { setT(HUD.rn, n.n); setT(HUD.rs, "▲ " + T.num(n.s)); } }
@@ -148,8 +190,10 @@
 
   /* ---------------------------------------------------------------- windows over the stage */
   const modal = $("modal"), box = $("modal-box");
-  function open(html, cls) { box.className = "box " + (cls || ""); box.innerHTML = html; modal.hidden = false; box.scrollTop = 0; box.style.animation = "none"; void box.offsetWidth; box.style.animation = ""; document.body.classList.add("modal"); return box; }
-  function shut() { modal.hidden = true; box.innerHTML = ""; document.body.classList.remove("modal"); }
+  const behind = ["hub", "boot", "film", "hud", "prove"].map($).filter(Boolean); let back = null; box.tabIndex = -1;
+  function veil() { const p = !$("pause").hidden, m = !modal.hidden; behind.forEach(e => { e.inert = p || m; }); modal.inert = p; }      // while a window is open the rest of the page is out of reach
+  function open(html, cls) { if (modal.hidden) back = document.activeElement; box.className = "box " + (cls || ""); box.innerHTML = html; modal.hidden = false; box.scrollTop = 0; box.style.animation = "none"; void box.offsetWidth; box.style.animation = ""; document.body.classList.add("modal"); const h = box.querySelector("h2"); modal.setAttribute("aria-label", h ? h.textContent : t("title")); veil(); box.focus({ preventScroll: true }); return box; }
+  function shut() { modal.hidden = true; box.innerHTML = ""; document.body.classList.remove("modal"); veil(); if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true }); back = null; }
   const q = s => box.querySelector(s), qa = s => [...box.querySelectorAll(s)];
 
   const FACE = { 1: "who-rose-happy", 4: "who-kira-happy", 7: "who-leo-happy", 12: "who-max-happy", 6: "p-wave" };
@@ -191,9 +235,9 @@
   }
   function pause(v) {
     if (v === paused || (v && (!F && !Story.on))) return; paused = v; Snd.sleep(v);
-    if (v) { $("pause-box").innerHTML = `<h2>${t("paused")}</h2><p>${t("pausedNote")}</p><button class="btn amber wide" id="pb-go">${t("resume")}</button><button class="btn ghost wide" id="pb-out">${t("leave")}</button>`; $("pause").hidden = false; $("pb-go").onclick = () => pause(false); $("pb-out").onclick = leave; $("pb-go").focus({ preventScroll: true }); } else $("pause").hidden = true;
+    if (v) { $("pause-box").innerHTML = `<h2>${t("paused")}</h2><p>${t(F && F.o.ranked ? "pausedNote" : "pausedEp")}</p><button class="btn amber wide" id="pb-go">${t("resume")}</button><button class="btn ghost wide" id="pb-out">${t(F && F.o.ranked ? "leave" : "leaveEp")}</button>`; $("pause").hidden = false; veil(); $("pb-go").onclick = () => pause(false); $("pb-out").onclick = leave; $("pb-go").focus({ preventScroll: true }); } else { $("pause").hidden = true; veil(); }
   }
-  function leave() { D3.stop(); paused = false; Snd.sleep(false); $("pause").hidden = true; F = null; St.B.sim = null; St.B.off = false; W.chop = 0; HUD.hud.hidden = true; HUD.prove.hidden = true; shut(); chooser = null; Story.stop(); $("tbc").hidden = true; toHub(); }
+  function leave() { D3.stop(); paused = false; Snd.sleep(false); $("pause").hidden = true; veil(); F = null; St.B.sim = null; St.B.off = false; W.chop = 0; HUD.hud.hidden = true; HUD.prove.hidden = true; document.body.classList.remove("fighting"); shut(); chooser = null; Story.stop(); $("tbc").hidden = true; toHub(); }
 
   /* ---------------------------------------------------------------- the episode */
   const G = {
@@ -208,7 +252,7 @@
     return new Promise(res => {
       let i = 0, right = 0; const close = () => { shut(); res(); };
       const show = () => { const f = T.FACTS[i]; open(`<p class="kick">${t("factsT")}</p>${i === 0 ? `<p class="note">${t("factsN")}</p>` : ""}<h2 class="q">${esc(L(f.q))}</h2><div class="two"><button class="btn ghost" data-v="0">${t("cartoon")}</button><button class="btn amber" data-v="1">${t("yes")}</button></div><div class="dots">${T.FACTS.map((_, k) => `<i class="${k < i ? "on" : k === i ? "now" : ""}"></i>`).join("")}</div>${i === 0 ? `<button class="later" id="lt">${t("later")}</button>` : ""}`, "facts"); if (q("#lt")) q("#lt").onclick = () => { Snd.play("click"); close(); }; qa(".two .btn").forEach(b => { b.onclick = () => reply(+b.dataset.v); }); };
-      const reply = v => { const f = T.FACTS[i], ok = v === f.t; if (ok) right++; Snd.play(ok ? "ok" : "no"); q(".two").outerHTML = `<div class="verdict ${ok ? "good" : "bad"}"><b>${ok ? t("callRight") : t("callWrong")} ${f.t ? t("yes") : t("cartoon")}.</b><p>${esc(L(f.a))} <a href="${f.src[1]}" target="_blank" rel="noopener">${t("check")}: ${esc(f.src[0])}${ico("ext")}</a></p></div><button class="btn amber wide" id="nx">${i < T.FACTS.length - 1 ? t("next") : t("done")}</button>`; q("#nx").onclick = () => { Snd.play("click"); if (++i < T.FACTS.length) show(); else { act("visit", { id: "facts" }).then(close); } }; };
+      const reply = v => { const f = T.FACTS[i], ok = v === f.t; if (ok) right++; Snd.play(ok ? "ok" : "no"); q(".two").outerHTML = `<div class="verdict ${ok ? "good" : "bad"}"><b>${ok ? t("callRight") : t("callWrong")} ${f.t ? t("yes") : t("cartoon")}.</b><p>${esc(L(f.a))} <a href="${f.src[1]}" target="_blank" rel="noopener">${t("check")}: ${esc(f.src[0])}${ico("ext")}</a></p></div><button class="btn amber wide" id="nx">${i < T.FACTS.length - 1 ? t("next") : t("done")}</button>`; q("#nx").onclick = () => { q("#nx").onclick = null; Snd.play("click"); if (++i < T.FACTS.length) show(); else { act("visit", { id: "facts" }); close(); } }; };
       show();
     });
   }
@@ -221,31 +265,38 @@
   const BARKS = Object.keys(T.BARKS).filter(k => k !== "poke").flatMap(k => T.BARKS[k].map((_, i) => k + i)), POKES = ["start", "poke"].flatMap(k => T.BARKS[k].map((_, i) => k + i));
   async function night(duel) {                                           // duel: {id} from the server or a full challenge from the link
     hideHub(); ev("night_start"); Snd.fresh(); Snd.tracks(["battle", "boss", "tense", "fever", "dawn"]); if (!prof.r) M.nights = 0; const key = today(); let run = null, seed = key + "-local", mood = moodNow(), rival = null;
-    if (Net.on && !(duel && duel.k)) { try { const r = await Net.call({ action: "start", duel: duel ? duel.id : undefined }); run = r.run; seed = r.seed; mood = r.mood; rival = r.rival || null; } catch (e) { if (e.body && e.body.error === "no_duel") duel = null; } }
-    const lone = Net.on && !run && !(duel && duel.k);                      // the server is there but did not hand out a ticket
+    let slow = setTimeout(() => Story.tip("getNight"), 700);
+    await Promise.race([Net.again(), sleep(4000)]); if (Net.on && !(duel && duel.k)) { try { const r = await Net.call({ action: "start", duel: duel ? duel.id : undefined }); run = r.run; seed = r.seed; mood = r.mood; rival = r.rival || null; } catch (e) { if (e.body && e.body.error === "no_duel") duel = null; } }
+    clearTimeout(slow); Story.tip(); const lone = Net.on && !run && !(duel && duel.k);  // the server is there but did not hand out a ticket
     if (duel && duel.k) { seed = duel.k; mood = duel.m; rival = { n: duel.n, score: duel.s, ghost: duel.g }; }
     const md = R.MOODS[mood], cfg = R.nightConfig(seed, mood); Snd.voices(BARKS.concat(cfg.calls.filter(i => i !== R.LIE).map(i => "k" + i))); Story.base(); dress(); St.clearFx(); W.moon = md.id === "moon" ? 1 : 0; W.fog = md.id === "fog" ? 1 : 0; W.screen.mode = W.ad ? "ad" : "chart"; Object.assign(P, { pose: "up", mouth: "laugh" });
-    Snd.music("battle"); banner(rival ? `${rival.n} · ${T.num(rival.score)}` : `${t("night")} ${nightNo()} · ${L(T.MOODS[md.id][0])}`, L(T.MOODS[md.id][1])); Story.bark("start"); const tg = rival ? null : ((boards.night || (boards.night = localBoard("night"))).top || []).filter(x => !x.me && x.s > 0).map(x => ({ n: x.n, s: x.s })).sort((a, b) => a.s - b.s);
+    Snd.music("battle"); banner(rival ? `${rival.n} · ${T.num(rival.score)}` : `${t("night")} ${nightNo()} · ${L(T.MOODS[md.id][0])}`, lone ? t("noTicket") : L(T.MOODS[md.id][1])); Story.bark("start"); const tg = rival ? null : ((boards.night || (boards.night = localBoard("night"))).top || []).filter(x => !x.me && x.s > 0).map(x => ({ n: x.n, s: x.s })).sort((a, b) => a.s - b.s);
     await sleep(700); let out; try { out = await fight(cfg, { ranked: true, rival, targets: tg, coach: prof.r < 1 && !M.nights ? coach() : null }); } catch { return; }
     M.nights++; ev("night_done"); const s = out.s, r = { total: s.total, dead: s.dead, ko: s.fever, st: s.st }, before = prof.x; let res = null, err = "";
-    if (run) { try { res = await Net.call({ action: "finish", run, tape: R.pack(out.log) }); prof = res.p; cityNow = res.city || cityNow; if (!duel) boards.night = res.board; } catch (e) { err = e.message; } }
-    if (lone) err = "ticket"; if (!res) { const pr = Net.on ? JSON.parse(JSON.stringify(prof)) : prof, gains = R.addRun(pr, key, r); res = { total: s.total, gains, duel: rival ? { n: rival.n, score: rival.score, won: s.total > rival.score } : null }; if (rival) { if (res.duel.won) { prof.w++; R.dayOf(prof, key).duel++; } M.friends = M.friends.filter(f => f.n !== rival.n).concat({ n: rival.n, s: rival.score }).slice(-30); } if (!duel && s.total > (M.best[key] || 0)) { M.best[key] = s.total; res.best = true; } if (!Net.on) M.p = prof; cityNow.proofs += Net.on ? 0 : s.st.proofs; if (!duel) boards.night = localBoard("night"); }
+    let counted = false, lost = false; later = null; slow = setTimeout(() => Story.tip("countNight"), 700);
+    if (run) {
+      const tape = R.pack(out.log); try { res = await turn(async () => { if (!await pay()) throw new Error("offline"); return Net.call({ action: "finish", run, tape }); }); take(res.p); cityNow = res.city || cityNow; if (!duel) boards.night = res.board; } catch (e) { counted = e.message === "used"; lost = !counted && (!e.code || e.code >= 429); err = counted ? "" : e.message; }
+      if (counted) { await Net.hello().catch(() => {}); if (!duel) await board("night"); }      // the night is in, only the answer got lost on the way
+      if (lost) { err = "later"; owe("finish", { run, tape }); later = { run, done: r => { later = null; if (q("#tot")) { Snd.play("ok"); result(s, r || res, before, "", duel); } else toast(t("nightIn")); } }; }
+    }
+    clearTimeout(slow); Story.tip();
+    if (lone) err = "ticket"; if (!res) { const pr = Net.on ? JSON.parse(JSON.stringify(prof)) : prof, gains = R.addRun(pr, key, r); res = { total: s.total, gains, duel: rival ? { n: rival.n, score: rival.score, won: s.total > rival.score } : null }; if (rival) { if (res.duel.won && !counted) { prof.w++; R.dayOf(prof, key).duel++; } M.friends = M.friends.filter(f => f.n !== rival.n).concat({ n: rival.n, s: rival.score }).slice(-30); } if (!duel && s.total > (M.best[key] || 0)) { M.best[key] = s.total; res.best = true; } if (!Net.on) M.p = prof; cityNow.proofs += Net.on ? 0 : s.st.proofs; if (!duel && !Net.on) boards.night = localBoard("night"); }
     lastRun = { s: s.total, k: seed, m: mood, g: ghostOf(cfg, out.log) }; lastDuel = ""; keep(); result(s, res, before, err, duel);
   }
   function ghostOf(cfg, log) { const g = []; R.replay(cfg, log, x => { if (x.t % 120 === 0) g[x.t / 120 - 1] = x.score; }); return g; }
 
   function result(s, res, xp0, err, duel) {
-    const st = s.st, b = boards.night, place = b && b.me, d = res.duel; if (s.dead) Snd.music("calm"); const bon = [[t("rBase"), s.score]]; if (s.dawnBonus) bon.push([t("rDawn"), s.dawnBonus]); if (s.koBonus) bon.push([t("rKo"), s.koBonus]); const row = res.gains.row;
+    const st = s.st, b = boards.night, place = !err && b && b.me, d = res.duel; if (s.dead) Snd.music("calm"); const bon = [[t("rBase"), s.score]]; if (s.dawnBonus) bon.push([t("rDawn"), s.dawnBonus]); if (s.koBonus) bon.push([t("rKo"), s.koBonus]); const row = res.gains.row;
     const sig = T.SIGNALS.filter(x => x.r <= prof.r), fresh = sig.length > M.sig ? sig[sig.length - 1] : null;
     open(`<p class="kick">${s.dead ? t("dead") : t("dawn")}${res.best ? ` <span class="tag">${t("best")}</span>` : ""}</p><div class="total" id="tot">0</div><div class="bon">${bon.map(([k, v]) => `<span>${k}<b>+${T.num(v)}</b></span>`).join("")}</div>
       ${d ? `<div class="duel ${d.won ? "good" : "bad"}"><b>${d.own ? t("ownDuel") : d.won ? t("won") : t("lostDuel")}</b><span>${esc(d.n)} · ${T.num(d.score)}</span></div>` : place ? `<div class="place"><span>${t("place")}</span><b>${place.r}</b><span>${t("of")} ${T.num(b.total)}</span></div>` : ""}
-      ${row ? `<div class="rowup">${ico("flame")}<b>${t("streakT", { n: `${res.gains.streak} ${T.plural(res.gains.streak, "days")}` })}</b><span>+${row} ${t("sparks")}</span></div>` : ""}
+      ${row && !err ? `<div class="rowup">${ico("flame")}<b>${t("streakT", { n: `${res.gains.streak} ${T.plural(res.gains.streak, "days")}` })}</b><span>+${row} ${t("sparks")}</span></div>` : ""}
       <div class="stats"><div><b>${st.perfect}</b><small>${t("stPerfect")}</small></div><div><b>${st.pops}</b><small>${t("stBots")}</small></div><div><b>×${T.dec(st.chainMax, 1)}</b><small>${t("stChain")}</small></div><div><b>${st.scams}</b><small>${t("stFake")}</small></div></div>
-      <div class="xp"><div class="xpl"><span>${t("lvl")} <b id="lv">0</b></span><span class="plus">+${res.gains.xp} XP · +${res.gains.sparks} ${t("sparks")}</span></div><div class="bar"><i id="xpb"></i></div></div>
-      ${err ? `<p class="note warn">${t("runLost")}</p>` : ""}<div id="quiz"></div>${fresh ? `<div class="signal">${ico("wave")}<span><b>${t("signal")}</b>${esc(L(fresh.t))}</span></div>` : ""}<div id="shot"></div>
+      ${err ? "" : `<div class="xp"><div class="xpl"><span>${t("lvl")} <b id="lv">0</b></span><span class="plus">+${res.gains.xp} XP · +${res.gains.sparks} ${t("sparks")}</span></div><div class="bar"><i id="xpb"></i></div></div>`}
+      ${err ? `<p class="note warn">${t(err === "later" ? "runLater" : "runLost")}</p>` : ""}<div id="quiz"></div>${fresh ? `<div class="signal">${ico("wave")}<span><b>${t("signal")}</b>${esc(L(fresh.t))}</span></div>` : ""}<div id="shot"></div>
       <div class="col"><button class="btn amber wide" id="again">${t("again")}${ico("arrow", 2.4)}</button><div class="two"><button class="btn ghost" id="chal">${ico("swords")}${t("duelT")}</button><button class="btn ghost" id="home">${ico("city")}${t("tabPlay")}</button></div></div>`, "result");
     M.sig = sig.length; keep(); const tot = q("#tot"), t1 = performance.now(), roll = () => { const k = Math.min(1, (performance.now() - t1) / 900), e = 1 - Math.pow(1 - k, 3); tot.textContent = T.num(s.total * e); if (k < 1 && document.body.contains(tot)) requestAnimationFrame(roll); }; roll();
-    xpBar(xp0, prof.x); quiz(res.gains.xp); makeShot(s, !d && place ? [place.r, b.total] : null); q("#again").onclick = () => { Snd.play("click"); ev("again"); shut(); night(d && !d.own ? duel : null); }; q("#home").onclick = () => { Snd.play("click"); shut(); toHub(); }; q("#chal").onclick = () => shareDuel(q("#chal"));
+    xpBar(xp0, prof.x); if (!err) quiz(res.gains.xp); makeShot(s, !d && place ? [place.r, b.total] : null); q("#again").onclick = () => { Snd.play("click"); ev("again"); shut(); night(d && !d.own ? duel : null); }; q("#home").onclick = () => { Snd.play("click"); shut(); toHub(); }; q("#chal").onclick = () => shareDuel(q("#chal"));
   }
   function lvlPart(x) { const l = R.levelOf(x), a = l ? R.PASS_XP[l - 1] : 0, b = R.PASS_XP[l]; return { l, k: b ? (x - a) / (b - a) : 1 }; }
   function xpBar(from, to) { const i = q("#xpb"), n = q("#lv"); if (!i) return; const a = lvlPart(from), b = lvlPart(to); n.textContent = a.l; i.style.transition = "none"; i.style.transform = `scaleX(${a.k})`; void i.offsetWidth; i.style.transition = ""; setTimeout(() => { if (b.l > a.l) { i.style.transform = "scaleX(1)"; setTimeout(() => { n.textContent = b.l; Snd.play("level"); const pl = q(".plus"); if (pl) pl.textContent = `${t("levelUp")} ${b.l}`; i.style.transition = "none"; i.style.transform = "scaleX(0)"; void i.offsetWidth; i.style.transition = ""; i.style.transform = `scaleX(${b.k})`; }, 620); } else i.style.transform = `scaleX(${b.k})`; }, 350); }
@@ -257,11 +308,11 @@
 
   /* ---------------------------------------------------------------- sharing */
   const b64 = { enc: s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), dec: s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))) };
-  function duelLink() { const r = lastRun; return C.url + "#d=" + b64.enc(JSON.stringify([prof.n || "Proofy fan", r.s, r.k, r.m, r.g.map((v, i, a) => v - (a[i - 1] || 0))])); }
+  function duelLink() { const r = lastRun; return C.url + "#d=" + b64.enc(JSON.stringify([myName() || "Proofy fan", r.s, r.k, r.m, r.g.map((v, i, a) => v - (a[i - 1] || 0))])); }
   function readDuel(h) { try { const [n, s, k, m, g] = JSON.parse(b64.dec(h)); let a = 0; if (typeof k !== "string" || k.length > 40 || !(m >= 0 && m < 7) || !Array.isArray(g) || g.length > 120) return null; return { n: String(n).slice(0, 16), s: Math.max(0, Math.floor(s)) || 0, k, m: m | 0, g: g.map(v => a += Number(v) || 0) }; } catch { return null; } }
   async function copy(text, btn) { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch { const i = document.createElement("textarea"); i.value = text; i.style.cssText = "position:fixed;opacity:0"; document.body.append(i); i.select(); try { ok = document.execCommand("copy"); } catch {} i.remove(); } toast(ok ? t("copied") : t("copyFail")); if (btn && ok) { btn.classList.add("done"); setTimeout(() => btn.classList.remove("done"), 1500); } return ok; }
   async function shareDuel(btn) {
-    if (!lastRun) { toast(t("duelNeed")); return; } Snd.play("click"); ev("share"); if (!lastDuel) { lastDuel = duelLink(); if (Net.on) { try { const r = await Net.call({ action: "duel" }); lastDuel = C.url + "?d=" + r.id; } catch {} } }
+    if (!lastRun) { toast(t("duelNeed")); return; } Snd.play("click"); ev("share"); if (!lastDuel) { lastDuel = duelLink(); if (Net.on) { try { const r = await Net.call({ action: "duel" }); lastDuel = `${C.url}?d=${r.id}&i=${M.me.slice(0, 12)}`; } catch {} } } if (!btn.isConnected) return;
     const txt = t("shScore", { s: T.num(lastRun.s) }), was = box.innerHTML; const en = encodeURIComponent; const host = document.createElement("div"); host.className = "share"; host.innerHTML = `<p class="note">${C.preview ? t("previewNote") : t("duelN")}</p><input readonly value="${esc(lastDuel)}" aria-label="link"><div class="three"><button class="btn amber sm" data-c>${ico("copy")}${t("duelGo")}</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=${en(lastDuel)}&text=${en(txt)}">${ico("plane")}Telegram</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${en(txt)}&url=${en(lastDuel)}">${XL}Post</a></div>`;
     const old = btn.parentElement.parentElement.querySelector(".share"); if (old) old.remove(); btn.parentElement.after(host); host.querySelector("[data-c]").onclick = e => copy(lastDuel, e.currentTarget); host.querySelector("input").onclick = e => e.target.select(); host.scrollIntoView({ block: "nearest", behavior: "smooth" }); void was;
   }
@@ -300,10 +351,10 @@
   const BITS = 0x444159, bitsRow = () => Array.from({ length: 24 }, (_, i) => `<i${BITS >> (23 - i) & 1 ? ' class="on"' : ""}></i>`).join("");
   function codeBox() {
     Snd.play("click"); ev("code_open"); return new Promise(res => {
-      const close = () => { shut(); res(); }, won = () => { const on = prof.e.aura === "dots"; open(`<div class="glow">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg;--d:${(i % 5) * 0.16}s"></i>`).join("")}<img alt="" src="${C.assets}qday/p-wave.webp"></div><h2 class="center">${t("codeOk")}</h2><p class="center note">${t("codeOkN")}</p>${on ? "" : `<button class="btn amber wide" id="cw">${t("wearNow")}</button>`}<button class="btn ghost wide" id="cx">${t("done")}</button>`, "small"); q("#cx").onclick = () => { Snd.play("click"); close(); }; if (q("#cw")) q("#cw").onclick = async () => { await act("equip", { slot: "aura", id: "dots" }); Snd.play("level"); dress(); close(); }; };
+      const close = () => { shut(); res(); }, won = () => { const on = prof.e.aura === "dots"; open(`<div class="glow">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg;--d:${(i % 5) * 0.16}s"></i>`).join("")}<img alt="" src="${C.assets}qday/p-wave.webp"></div><h2 class="center">${t("codeOk")}</h2><p class="center note">${t("codeOkN")}</p>${on ? "" : `<button class="btn amber wide" id="cw">${t("wearNow")}</button>`}<button class="btn ghost wide" id="cx">${t("done")}</button>`, "small"); q("#cx").onclick = () => { Snd.play("click"); close(); }; if (q("#cw")) q("#cw").onclick = async e => { const b = e.currentTarget; b.disabled = true; await act("equip", { slot: "aura", id: "dots" }); Snd.play("level"); dress(); if (b.isConnected) close(); }; };
       if (prof.q.ocode) { won(); return; }
       open(`<div class="code big">${bitsRow()}</div><h2 class="center">${t("codeT")}</h2><p class="center note">${t("codeN")}</p><form class="codef" id="cf"><input id="ci" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${esc(t("codeN"))}"><button class="btn amber">${t("codeGo")}</button></form><p class="center note warn" id="cm" role="status"></p><a class="btn ghost wide" target="_blank" rel="noopener" href="${C.links.code}">${XL}${t("codePost")}</a><button class="later" id="cx">${t("later")}</button>`, "small");
-      q("#cx").onclick = () => { Snd.play("click"); close(); }; q("#cf").onsubmit = async e => { e.preventDefault(); const i = q("#ci"), word = i.value; if (!word.trim()) return; const r = await act("code", { word }); if (r.got) { i.blur(); Snd.play("victory"); ev("code_ok"); St.burst(P.x, P.y, 40, { c: "#ffd28a", v1: 620 }); $("code").classList.add("ok"); won(); return; } Snd.play("no"); q("#cm").textContent = r.error ? t("offlineNow") : /look\s*down|вниз|під ноги/i.test(word) ? t("codeDown") : t("codeNo"); i.select(); };
+      q("#cx").onclick = () => { Snd.play("click"); close(); }; q("#cf").onsubmit = async e => { e.preventDefault(); const i = q("#ci"), word = i.value; if (!word.trim()) return; const r = await act("code", { word }); if (!i.isConnected) { if (r.got) $("code").classList.add("ok"); return; } if (r.got) { i.blur(); Snd.play("victory"); ev("code_ok"); St.burst(P.x, P.y, 40, { c: "#ffd28a", v1: 620 }); $("code").classList.add("ok"); won(); return; } Snd.play("no"); q("#cm").textContent = r.error ? t("offlineNow") : /look\s*down|вниз|під ноги/i.test(word) ? t("codeDown") : t("codeNo"); i.select(); };
     });
   }
 
@@ -314,17 +365,18 @@
   function camHub() { if (!hubOn) return; St.tween(St.cam, { x: wide() ? Math.min(215 / St.V.s * St.V.dpr, Math.max(0, 996 - St.V.vw / 2)) : 0, y: wide() ? 0 : 185, z: 1 }, 500, "io"); }
   function hideHub() { hubOn = false; hub.hidden = true; St.tween(St.cam, { x: 0, y: 0, z: 1 }, 400, "io"); }
   function toHub(to) {
-    Story.base(); dress(); St.clearFx(); hubOn = true; hub.hidden = false; tab = to || "play"; Snd.music("calm"); Snd.voices(POKES); W.screen.mode = W.ad ? "ad" : "chart"; W.moon = R.MOODS[moodNow()].id === "moon" ? 1 : 0; Object.assign(P, { pose: "wave", eyes: "open", mouth: "smile" }); draw(); camHub(); board("night").then(() => { if (hubOn && tab === "play") draw(); });
+    Story.base(); dress(); St.clearFx(); hubOn = true; hub.hidden = false; tab = to || "play"; Snd.music("calm"); Snd.voices(POKES); W.screen.mode = W.ad ? "ad" : "chart"; W.moon = R.MOODS[moodNow()].id === "moon" ? 1 : 0; Object.assign(P, { pose: "wave", eyes: "open", mouth: "smile" }); draw(); sheet.scrollTop = 0; camHub(); board("night").then(() => { if (hubOn && tab === "play") draw(); });
     if (R.levelOf(prof.x) > prof.pl) act("collect").then(r => { const g = (r.got || []).filter(x => typeof x === "string"); if (g.length) { toast(`${t("gotLook")}: ${g.map(nameOf).join(", ")}`); Snd.play("level"); } if (hubOn) draw(); });
     inbox.splice(0).forEach((m, i) => setTimeout(() => { if (m.k === "duel") toast(`${m.n} ${m.won ? t("inDuelWon") : t("inDuelLost")}: ${T.num(m.s)}`); else if (m.k === "friend") toast(`${m.n} ${t("inFriend")}`); else if (m.k === "list") toast(`@${m.n} ${t("inList")}`); else if (m.k === "gift") { toast(t("inGift")); Snd.play("level"); } }, 900 + i * 2500));
   }
   const nameOf = id => t("i_" + id.split(":")[1]);
   function ready() { const k = today(), ids = R.dailyQuests(k).concat(Object.keys(R.ONCE).filter(i => i !== "code"), R.INVITES.map(i => "inv" + i.n)); return ids.filter(i => { const s = R.questState(prof, k, i); return s && s.done && !s.claimed; }).length; }
-  function draw() {
+  function draw(force) {                                                 // the same tab keeps its place, the focus, and what is being typed
+    const same = hub.dataset.tab === tab, y = same ? sheet.scrollTop : 0, a = hub.contains(document.activeElement) ? document.activeElement : null, k = a && Object.keys(a.dataset)[0], sel = a && (a.id ? "#" + a.id : k ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : ""); if (same && !force && a && a.matches("input")) return;
     $("hub-title").innerHTML = `<b>${t("title")}</b><span>${t("night")} ${nightNo()} · ${t("seasonLeft", { n: `${daysLeft()} ${T.plural(daysLeft(), "days")}` })}</span>`;
     $("tabs").innerHTML = [["play", "city", "tabPlay"], ["quests", "quests", "tabQuests"], ["board", "trophy", "tabBoard"], ["friends", "users", "tabFriends"], ["look", "look", "tabLook"]].map(([id, i, k]) => `<button data-tab="${id}" aria-selected="${tab === id}" role="tab">${ico(i)}<span>${t(k)}</span>${id === "quests" && ready() ? `<em>${ready()}</em>` : ""}</button>`).join("");
     $("tabs").querySelectorAll("button").forEach(b => { b.onclick = () => { Snd.play("click"); tab = tab === b.dataset.tab && tab !== "play" && !wide() ? "play" : b.dataset.tab; const e = { quests: "quests", board: "board", look: prof.r >= R.SHOP_AFTER ? "shop" : "pass" }[tab]; if (e) ev(e); draw(); sheet.scrollTop = 0; }; });
-    hub.dataset.tab = tab; sheet.innerHTML = ({ play: vPlay, quests: vQuests, board: vBoard, friends: vFriends, look: vLook }[tab])(); wire();
+    hub.dataset.tab = tab; sheet.innerHTML = ({ play: vPlay, quests: vQuests, board: vBoard, friends: vFriends, look: vLook }[tab])(); wire(); sheet.scrollTop = y; const n = sel && hub.querySelector(sel); if (n) n.focus({ preventScroll: true });
   }
   const S = s => sheet.querySelector(s), SS = s => [...sheet.querySelectorAll(s)];
   function vRoad() { const n = passed().filter(Boolean).length; return `<button class="l1c ${n === 6 ? "full" : ""}" id="l1">${ico("shield")}<span><b>${n === 6 ? t("l1Done") : t("l1T")}</b><small>${l1When()}${cityNow.ready > 9 ? ` · ${T.num(cityNow.ready)} ${t("l1Ready")}` : ""}</small></span><em>${n}/6</em></button>`; }
@@ -356,12 +408,12 @@
       <h3>${t("qOnce")}<small>${t("qOnceN")}</small></h3><ul class="ql">${qRow("l1", ico("shield"))}${C.links.code ? qRow("code", ico("dots")) : ""}${qRow("ep1", ico("film"))}${qRow("facts", ico("verify"))}${qRow("x", XL)}${qRow("tgc", ico("plane"))}${qRow("tgg", ico("plane"))}${qRow("yt", ico("yt"))}${qRow("stickers", ico("smile"))}${qRow("start", ico("pad"))}</ul>`;
   }
   let btab = "night";
-  function vBoard() { return `${vCup()}<div class="seg" role="tablist">${[["night", "bNight"], ["season", "bSeason"], ["friends", "bFriends"]].map(([i, k]) => `<button role="tab" data-b="${i}" aria-selected="${btab === i}">${t(k)}</button>`).join("")}</div><div id="rows">${rows(boards[btab])}</div><p class="note">${Net.on ? (btab === "season" ? t("bSeasonN") : t("fair")) : t("bOffline")}</p><form class="nick" id="nick"><label for="nk">${t("nick")}</label><div><input id="nk" maxlength="16" autocomplete="nickname" value="${esc(prof.n)}" placeholder="Proofy fan"><button class="btn ghost sm">${t("save")}</button></div></form>`; }
+  function vBoard() { return `${vCup()}<div class="seg" role="tablist">${[["night", "bNight"], ["season", "bSeason"], ["friends", "bFriends"]].map(([i, k]) => `<button role="tab" data-b="${i}" aria-selected="${btab === i}">${t(k)}</button>`).join("")}</div><div id="rows">${rows(boards[btab])}</div><p class="note">${Net.on ? (btab === "season" ? t("bSeasonN") : t("fair")) : t(C.api ? "bNoNet" : "bOffline")}</p><form class="nick" id="nick"><label for="nk">${t("nick")}</label><div><input id="nk" maxlength="16" autocomplete="nickname" value="${esc(prof.n)}" placeholder="${esc(myName() || "Proofy fan")}"><button class="btn ghost sm">${t("save")}</button></div></form>`; }
   function rows(b) {
     if (!b) return `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`; if (!b.top.length || (b.tab === "friends" && b.top.length < 2)) return `<p class="empty">${btab === "friends" ? t("bFriendsEmpty") : t("bEmpty")}</p>`;
     const row = r => `<li class="${r.me ? "me" : ""}" data-r="${r.r}"><span>${r.r}</span><b>${esc(r.n)}${r.g ? `<em class="l1b">#${r.g}</em>` : ""}${r.l ? `<em class="l1b">L1</em>` : ""}${r.me ? `<em>${t("you")}</em>` : r.bot ? `<em class="bo">${t("bot")}</em>` : ""}</b><i>${T.num(r.s)}</i></li>`; return `<ol class="lb">${b.top.map(row).join("")}${b.me && !b.top.some(x => x.me) ? `<li class="gap">···</li>${row(b.me)}` : ""}</ol><p class="cntp">${T.num(b.total)} ${T.plural(b.total, "players")}</p>`;
   }
-  const invLink = () => C.url + (Net.on ? "?i=" + M.me.slice(0, 12) : "");
+  const invLink = () => C.url + (C.api && M.me ? "?i=" + M.me.slice(0, 12) : "");
   function vFriends() {
     const l = invLink(), en = encodeURIComponent, x = t("shInvite"); return `<h3>${t("duelT")}<small>${t("duelN")}</small></h3>${lastRun ? `<div><button class="btn amber wide" id="chal">${ico("swords")}${t("duelGo")}</button></div>` : `<p class="empty">${t("duelNeed")}</p>`}
       <h3>${t("invT")}<small>${C.preview ? t("previewNote") : t("invN")}</small></h3><div class="three"><button class="btn amber sm" id="inv">${ico("copy")}${t("invGo")}</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=${en(l)}&text=${en(x)}">${ico("plane")}Telegram</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${en(x)}&url=${en(l)}">${XL}Post</a></div><ul class="ql">${R.INVITES.map(i => qRow("inv" + i.n, i.item ? `<img alt="" src="${C.assets}qday/${i.item.replace(":", "-")}.webp">` : ico("users"))).join("")}</ul>`;
@@ -381,15 +433,15 @@
   function pic(id) { const [s, n] = id.split(":"); if (s === "hat" || s === "pet") return `<img alt="" loading="lazy" src="${C.assets}qday/${s}-${n}.webp">`; if (s === "aura") { const c = St.AURA[n]; return `<i class="dot" style="background:radial-gradient(circle at 40% 35%,${c[1]},${c[0]} 60%,transparent 72%)"></i>`; } return `<i class="bl bl-${n}"></i>`; }
   function wire() {
     const on = (s, f) => SS(s).forEach(e => { e.onclick = () => f(e); }); if (S("#go")) S("#go").onclick = () => { Snd.play("card"); night(); }; if (S("#l1")) S("#l1").onclick = () => { Snd.play("click"); school().then(() => { if (hubOn) draw(); }); }; if (S("#inst")) S("#inst").onclick = async () => { Snd.play("click"); const i = inst; inst = null; ev("install"); try { i.prompt(); await i.userChoice; } catch {} draw(); }; if (S("#rep")) S("#rep").onclick = () => { Snd.play("click"); episode(); };
-    on("[data-claim]", async e => { e.disabled = true; const r = await act("claim", { id: e.dataset.claim }); if (r.got) { Snd.play("ok"); St.burst(P.x, P.y - 60, 24, { k: "star", c: "#ffd28a" }); Story.hop(P, 60); toast([r.got.xp ? `+${r.got.xp} XP` : "", r.got.sparks ? `+${r.got.sparks} ${t("sparks")}` : "", r.got.item ? nameOf(r.got.item) : ""].filter(Boolean).join(" · ")); } const a = prof.pl; if (R.levelOf(prof.x) > a) { await act("collect"); Snd.play("level"); toast(`${t("levelUp")} ${R.levelOf(prof.x)}`); } draw(); });
+    on("[data-claim]", async e => { e.disabled = true; const r = await act("claim", { id: e.dataset.claim }); if (r.lost) { Snd.play("no"); toast(t("offlineNow")); } if (r.got) { Snd.play("ok"); St.burst(P.x, P.y - 60, 24, { k: "star", c: "#ffd28a" }); Story.hop(P, 60); toast([r.got.xp ? `+${r.got.xp} XP` : "", r.got.sparks ? `+${r.got.sparks} ${t("sparks")}` : "", r.got.item ? nameOf(r.got.item) : ""].filter(Boolean).join(" · ")); } const a = prof.pl; if (R.levelOf(prof.x) > a) { await act("collect"); Snd.play("level"); toast(`${t("levelUp")} ${R.levelOf(prof.x)}`); } draw(); });
     on("[data-own]", e => { Snd.play("click"); if (e.dataset.own === "ep1") episode(); else (e.dataset.own === "code" ? codeBox() : e.dataset.own === "l1" ? school() : factsGame()).then(() => { if (hubOn) draw(); }); });
     SS("[data-visit]").forEach(e => { e.addEventListener("click", () => { act("visit", { id: e.dataset.visit }).then(() => setTimeout(() => { if (hubOn && tab === "quests") draw(); }, 1200)); }); });
     on("[data-b]", e => { Snd.play("click"); btab = e.dataset.b; draw(); }); if (tab === "board" && !boards["_" + btab + Math.floor(Date.now() / 8000)]) { boards["_" + btab + Math.floor(Date.now() / 8000)] = 1; const b = btab; board(b).then(() => { if (hubOn && tab === "board" && btab === b && S("#rows")) S("#rows").innerHTML = rows(boards[b]); }); }
-    const nk = S("#nick"); if (nk) nk.onsubmit = async e => { e.preventDefault(); const r = await act("name", { nick: S("#nk").value }); if (r.error) { Snd.play("no"); toast(t("badName")); } else { Snd.play("ok"); S("#nk").blur(); boards = {}; await board(btab); draw(); } };
+    const nk = S("#nick"); if (nk) nk.onsubmit = async e => { e.preventDefault(); const r = await act("name", { nick: S("#nk").value }); if (r.error) { Snd.play("no"); toast(t(r.lost ? "offlineNow" : "badName")); } else { Snd.play("ok"); if (nk.isConnected) S("#nk").blur(); boards = {}; await board(btab); draw(); } };
     if (S("#chal")) S("#chal").onclick = e => shareDuel(e.currentTarget); if (S("#inv")) S("#inv").onclick = e => { ev("invite_copy"); copy(`${t("shInvite")} ${invLink()}`, e.currentTarget); };
     on("[data-l]", e => { Snd.play("click"); ltab = e.dataset.l; St.load(St.LATER); const y = sheet.scrollTop; draw(); sheet.scrollTop = y; });
-    on("[data-it],[data-eq]", async e => { const y = sheet.scrollTop, id = e.dataset.it; let r; if (!id) r = await act("equip", { slot: ltab, id: "" }); else if (R.owns(prof, id)) { const n = id.split(":")[1], off = prof.e[ltab] === n && (ltab === "hat" || ltab === "pet"); r = await act("equip", { slot: ltab, id: off ? "" : n }); } else { if (prof.r < R.SHOP_AFTER) { toast(t("shopLockN")); return; } r = await act("buy", { id }); if (r.error) { Snd.play("no"); toast(t("need")); return; } Snd.play("level"); r = await act("equip", { slot: ltab, id: id.split(":")[1] }); } Snd.play(r && r.error ? "no" : "card"); dress(); if (ltab === "blast") blast(90, "good"); Story.hop(P, 40); draw(); sheet.scrollTop = y; });
-    on("[data-want]", async e => { e.disabled = true; await act("want", { what: e.dataset.want }); Snd.play("ok"); e.textContent = t("wanted"); });
+    on("[data-it],[data-eq]", async e => { const y = sheet.scrollTop, id = e.dataset.it; let r; if (!id) r = await act("equip", { slot: ltab, id: "" }); else if (R.owns(prof, id)) { const n = id.split(":")[1], off = prof.e[ltab] === n && (ltab === "hat" || ltab === "pet"); r = await act("equip", { slot: ltab, id: off ? "" : n }); } else { if (prof.r < R.SHOP_AFTER) { toast(t("shopLockN")); return; } r = await act("buy", { id }); if (r.error && !R.owns(prof, id)) { Snd.play("no"); toast(t(r.lost ? "offlineNow" : "need")); return; } Snd.play("level"); r = await act("equip", { slot: ltab, id: id.split(":")[1] }); } Snd.play(r && r.error ? "no" : "card"); if (r && r.lost) toast(t("offlineNow")); dress(); if (ltab === "blast") blast(90, "good"); Story.hop(P, 40); draw(); sheet.scrollTop = y; });
+    on("[data-want]", async e => { e.disabled = true; const r = await act("want", { what: e.dataset.want }); if (r.error) { e.disabled = false; Snd.play("no"); toast(t("offlineNow")); return; } Snd.play("ok"); e.textContent = t("wanted"); });
   }
 
   /* ---------------------------------------------------------------- input */
@@ -403,7 +455,7 @@
   HUD.prove.addEventListener("pointerdown", e => { e.preventDefault(); play("p"); });
   HUD.prove.addEventListener("click", e => { if (e.detail === 0) play("p"); });         // keyboard and screen readers
   addEventListener("keydown", e => {
-    if (e.target.closest && e.target.closest("input,textarea")) return; if (e.key === "Escape") { pause(!paused); return; } if (paused || e.ctrlKey || e.metaKey || e.altKey) return; const onBtn = e.target.closest && e.target.closest("button,a");
+    if (e.target.closest && e.target.closest("input,textarea")) return; if (e.key === "Escape") { if (!F && !Story.on && !modal.hidden) { const x = q(".x,.later,#cx,#r-x,#home"); if (x) x.click(); } else pause(!paused); return; } if (paused || e.ctrlKey || e.metaKey || e.altKey) return; const onBtn = e.target.closest && e.target.closest("button,a");
     if (F && F.s.phase === "play" && modal.hidden) { if (e.key === " " || e.key === "Enter") { if (onBtn && onBtn !== HUD.prove && e.key === "Enter") return; e.preventDefault(); if (!e.repeat) play("p"); } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); const L2 = e.key === "ArrowLeft", f = F.s.foes.filter(x => x.type !== "gift" && x.type !== "gold" && (x.lane < 4) === L2).sort((a, b) => b.born + 0 - a.born).pop(); if (f && !e.repeat) { const p = St.B.pts[f.id] || { x: 0, y: 0 }; F.px = p.x; F.py = p.y; play("h", f.id); } } else if (e.key.length === 1 && !e.repeat) { F.px = St.rnd(-70, 70); F.py = St.PY - 60; play("t"); } return; }
     if (chooser && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { chooser(e.key === "ArrowLeft" ? -112 : 112, 590); return; } if (Story.on && modal.hidden && (e.key === " " || e.key === "Enter" || e.key.length === 1) && !onBtn) { e.preventDefault(); if (!e.repeat) Story.tap(0, St.PY); }
   });
@@ -412,7 +464,7 @@
   $("skip").onclick = () => { Snd.play("click"); Story.skip(); }; $("btn-pause").onclick = () => pause(true); $("film-pause").onclick = () => pause(true);
   function sound(v) { M.sound = v; keep(); Snd.enable(v); document.querySelectorAll("[data-sound]").forEach(b => { b.innerHTML = ico(v ? "vol" : "mute"); b.setAttribute("aria-pressed", v); }); }
   document.querySelectorAll("[data-sound]").forEach(b => { b.onclick = () => { Snd.start(); sound(!M.sound); Snd.play("click"); }; });
-  function setLang(l, user) { T.lang = l; M.lang = l; keep(); document.documentElement.lang = l; document.title = t("title"); document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); }); document.querySelectorAll("[data-lang]").forEach(b => { b.textContent = l === "uk" ? "EN" : "УКР"; b.setAttribute("aria-label", t("langBtn")); }); D.relayout(); if (List.shown) List.title(); if (C.preview) $("pv").textContent = t(List.shown ? "pvGame" : "pvList"); if (user) { ev(l === "uk" ? "lang_uk" : "lang_en"); if (hubOn) draw(); } }
+  function setLang(l, user) { T.lang = l; M.lang = l; keep(); document.documentElement.lang = l; document.title = t("title"); document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); }); document.querySelectorAll("[data-a]").forEach(e => { e.setAttribute("aria-label", t(e.dataset.a)); }); document.querySelectorAll("[data-lang]").forEach(b => { b.textContent = l === "uk" ? "EN" : "УКР"; b.setAttribute("aria-label", t("langBtn")); }); D.relayout(); if (List.shown) List.title(); challenge(); if (C.preview) $("pv").textContent = t(List.shown ? "pvGame" : "pvList"); if (user) { ev(l === "uk" ? "lang_uk" : "lang_en"); if (hubOn) draw(true); } }
   document.querySelectorAll("[data-lang]").forEach(b => { b.onclick = () => { Snd.play("click"); setLang(T.lang === "uk" ? "en" : "uk", true); }; });
 
   /* ---------------------------------------------------------------- the loop */
@@ -427,7 +479,7 @@
 
   /* ---------------------------------------------------------------- start */
   async function registry() {                                            // the games of the hub: the screen over the square and the game of the day
-    C.root = C.assets.replace(/assets\/$/, ""); if (C.registry) { try { const r = await fetch(C.registry); if (r.ok) { const d = await r.json(), g = (d.games || []).filter(x => x.website && x.logo).map(x => ({ slug: x.slug, name: x.name, website: x.website, logo: x.logo, art: x.art })); if (g.length) C.games = g; } } catch {} }
+    if (C.registry) { try { const r = await fetch(C.registry); if (r.ok) { const d = await r.json(), g = (d.games || []).filter(x => x.website && x.logo).map(x => ({ slug: x.slug, name: x.name, website: x.website, logo: x.logo, art: x.art })); if (g.length) C.games = g; } } catch {} }
     const list = [...new Set([game()].concat(C.games))].filter(x => x && x.art); let n = 0; const next = async () => { if (!list.length) return; const g = list[n++ % list.length], i = await St.img("ad-" + g.slug, C.root + g.art); W.ad = i ? { name: g.name, art: i } : W.ad; if (hubOn && W.ad) W.screen.mode = "ad"; }; await next(); setInterval(() => { if (!document.hidden && (hubOn || F)) next(); }, 9000);
   }
   // the title: the picture of the teaser, alive. While it loads both of them are made of pixels; then the light blinks and the puddle tells who is who
@@ -435,18 +487,29 @@
   function titleOn() { W.scene = "title"; Object.assign(St.cam, { x: 0, y: 0, z: 1, r: 0, sway: 0 }); [P, A.fake].forEach(o => Object.assign(o, { show: true, bare: true, ring: false, pose: "wave", eyes: "open", mouth: "smile", hover: 0, rot: 0, sx: 1, sy: 1, a: 1, pix: 22, zzz: false, talk: 0, square: false, flip: 1 })); Object.assign(D.Title, { show: 0, light: 1 }); D.relayout(); }
   function titleOff() { [P, A.fake].forEach(o => Object.assign(o, { bare: false, pix: 0, square: false, rot: 0 })); A.fake.show = false; P.ring = true; P.hover = 1; D.relayout(); }
   async function titleLie() { const T0 = D.Title; if (St.RM) { T0.show = 1; A.fake.square = true; return; } for (const [l, ms] of [[0.4, 60], [1, 90], [0.12, 240]]) { T0.light = l; await sleep(ms); } A.fake.square = true; St.tween(T0, { show: 1 }, 900, "lin"); St.tween(T0, { light: 1 }, 300, "out"); }
+  let ready1 = false;                                                    // the title is on the screen
+  async function connect(ref) { for (const ms of [0, 4000, 12000, 30000]) { if (ms) await sleep(ms); try { if (!Net.on) await Net.hello(ref); turn(pay); return; } catch {} } }
+  let duel = null;                                                       // the challenge this page was opened with
+  function challenge() { if (!duel || $("boot").hidden) return; const e = $("boot-duel"), b = $("boot-go").querySelector("span"); e.hidden = false; e.innerHTML = `<b>${esc(duel.n)}</b> ${t("chT")}<span>${t("chN")} <b>${T.num(duel.s)}</b></span>`; b.dataset.t = "chGo"; b.textContent = t("chGo"); D.relayout(); }
+  function late() { if (!Net.on || !ready1) return; dress(); if (List.shown) { if (List.closed()) List.title(); else List.leave(); } else if (hubOn) draw(); }      // the answer came when the title was already there
   async function boot() {
-    setLang(M.lang || "en"); sound(M.sound); if (M.p) prof = Object.assign(R.blankProfile(), M.p, { e: Object.assign({ hat: "", aura: "peach", blast: "ring", pet: "" }, M.p.e) });
-    List.init({ open, shut, q, qa, esc, ico, XL, act, copy, savePic, ev, M, keep, invLink, prof: () => prof, reveal: titleLie }); $("boot").addEventListener("click", e => { if (e.target.closest("button,a,input")) return; const w = St.toWorld(e.clientX, e.clientY); List.tap(w.x, w.y); });
-    const u = new URL(location.href); const ref = u.searchParams.get("i") || "", did = u.searchParams.get("d"), hd = /#d=([\w-]+)/.exec(location.hash); let duel = hd ? readDuel(hd[1]) : null; if (ref || did || hd) try { history.replaceState(null, "", u.pathname); } catch {}
+    C.root = C.assets.replace(/assets\/$/, ""); setLang(M.lang || "en"); sound(M.sound); if (M.p) prof = Object.assign(R.blankProfile(), M.p, { e: Object.assign({ hat: "", aura: "peach", blast: "ring", pet: "" }, M.p.e) });
+    List.init({ open, shut, q, qa, esc, ico, XL, act, copy, savePic, ev, M, keep, invLink, prof: () => prof, reveal: titleLie, challenge }); $("boot").addEventListener("click", e => { if (e.target.closest("button,a,input")) return; const w = St.toWorld(e.clientX, e.clientY); List.tap(w.x, w.y); });
+    const u = new URL(location.href); const ref = u.searchParams.get("i") || "", did = u.searchParams.get("d"), hd = /#d=([\w-]+)/.exec(location.hash); duel = hd ? readDuel(hd[1]) : null; if (ref || did || hd) try { history.replaceState(null, "", u.pathname); } catch {}
     St.resize(); titleOn(); requestAnimationFrame(loop);
-    const hello = C.api ? Net.hello(ref).catch(() => {}) : Promise.resolve(), bar = $("boot-bar"), go = $("boot-go"); await St.load(St.FIRST, k => { bar.style.transform = `scaleX(${k * 0.55})`; }); pixels(34); await Promise.race([hello, sleep(2500)]); if (did) { try { const r = await Net.call({ action: "duelinfo", id: did }); if (!r.own) duel = { id: r.id, n: r.n, s: r.score, m: r.mood }; } catch {} }
-    const rest = St.load(St.REST, k => { bar.style.transform = `scaleX(${0.55 + k * 0.45})`; if (P.pix) pixels(34 + Math.floor(k * 60)); }); await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(1500)]); const ahead = prof.ep || duel ? Snd.tracks(["calm"]) : Promise.all([Snd.voices(Story.VOICED.slice(0, 6)), Snd.tracks(["story"])]); await rest; await Promise.race([ahead, sleep(1800)]); pixels(0); D.relayout(); registry(); dress(); $("boot").classList.add("ready"); ev("open"); if (!List.closed() || M.pick != null) titleLie(); else A.fake.square = true; if (List.closed()) List.title();
+    const bar = $("boot-bar"), prog = k => { bar.style.transform = `scaleX(${k})`; }; refId = ref; let loaded = false;
+    const hello = C.api ? connect(ref) : Promise.resolve(); hello.then(late); const info = did ? Net.call({ action: "duelinfo", id: did }).then(r => { if (!r.own) { duel = { id: r.id, n: r.n, s: r.score, m: r.mood }; ev("duel_open"); if (ready1) challenge(); } }).catch(() => {}) : 0; if (duel) ev("duel_open"); await St.load(St.TITLE, k => prog(0.05 + k * 0.25)); pixels(34); await Promise.race([Promise.all([hello, info]), sleep(2500)]);
+    // the title can be tapped as soon as the two of them are there; everything else arrives while people read it and answer
+    const all = (async () => { await St.load(St.FIRST, k => prog(0.3 + k * 0.2)); await St.load(St.REST, k => prog(0.5 + k * 0.4)); await Promise.race([prof.ep || duel ? Snd.tracks(["calm"]) : Promise.all([Snd.voices(Story.VOICED.slice(0, 6)), Snd.tracks(["story"])]), sleep(2500)]); prog(1); loaded = true; registry(); })();
+    for (const n of [60, 94, 0]) { pixels(n); if (n) await sleep(70); } await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(700)]); D.relayout(); dress(); $("boot").classList.add("ready"); ready1 = true; ev("open"); if (!List.closed() || M.pick != null) titleLie(); else A.fake.square = true; if (List.closed()) List.title();
     if (C.preview) { $("pv").hidden = false; $("pv").textContent = t("pvList"); $("pv").onclick = () => { Snd.play("click"); const on = List.preview(); $("pv").textContent = t(on ? "pvGame" : "pvList"); $("lie").textContent = t("lie"); if (on) { M.pick = null; prof.g = undefined; M.lj = {}; D.Title.show = 0; A.fake.square = true; List.title(); } else titleLie(); D.relayout(); }; }
     $("code").innerHTML = bitsRow(); $("code").classList.toggle("ok", !!prof.q.ocode); $("code").onclick = codeBox;
-    if (duel && !List.closed()) { $("boot-duel").hidden = false; $("boot-duel").innerHTML = `<b>${esc(duel.n)}</b> ${t("chT")}<span>${t("chN")} <b>${T.num(duel.s)}</b></span>`; go.querySelector("span").textContent = t("chGo"); D.relayout(); ev("duel_open"); }
-    const start = async () => { go.onclick = null; Snd.start(); Snd.play("click"); $("boot").classList.add("out"); D.flash(() => { $("boot").hidden = true; titleOff(); if (duel) night(duel); else if (!prof.ep) episode(); else toHub(); }, { dark: !prof.ep && !duel }); }; go.onclick = start;
-    root.QGame = { start, night, episode, toHub, get F() { return F; }, get prof() { return prof; }, Net, St, Story, play, M, askCall, askCard, askLie, codeBox, school, result, pause, setLang, readDuel, duelLink };
+    challenge();
+    const go = $("boot-go"), start = async () => {
+      go.onclick = null; Snd.start(); Snd.play("click"); if (!loaded) { $("boot").classList.remove("ready"); await all; }      // a slow network: the bar comes back until the pictures are in
+      $("boot").classList.add("out"); D.flash(() => { $("boot").hidden = true; titleOff(); if (duel) night(duel); else if (!prof.ep) episode(); else toHub(); }, { dark: !prof.ep && !duel });
+    }; go.onclick = start;
+    root.QGame = { start, night, episode, toHub, act, get F() { return F; }, get prof() { return prof; }, Net, St, Story, play, M, askCall, askCard, askLie, codeBox, school, result, pause, setLang, readDuel, duelLink };
   }
   boot();
 })(window);

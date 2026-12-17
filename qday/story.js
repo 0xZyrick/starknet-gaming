@@ -79,7 +79,10 @@
 
   /* ---------------------------------------------------------------- small moves */
   const look = (pose, eyes, mouth) => { if (pose) P.pose = pose; if (eyes) P.eyes = eyes; if (mouth) P.mouth = mouth; };
-  const hop = (a, h, ms) => { const y = a.y; St.tween(a, { y: y - (h || 46) }, (ms || 200), "out").then(() => St.tween(a, { y }, (ms || 200) * 1.5, "bounce")); a.sqv = 4; };
+  const hop = (a, h, ms) => {                                            // hy: where he stands when nobody jumps. A jump in the middle of a jump or a run lands there too
+    const tk = token, y = a.hy == null ? St.goal(a, "y") : a.hy, up = St.tween(a, { y: y - (h || 46) }, (ms || 200), "out"); a.hy = y; a.sqv = 4;
+    up.then(() => { if (tk !== token) return; const down = St.tween(a, { y }, (ms || 200) * 1.5, "bounce"); a.hy = y; return down.then(() => { a.hy = null; }); });      // after Skip he is on the ground already
+  };
   // the camera: where it looks, how close, how much it leans. shot(to, 0) is a cut
   const shot = (to, ms, ease) => { const c = Object.assign({ x: 0, y: 0, z: 1, r: 0 }, to); if (St.RM) { c.r = 0; c.z = 1 + (c.z - 1) * 0.5; }
     const V = St.V, half = V.vh / 2 / c.z + Math.abs(c.r) * V.vw / 2 / c.z, low = 1000 - V.cy - half + 34 / c.z; if (c.y > low) c.y = Math.max(0, low); if (W.scene === "bunker") c.y = Math.max(c.y, Math.min(0, half - V.cy - 34 / c.z));      // never past the edge of the picture
@@ -88,7 +91,7 @@
   // things that happen while a line is being said: [[ms, what], ...]. What is left is dropped when the line is tapped away
   async function during(talk, acts) { let live = true; (async () => { let t = 0; try { for (const [ms, f] of acts) { await wait(ms - t); t = ms; if (!live) return; f(); } } catch {} })(); try { await talk; } finally { live = false; } }
   const light = (x, y) => St.part({ k: "tx", x, y, r: 15, vx: St.rnd(-90, 90), vy: St.rnd(-330, -170), vr: 4, d: 0.95, to: [P.x, P.y] });
-  function base(keep) { W.scene = "city"; W.frost = 0; W.dark = 0; W.alarm = 0; W.holo = 0; W.charge = 0; W.day = 0; W.fog = 0; W.people = 1; W.feed = 0; W.cut = 0; W.chop = 0; W.iris = 1; W.screen.noise = 0; W.screen.mode = "chart"; A.mimic.show = false; A.mimic.back = false; A.q.show = false; A.fake.show = false; A.mask.show = false; if (!keep && !St.moving(St.cam)) Object.assign(St.cam, { x: 0, y: 0, z: 1, r: 0 }); Object.assign(P, { show: true, x: 0, y: St.PY, k: 0.72, rot: 0, sx: 1, sy: 1, a: 1, talk: 0, pix: 0, glitch: 0, ring: true, zzz: false, hover: 1, flip: 1 }); look("down", "open", "smile"); St.people("happy"); }
+  function base(keep) { W.scene = "city"; W.frost = 0; W.dark = 0; W.alarm = 0; W.holo = 0; W.charge = 0; W.day = 0; W.fog = 0; W.people = 1; W.feed = 0; W.cut = 0; W.chop = 0; W.iris = 1; W.screen.noise = 0; W.screen.mode = "chart"; A.mimic.show = false; A.mimic.back = false; A.q.show = false; A.fake.show = false; A.mask.show = false; if (!keep && !St.moving(St.cam)) Object.assign(St.cam, { x: 0, y: 0, z: 1, r: 0 }); St.halt(P); Object.assign(P, { show: true, x: 0, y: St.PY, k: 0.72, rot: 0, sx: 1, sy: 1, a: 1, talk: 0, pix: 0, glitch: 0, ring: true, zzz: false, hover: 1, flip: 1 }); look("down", "open", "smile"); St.people("happy"); }
 
   /* ---------------------------------------------------------------- episode 1 */
   const SC = {
@@ -116,8 +119,8 @@
     },
     tunnel: {
       async run() {
-        W.scene = "tunnel"; W.charge = 0; W.alarm = 0; shot({}, 0); Object.assign(P, { x: 0, y: 500, k: 0.6, sx: 1, sy: 1, rot: 0, ring: false, hover: 2.4 }); look("up", "wide", "o"); Snd.play("whoosh", 1); St.tween(P, { rot: Math.PI * 4 }, 3000, "io"); St.tween(P, { k: 0.42 }, 3000, "io"); await wait(250); await say("proofy", "t1", { hold: 500, cps: 22, after: 0 }); Snd.play("whoosh", 1); await D.cover({ in: 0.24, out: 0.7 });
-      }, end() { P.rot = 0; P.ring = true; P.hover = 1; W.charge = 0; W.alarm = 0; }
+        W.scene = "tunnel"; W.charge = 0; W.alarm = 0; shot({}, 0); St.halt(P); Object.assign(P, { x: 0, y: 500, k: 0.6, sx: 1, sy: 1, rot: 0, ring: false, hover: 2.4 }); look("up", "wide", "o"); Snd.play("whoosh", 1); St.tween(P, { rot: Math.PI * 4 }, 3000, "io"); St.tween(P, { k: 0.42 }, 3000, "io"); await wait(250); await say("proofy", "t1", { hold: 500, cps: 22, after: 0 }); Snd.play("whoosh", 1); await D.cover({ in: 0.24, out: 0.7 });
+      }, end() { St.halt(P); P.rot = 0; P.ring = true; P.hover = 1; W.charge = 0; W.alarm = 0; }
     },
     arrive: {
       async run() {
@@ -157,7 +160,7 @@
     },
     phones: {
       async run(G) {
-        A.mimic.face = "angry"; A.mimic.back = false; St.tween(A.mimic, { h: 300, y: 250 }, 500, "back"); St.tween(P, { y: 610, k: 0.62 }, 500); Snd.play("glitch"); shot({ z: 1.24, y: -150, r: 0.02 }, 420); await say("mimic", "p1"); shot({}, 320); A.mimic.face = "grin"; St.tween(A.mimic, { y: -320 }, 500, "in"); St.tween(P, { y: St.PY, k: 0.72 }, 500); await wait(350);
+        A.mimic.face = "angry"; A.mimic.back = false; St.tween(A.mimic, { h: 300, y: 250 }, 500, "back"); St.tween(P, { y: 610, k: 0.62 }, 500); Snd.play("glitch"); shot({ z: 1.24, y: -150, r: 0.02 }, 420); await say("mimic", "p1"); shot({}, 320); A.mimic.face = "grin"; St.tween(A.mimic, { y: -320 }, 500, "in"); St.tween(P, { y: St.PY, k: 0.72 }, 500); await wait(520);
       }, end() { base(); }
     },
     calls: { solid: true, async run(G) { for (const id of [0, 1, 6]) await G.call(id); look("up", "wide", "o"); hop(P, 70); shot({ z: 1.26, y: 40, r: -0.02 }, 200, "out"); await say("proofy", "p2"); }, end() { shot({}, 0); } },
@@ -177,7 +180,7 @@
         tip("hReal"); wait(3600).then(() => { if ($("hint").dataset.k === "hReal") tip("hLook"); }).catch(() => {}); const right = await G.choose((x) => (x < 0) === (P.x < 0)); tip(); G.note(right);
         if (right) { look("up", "happy", "laugh"); Snd.play("ok"); St.burst(P.x, P.y, 20, { k: "star", c: "#ffd28a" }); } else { look("down", "hurt", "o"); Snd.play("no"); St.shake(0.5); St.flash(0.5, "#ff2d63"); }
         A.fake.glitch = 1; Snd.play("glitch"); await wait(450); A.fake.show = false; St.burst(A.fake.x, A.fake.y, 34, { k: "px", cs: ["#ff2d8a", "#f3eefb", "#1a1026"], v1: 520, g: 300 }); Object.assign(A.mimic, { show: true, x: A.fake.x, y: 480, h: 250, face: "shock", a: 1, back: false }); await wait(500); St.tween(A.mimic, { y: -320, rot: 0.6 }, 700, "in"); Snd.play("whoosh", 1);
-        St.tween(P, { x: 0, k: 0.72, y: St.PY }, 600, "io"); P.ring = true; await wait(500); shot({ z: 1.18, y: 40 }, 600); await say("proofy", right ? "f4" : "f5"); A.mimic.show = false; A.mimic.rot = 0;
+        St.tween(P, { x: 0, k: 0.72, y: St.PY }, 600, "io"); P.ring = true; await wait(500); shot({ z: 1.18, y: 40 }, 600); await say("proofy", right ? "f4" : "f5"); A.mimic.show = false; A.mimic.rot = 0; shot({}, 320);
       }, end() { base(); }
     },
     gadget: { solid: true, async run(G) { look("think", "up", "line"); Story.card = await G.pick(["pqsign", "session", "recursion"]); look("thumbs", "open", "smile"); Snd.play("level"); P.beat = 1; St.burst(P.x, P.y, 24, { c: "#ffd9ac" }); await wait(500); }, end() {} },
@@ -196,7 +199,7 @@
         tip();
       }, end() {}
     },
-    stuck: { async run() { if (A.q.state === "off") A.q.state = "half"; else A.q.state = "half"; A.q.show = true; St.tween(A.q, { y: -190 }, 300); Snd.music("tense"); A.q.hit = 1; St.shake(0.5); shot({ y: -206, z: 1.5, r: -0.03 }, 420); await say("q", "e1"); look("up", "wide", "laugh"); hop(P, 80); shot({ z: 1.14, y: 24 }, 220, "back"); await say("proofy", "e2"); shot({}, 260); }, end() { base(); Object.assign(A.q, { show: true, y: -190, state: "half" }); W.frost = 0.4; look("up", "wide", "laugh"); } },
+    stuck: { async run() { if (A.q.state === "off") A.q.state = "half"; else A.q.state = "half"; A.q.show = true; St.tween(A.q, { y: -190 }, 300); Snd.music("tense"); A.q.hit = 1; St.shake(0.5); shot({ y: -206, z: 1.5, r: -0.03 }, 420); await say("q", "e1"); look("up", "wide", "laugh"); hop(P, 80); shot({ z: 1.14, y: 24 }, 220, "back"); await say("proofy", "e2"); shot({}, 260); St.tween(W, { frost: 0.4, dark: 0 }, 260); }, end() { base(); Object.assign(A.q, { show: true, y: -190, state: "half" }); W.frost = 0.4; look("up", "wide", "laugh"); } },
     mash: {
       solid: true, async run() {
         Snd.music("fever"); St.people("happy"); let c = 0; await taps(30, "hMash", (k, i) => { c += 300 + i * 41; P.sqv = 5; P.beat = 1; P.pose = i % 2 ? "down" : "up"; P.eyes = "star"; P.mouth = "laugh"; Snd.play("tap", i, 1 + Math.floor(k * 4)); Snd.play("charge", k); St.shake(0.12 + k * 0.2); St.PEOPLE.forEach(p => { p.jump = 0.5; light(p.x, p.y - 130); }); for (let j = 0; j < 3; j++) light(St.rnd(-St.V.vw / 2, St.V.vw / 2), St.rnd(400, 800)); P.k = 0.72 + k * 0.14; shot({ z: 1 + k * 0.16, y: -k * 46, r: (i % 2 ? 1 : -1) * 0.014 * k }, 110, "out"); A.q.hit = 0.5; A.q.rot = Math.sin(i) * 0.03 * k; St.pop(T.num(c), St.rnd(-130, 130), St.rnd(380, 470), { size: 24 + k * 22, c: "#ffe2c2" }); });
@@ -228,6 +231,7 @@
     for (const id of EP1.slice(Math.max(0, EP1.indexOf(from || EP1[0])))) {
       if (!running) break; const s = SC[id]; $("skip").hidden = !!s.solid; Story.scene = id; St.cam.sway = s.still ? 0 : 1;
       try { await s.run(G); } catch (e) { if (!(e instanceof Skip)) { if (e && e.stop) break; console.error(id, e); } }
+      if (!running) break;                                               // left in the middle: the city is on the stage already
       hideBalloon(); line = null; s.end(G);
     }
     $("skip").hidden = true; tip(); document.body.classList.remove("filming"); const full = running; running = false; St.cam.sway = 0; return full;
