@@ -7,13 +7,14 @@
     assets: "../assets/",
 
     // the season. It ends on the day Starknet's quantum-resistant testnet is due
-    season: { id: "0", start: "2026-12-22", end: "2027-01-17" },
+    season: { id: "0", start: "2026-12-17", end: "2027-01-17" },
 
     // The list before the start. Until `opens` the page on starknet-gaming.com asks "who is lying?" and takes people into the list.
-    // Whoever posts a ticket gets in `early` hours sooner; every friend moves them `up` places; the first `gold` in line get a crown.
+    // early: "now" opens the game for a person right after the last step (name, follow, post, link). A number opens it so many hours before `opens`;
+    // then there is a line too: every friend moves its owner `up` places. The first `gold` people get a crown.
     // Everywhere else (a Vercel preview, your computer) the game is open, and ?list at the end of the address shows the list.
     // After `opens` all of it disappears by itself. on: false opens the game for everybody right away.
-    list: { on: true, opens: "2026-12-22T17:00:00Z", early: 24, up: 5, gold: 100 },
+    list: { on: true, opens: "2026-12-22T17:00:00Z", early: "now", up: 5, gold: 100 },
     l1: { testnet: "2027-01-17", url: "https://www.starknet.io/L1/" },      // the planned testnet of Starknet L1 (45 days after December 3, 2026). Move it when starknet.io moves it
     sector: 10000,                                      // proofs all players have to make together to open Sector 7
 

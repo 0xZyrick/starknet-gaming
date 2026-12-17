@@ -300,7 +300,10 @@ module.exports = async function qday(req, res) {
     else if (body.action === "list" || body.action === "listpost") { const e = body.action === "list" ? await listJoin(p, body.h, now) : body.again ? await listAgain(p, body.h, body.url, cmds) : await listPost(p, body.url, now, cmds); if (e && e !== "done") return send(res, 400, { error: e, p }); }
     else return send(res, 400, { error: "bad_action" });
     await redis([saveCmd(p), ...cmds]);
-    if (body.action === "pick") extra.split = await votes(); if (body.action === "listpost") extra.line = await line(p);
+    if (body.action === "pick") extra.split = await votes(); if (body.action === "listpost") {
+      extra.line = await line(p);      // with early: "now" the game is open from this moment, so the gift comes at once
+      if (extra.line && now >= R.opensAt(LIST, true) && R.guardian(p, extra.line.place, LIST)) { extra.gift = 1; await redis([saveCmd(p), ["HSET", "qd:names", pid, card(p)]]); }
+    }
     return send(res, 200, { p, ...extra });
   } catch (e) {
     return send(res, 502, { error: "unavailable" });

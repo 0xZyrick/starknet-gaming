@@ -12,7 +12,7 @@ and protects Starknet from MIMIC (an AI that copies faces and voices) and Machin
 - **One of them is lying**: in the middle of every night MIMIC turns up with Proofy's face on. Seven seconds to tap the real one. The puddle tells the truth.
 - After a night the player gets a picture with the score and the look of their Proofy, ready for X, Telegram and Discord.
 - Duels by link, invites, daily and one-time quests, days in a row, a season pass, looks, a community goal (Sector 7).
-- **The list before the start**: "who is lying?", a numbered ticket for X, a place in line.
+- **The list before the start**: "who is lying?", a numbered ticket for X, and the game opens at once.
 - A word hidden in the teaser on X opens a glow that cannot be bought.
 
 No build step, no new services: static files plus one serverless function on the Redis that `/start` already uses.
@@ -62,8 +62,10 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
   `m_dawn` a night that was saved, `m_lullaby` the ending.
 - **Partner slot**: `featured: "<slug>"` in `config.js` puts that game first on the screen over the square and makes it the
   game of the day. Without it the game of the day rotates through the registry.
-- **The list before the start**: `list` in `config.js`. Until `opens` the page on starknet-gaming.com shows the list instead of the game; people on it get in
-  `early` hours sooner, with their number in the table, 100 sparks and a glow. When the day comes all of it disappears by itself.
+- **The list before the start**: `list` in `config.js`. Until `opens` the page on starknet-gaming.com shows the list instead of the game.
+  With `early: "now"` the game opens for a person right after the last step: a name on X, a follow, a post with the ticket, the link to it.
+  They get a number in the table, 100 sparks, a glow and, if they are among the first `gold`, a crown. Everybody else gets in at `opens`, then the list disappears by itself.
+  A number in `early` means so many hours before `opens` instead; then there is a line, and every friend moves its owner `up` places.
   On any other address (a Vercel preview, localhost) the game is open; add `?list` to see the list. `on: false` opens the game for everybody at once.
   The whole list as a table for Excel or Google Sheets: `/api/qday?list=<QDAY_ADMIN>` (number, place, name on X, answer, link to the post, friends).
   The page checks that the link belongs to the same name and that the post is fresh; nobody reads X by machine, so look through the first posts by eye.
