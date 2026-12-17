@@ -400,11 +400,11 @@
     const own = { facts: "facts", ep1: "ep1", code: "code", l1: "l1" }[id], btn = s.claimed ? `<span class="tk">${ico("check", 2.8)}</span>` : s.done ? `<button class="btn amber sm" data-claim="${id}">${t("claim")}</button>` : own ? `<button class="btn ghost sm" data-own="${own}">${t(own === "ep1" ? "play" : "go")}</button>` : url ? `<a class="btn ghost sm" data-visit="${id}" href="${url}" target="_blank" rel="noopener">${t("go")}</a>` : `<span class="cnt">${T.dec(s.have, id === "chain" ? 1 : 0)}/${T.dec(s.need, id === "chain" ? 1 : 0)}</span>`;
     return `<li class="${s.claimed ? "got" : ""}"><span class="qi">${icon}</span><div><b>${esc(name)}</b><small>${rew}</small>${!s.claimed && !s.done && s.need > 1 ? `<div class="bar thin"><i style="transform:scaleX(${s.have / s.need})"></i></div>` : ""}</div>${btn}</li>`;
   }
-  function game() { const g = C.games, f = g.find(x => x.slug === C.featured); return f || g[R.hash("game|" + today()) % g.length]; }
+  function game() { const g = C.games, f = g.find(x => x.slug === C.featured); return f || g[Math.floor(Date.parse(today()) / 864e5) % g.length]; }      // everyone gets a day, one after another
   function vQuests() {
     const g = game(), QI = { runs: "moon", perfect: "look", pops: "pad", scams: "phone", clean: "shield", chain: "recursion", ko: "wave", duel: "swords", gold: "paymaster" };
     return `<h3>${t("qDaily")}<small>${t("qDailyN")}</small></h3><ul class="ql">${R.dailyQuests(today()).map(i => qRow(i, ico(QI[i]))).join("")}</ul>
-      ${g ? `<h3>${t("qGame")}<small>${t("qGameN")}</small></h3><a class="gday" href="${esc(g.website)}" target="_blank" rel="noopener">${g.logo ? `<img alt="" src="${esc(C.root + g.logo)}">` : ""}<b>${esc(g.name)}</b>${ico("ext")}</a>` : ""}
+      ${g ? `<h3>${t("qGame")}<small>${t("qGameN")}</small></h3><a class="gday" href="${esc(g.website)}" target="_blank" rel="noopener">${g.logo ? `<img alt="" src="${esc(C.root + g.logo)}">` : ""}<b>${esc(g.name)}</b>${ico("ext")}</a><p class="note all">${t("qAll")}</p><div class="gall">${C.games.map(x => `<a href="${esc(x.website)}" target="_blank" rel="noopener" title="${esc(x.name)}"><img alt="" loading="lazy" src="${esc(C.root + x.logo)}"><span>${esc(x.name)}</span></a>`).join("")}</div>` : ""}
       <h3>${t("qOnce")}<small>${t("qOnceN")}</small></h3><ul class="ql">${qRow("l1", ico("shield"))}${C.links.code ? qRow("code", ico("dots")) : ""}${qRow("ep1", ico("film"))}${qRow("facts", ico("verify"))}${qRow("x", XL)}${qRow("tgc", ico("plane"))}${qRow("tgg", ico("plane"))}${qRow("yt", ico("yt"))}${qRow("stickers", ico("smile"))}${qRow("start", ico("pad"))}</ul>`;
   }
   // Sector 7: the picture everybody draws together, and a poster with how far it is
@@ -458,6 +458,8 @@
     if (Story.on) { Story.tap(w.x, w.y); return; }
     if (hubOn && Math.hypot(w.x - P.x, w.y - P.y) < 190) { Snd.play("poke"); P.sqv = 7; P.eyes = ++pokes % 5 === 0 ? "star" : "happy"; P.mouth = "laugh"; clearTimeout(stage.k); stage.k = setTimeout(() => { if (hubOn) { P.eyes = "open"; P.mouth = "smile"; } }, 1300); St.burst(w.x, w.y, 8, { k: "star", c: "#ffe2c2", v1: 280 }); Story.bark("poke"); }
   }, { passive: false });
+  stage.addEventListener("click", e => { if (!hubOn || !W.ad || !W.ad.url || W.screen.mode !== "ad") return; const w = St.toWorld(e.clientX, e.clientY); if (Math.abs(w.x) < 161 && w.y > 111 && w.y < 311) { Snd.play("click"); openPage(W.ad.url); } });      // a tap on the big screen opens the game that is on it
+  const openPage = u => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); };
   HUD.prove.addEventListener("pointerdown", e => { e.preventDefault(); play("p"); });
   HUD.prove.addEventListener("click", e => { if (e.detail === 0) play("p"); });         // keyboard and screen readers
   addEventListener("keydown", e => {
@@ -484,9 +486,16 @@
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); inst = e; if (hubOn && tab === "play") draw(); });      // the browser is ready to put the game on the home screen
 
   /* ---------------------------------------------------------------- start */
+  async function logoBanner(g) {                                            // a game without a banner gets one made of its logo
+    const i = await St.img("logo-" + g.slug, C.root + g.logo); if (!i) return null; const c = document.createElement("canvas"); c.width = 644; c.height = 400; const x = c.getContext("2d"), [a, b] = [["#2a1245", "#b54fa6"], ["#1b1440", "#ee7e42"], ["#14204a", "#7a54ff"]][R.hash(g.slug) % 3], q = x.createLinearGradient(0, 0, 644, 400); q.addColorStop(0, a); q.addColorStop(1, b); x.fillStyle = q; x.fillRect(0, 0, 644, 400);
+    x.fillStyle = "rgba(255,255,255,.1)"; for (let j = 0; j < 12; j++) for (let k = 0; k < 19; k++) { x.beginPath(); x.arc(k * 36 + (j % 2) * 18, j * 36, 1 + j * 0.36, 0, Math.PI * 2); x.fill(); }
+    const r = i.naturalWidth && i.naturalHeight ? i.naturalWidth / i.naturalHeight : 1, sq = Math.abs(r - 1) < 0.1, w = sq ? 216 : 330, h = w / r, y = 170 - h / 2; x.save(); if (sq) { x.shadowColor = "rgba(5,2,14,.6)"; x.shadowBlur = 40; x.fillStyle = "#0b0714"; x.beginPath(); if (x.roundRect) x.roundRect(322 - w / 2, y, w, h, 44); else x.rect(322 - w / 2, y, w, h); x.fill(); x.shadowBlur = 0; x.clip(); } x.drawImage(i, 322 - w / 2, y, w, h); x.restore(); return c;
+  }
+  const WIDE = ["hidden", "escape-saylor"];                               // long banners with words near the edges: shown whole
   async function registry() {                                            // the games of the hub: the screen over the square and the game of the day
-    if (C.registry) { try { const r = await fetch(C.registry); if (r.ok) { const d = await r.json(), g = (d.games || []).filter(x => x.website && x.logo).map(x => ({ slug: x.slug, name: x.name, website: x.website, logo: x.logo, art: x.art })); if (g.length) C.games = g; } } catch {} }
-    const list = [...new Set([game()].concat(C.games))].filter(x => x && x.art); let n = 0; const next = async () => { if (!list.length) return; const g = list[n++ % list.length], i = await St.img("ad-" + g.slug, C.root + g.art); W.ad = i ? { name: g.name, art: i } : W.ad; if (hubOn && W.ad) W.screen.mode = "ad"; }; await next(); setInterval(() => { if (!document.hidden && (hubOn || F)) next(); }, 9000);
+    if (C.registry) { try { const r = await fetch(C.registry); if (r.ok) { const d = await r.json(), g = (d.games || []).map(x => ({ slug: x.slug, name: x.name, website: x.website || (x.twitter ? "https://x.com/" + x.twitter : ""), logo: x.logo, art: x.art })).filter(x => x.website && x.logo); if (g.length) C.games = g; } } catch {} }
+    const at = Math.max(0, C.games.indexOf(game())), list = C.games.slice(at).concat(C.games.slice(0, at)); let n = 0;      // the screen starts with the game of the day and goes around
+    const next = async () => { if (!list.length) return; const g = list[n++ % list.length], i = (g.art && await St.img("ad-" + g.slug, C.root + g.art)) || await logoBanner(g); W.ad = i ? { name: g.name, art: i, url: g.website, whole: WIDE.includes(g.slug) } : W.ad; if (hubOn && W.ad) W.screen.mode = "ad"; }; await next(); setInterval(() => { if (!document.hidden && (hubOn || F)) next(); }, 9000);
   }
   // the title: the picture of the teaser, alive. While it loads both of them are made of pixels; then the light blinks and the puddle tells who is who
   const pixels = n => { P.pix = A.fake.pix = n; };

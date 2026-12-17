@@ -62,6 +62,9 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
 
 - **Sector 7**: `sector` in `config.js`. `goal` is the number of pixels, `opens` the day the door opens by itself, `ready` is `false` until
   episode 2 is in the game: before that a finished picture says that the door is about to open.
+- **Games on the big screen and in the quests**: every game of the hub (`analytics/data/onchain.json`) is shown on the screen over the square,
+  gets its own "game of the day" in turn and stands in the list under it. A game without a banner gets one made of its logo, a game without a
+  website opens its page on X. `featured` in `config.js` gives one game the first place.
 - **Change the music**: replace a file and set its loop in `TRACKS` at the top of `sound.js` (`a` and `b` are seconds, `n` the notes the taps play).
   `m_story` bunker, `m_city` square and menus, `m_mimic` MIMIC and the calls, `m_battle` night, `m_boss` Machine Q, `m_fever` fever,
   `m_dawn` a night that was saved, `m_lullaby` the ending.
