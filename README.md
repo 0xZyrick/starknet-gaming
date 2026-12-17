@@ -54,6 +54,7 @@ Brand assets live in `assets/brand/`:
 - Open Graph and Twitter Card meta with the branded social card.
 - `/analytics` dashboard with onchain data (see `analytics/pipeline/README.md`).
 - `/start` — **Start playing**: an onboarding quest line where the player helps Proofy evolve from a pixelated v0.1 into Proofy 2.0. Five quests (class, keys, gasless demo, first game pick, proof of play), XP, badges, optional live Starknet checks (account and STRK balance over public RPC), a shareable Bunker Pass, music, sound effects and Proofy's voice (`assets/audio/`, see `assets/audio/manifest.json`; recorded voice lines go in `assets/audio/voice/` and are listed under `voice`).
+- `/qday` — **Proofy: Q-Day**: a one-finger cartoon that gets people ready for Starknet L1, with a daily competition, six L1 drills, duels, invites, quests and a list before the start. See `docs/qday.md`.
 
 ## Project Structure
 
@@ -63,12 +64,14 @@ Brand assets live in `assets/brand/`:
 ├── site.webmanifest
 ├── analytics/                 # onchain analytics dashboard + data pipeline
 ├── api/
-│   └── leaderboard.js         # serverless leaderboard endpoint
+│   ├── leaderboard.js         # serverless leaderboard endpoint
+│   └── qday.js                # Q-Day tables, duels, invites and quests (same Redis as quest.js)
 ├── assets/
 │   ├── art/                   # wide game banners
 │   │   └── web/               # optimized WebP versions used by the landing page
 │   ├── brand/                 # logo, favicons, social card
 │   └── logos/                 # square game and partner logos
+├── qday/                      # Proofy: Q-Day, the playable cartoon
 ├── data/
 │   └── rocket-jump-leaderboard.json
 └── docs/

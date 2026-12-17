@@ -1,0 +1,110 @@
+# Proofy: Q-Day
+
+A one-finger cartoon that gets people ready for Starknet L1, at `/qday/`. Proofy teleports from the bunker into the real world
+and protects Starknet from MIMIC (an AI that copies faces and voices) and Machine Q (a quantum computer).
+
+- **Episode 1**: about four minutes, 19 scenes, nine of them played rather than watched, then "True or cartoon?" with sources.
+- **The road to Starknet L1**: six drills of about twenty seconds. Four are the design rules of the L1 (simplicity, deliberation, agility, vigilance),
+  two are about AI and quantum machines. Every drill ends with what it means in real life and a link to starknet.io. Whoever passes all six
+  gets "L1" next to the name in the table and a picture to share.
+- English is the main language and the only one with voices. Ukrainian is a translation of the text. The music was written for the game.
+- **Night Watch**: the competition. One night a day, the same for everyone; about two minutes. A different mood every weekday.
+- **One of them is lying**: in the middle of every night MIMIC turns up with Proofy's face on. Seven seconds to tap the real one. The puddle tells the truth.
+- After a night the player gets a picture with the score and the look of their Proofy, ready for X, Telegram and Discord.
+- Duels by link, invites, daily and one-time quests, days in a row, a season pass, looks, a community goal (Sector 7).
+- **The list before the start**: "who is lying?", a numbered ticket for X, a place in line.
+- A word hidden in the teaser on X opens a glow that cannot be bought.
+
+No build step, no new services: static files plus one serverless function on the Redis that `/start` already uses.
+
+## Files
+
+| File | What is in it |
+| --- | --- |
+| `qday/config.js` | the list and its dates, the season, the date of the L1 testnet, links, prices, partner slot |
+| `qday/text.js` | every word, as `[English, Ukrainian]` |
+| `qday/rules.js` | the rules: waves, bots, cards, score, quests, pass, shop. Used by the page **and** by the server |
+| `qday/story.js` | episode 1, scene by scene |
+| `qday/stage.js`, `sound.js`, `game.js`, `style.css` | picture, sound, screens |
+| `qday/drills.js` | the six drills and the screen made of dots they are played on |
+| `qday/list.js` | the list before the start |
+| `qday/dots.js` | everything made of dots: the title, the flash between two places, the picture to share |
+| `qday/manifest.webmanifest` | lets a phone put the game on the home screen |
+| `api/qday.js` | tables, duels, invites, quests, drills, the list |
+| `assets/qday/` | art (1.8 MB), `card.jpg` is the preview of the link, `promo.webp` the picture on the homepage |
+| `assets/audio/qday/` | eight music tracks (`m_*.mp3`, 2.2 MB) and the recorded lines in `en/` (85 files, 2.2 MB) |
+
+## Scores cannot be sent by hand
+
+The browser never sends a score. It sends the list of taps, and `api/qday.js` plays the same night again with the same
+`rules.js` and ranks its own result. It also checks that the night took as long as it should, that the ticket belongs to
+the player and that it is used once. If you change numbers in `rules.js`, deploy the page and the API together
+(one commit does it); nights that are being played at that moment will be refused.
+
+## Everyday things
+
+- **Change a line**: `text.js`. Phone calls must stay in the same order as `SCAM` in `rules.js`. Record the line again too, or delete its
+  file: a line without a recording is babbled in syllables cut from Proofy's own voice.
+- **Record a line again**: replace `assets/audio/qday/en/<id>.mp3`; the id is the name of the line in `text.js` (`b1`, `c3`, …),
+  `k0`–`k21` are the phone calls in the order of `SCAM`, `d_ai` … `d_watch` the last words of the drills. The balloon and the mouth follow the length and the loudness of the file by themselves.
+  The voices are in Lumean (Eleven v3), templates "Proofy Q-Day" and "Q-Day cast":
+
+  | Who | Voice |
+  | --- | --- |
+  | Proofy | Golubhai - Desi Animated Villain (the one used on `/start`) |
+  | MIMIC | Boggart |
+  | Machine Q | Danny |
+  | Grandma Rose | Grandma Oxley |
+  | Callers | Brian Erwin, Liam Callahan, Jessica |
+
+- **Change the music**: replace a file and set its loop in `TRACKS` at the top of `sound.js` (`a` and `b` are seconds, `n` the notes the taps play).
+  `m_story` bunker, `m_city` square and menus, `m_mimic` MIMIC and the calls, `m_battle` night, `m_boss` Machine Q, `m_fever` fever,
+  `m_dawn` a night that was saved, `m_lullaby` the ending.
+- **Partner slot**: `featured: "<slug>"` in `config.js` puts that game first on the screen over the square and makes it the
+  game of the day. Without it the game of the day rotates through the registry.
+- **The list before the start**: `list` in `config.js`. Until `opens` the page on starknet-gaming.com shows the list instead of the game; people on it get in
+  `early` hours sooner, with their number in the table, 100 sparks and a glow. When the day comes all of it disappears by itself.
+  On any other address (a Vercel preview, localhost) the game is open; add `?list` to see the list. `on: false` opens the game for everybody at once.
+  The whole list as a table for Excel or Google Sheets: `/api/qday?list=<QDAY_ADMIN>` (number, place, name on X, answer, link to the post, friends).
+  The page checks that the link belongs to the same name and that the post is fresh; nobody reads X by machine, so look through the first posts by eye.
+  A name belongs to whoever posts under it first. In another browser the same name and the link to the same post bring the ticket back (five browsers at most).
+  In the last hour the page counts minutes, and at the appointed time it opens by itself.
+  X allows asking for a follow and a post ([its rules](https://help.x.com/en/rules-and-policies/x-contest-rules)) but not for many copies of one text:
+  that is why every ticket has its own number and one of five texts (`shList` in `text.js`).
+- **Starknet L1 news**: the facts are in `DRILLS`, `QUIZ`, `FACTS` and `CALLS` in `text.js`, checked on December 17, 2026 against
+  [starknet.io/L1](https://www.starknet.io/L1/) and [the code](https://github.com/starkware-libs/starknet-l1). The plans may change: when the testnet opens,
+  move `l1.testnet` in `config.js` and read the texts again (above all "there is nothing to move yet").
+- **A cup with a prize**: fill `cup` in `config.js` (name, prize, last day, link to the rules). It appears on the city screen and over the table
+  and goes away by itself after the last day.
+- **The hidden word**: `links.code` in `config.js` is the post with the riddle; empty it and the quest disappears. The word itself is kept as a number in
+  `rules.js` (`WORDS`). For a new riddle put there the answer of
+  `node -e "console.log(require('./qday/rules.js').hash('qday|' + 'NEWWORD'))"` (capital letters, no spaces) and change `BITS` in `game.js`,
+  the row of dots on the title screen.
+- **Numbers**: set `QDAY_ADMIN` in Vercel and open `/api/qday?stats=<password>`: visits, finished episodes, nights, shares and how
+  many people pressed "I want this" on the pass and the packs, shared a picture, passed the drills or joined the list.
+- **Remove a player**: see the list of Redis keys at the top of `api/qday.js`.
+
+- **Database**: a player who keeps three nights a day costs about 160 Redis commands a day. The free Upstash plan (500,000 commands a month)
+  is enough for about 100 such players a day; when it runs out, both this game and the `/start` table stop saving. The list is cheaper: about 20 commands
+  for a visitor, about 55 for somebody who takes a place, 75 for all six drills. Pay-as-you-go is $0.20 per 100,000 commands, so a thousand player-days
+  cost about 30 cents. Switch before a big announcement.
+
+Optional environment variables: `QDAY_SECRET` (signs tickets), `QDAY_ADMIN`, `QDAY_SEASON` (change it together with `season.id`).
+
+## What is not real yet
+
+- **Payments.** Nothing is charged. The shop opens after three nights and only counts who would buy. Paid things change looks, never the score.
+- **Follow quests** (X, Telegram, YouTube) count when the link is opened. Telegram can be checked with a bot (`getChatMember`); X has no free check.
+  Posting is asked for once, for the ticket of the list, and without X's API. Do not turn it into a daily task with points or money:
+  since January 2026 X cuts off apps that pay for posts.
+- **Saving looks to a Starknet wallet** is announced as an optional bonus and has no contract yet.
+
+## Rights to the voices and the music
+
+They were made in Lumean with ElevenLabs models. Lumean's terms (8.2, 8.3) allow commercial use, but only as far as Lumean itself holds the rights.
+ElevenLabs' own music terms allow a game that has earned less than $500,000 in total from a developer whose games earned less than $1,000,000
+in the last financial year; above that they ask for an enterprise plan. Before the game starts to earn, ask Lumean to confirm in writing
+that its music may be used in a paid game.
+
+- Lumean: https://lumean.app/terms
+- ElevenLabs music terms, 4.7 and 4.8: https://elevenlabs.io/music-terms
