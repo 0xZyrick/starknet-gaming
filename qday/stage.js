@@ -120,7 +120,7 @@
       candles.forEach(([o, c, hi, lo], i) => { const cx = x + 18 + i * 11.2, up = c >= o; g.fillStyle = g.strokeStyle = up ? "#7ddca6" : "#ff6f8f"; g.beginPath(); g.moveTo(cx, y + h * (1 - hi)); g.lineTo(cx, y + h * (1 - lo)); g.stroke(); g.fillRect(cx - 3.6, y + h * (1 - Math.max(o, c)), 7.2, Math.max(2, h * Math.abs(c - o))); });
     } else if (S.mode === "mimic") face(S.face || "grin", x + w / 2, y + h / 2, w * 0.78, h * 0.82, S.talk || 0, true);
     else if (S.mode === "ad" && W.ad) {
-      if (W.ad.art) { const i = W.ad.art, k = Math.max(w / i.naturalWidth, h / i.naturalHeight), iw = i.naturalWidth * k, ih = i.naturalHeight * k; g.globalAlpha = 0.9; g.drawImage(i, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.globalAlpha = 1; }
+      if (W.ad.art) { const i = W.ad.art, nw = i.naturalWidth || i.width, nh = i.naturalHeight || i.height, k = Math.max(w / nw, h / nh), iw = nw * k, ih = nh * k; g.globalAlpha = W.ad.whole ? 0.3 : 0.9; g.drawImage(i, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.globalAlpha = 1; if (W.ad.whole) { const q = w * 1.02 / nw; g.drawImage(i, x - w * 0.01, y + (h - nh * q) * 0.36, w * 1.02, nh * q); } }
       const gr = g.createLinearGradient(0, y + h * 0.5, 0, y + h); gr.addColorStop(0, "rgba(8,5,14,0)"); gr.addColorStop(1, "rgba(8,5,14,.92)"); g.fillStyle = gr; g.fillRect(x, y, w, h);
       g.fillStyle = "#fff"; g.font = `700 20px ${FD}`; g.textAlign = "left"; g.fillText(W.ad.name, x + 14, y + h - 16);
     } else if (S.mode === "text") {

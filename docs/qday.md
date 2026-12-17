@@ -11,7 +11,9 @@ and protects Starknet from MIMIC (an AI that copies faces and voices) and Machin
 - **Night Watch**: the competition. One night a day, the same for everyone; about two minutes. A different mood every weekday.
 - **One of them is lying**: in the middle of every night MIMIC turns up with Proofy's face on. Seven seconds to tap the real one. The puddle tells the truth.
 - After a night the player gets a picture with the score and the look of their Proofy, ready for X, Telegram and Discord.
-- Duels by link, invites, daily and one-time quests, days in a row, a season pass, looks, a community goal (Sector 7).
+- Duels by link, invites, daily and one-time quests, days in a row, a season pass, looks.
+- **Sector 7**: a picture of 100 × 100 pixels that all players draw together, one pixel for every proof of a counted night. The face comes last.
+  Episode 2 opens with the last pixel, or on the date in `config.js` if that comes first.
 - **The list before the start**: "who is lying?", a numbered ticket for X, and the game opens at once.
 - A word hidden in the teaser on X opens a glow that cannot be bought.
 
@@ -29,6 +31,7 @@ No build step, no new services: static files plus one serverless function on the
 | `qday/drills.js` | the six drills and the screen made of dots they are played on |
 | `qday/list.js` | the list before the start |
 | `qday/dots.js` | everything made of dots: the title, the flash between two places, the picture to share |
+| `qday/sector.js` | the picture of Sector 7: 32 colours and 10,000 pixels in the order they appear, and the code that draws it |
 | `qday/manifest.webmanifest` | lets a phone put the game on the home screen |
 | `api/qday.js` | tables, duels, invites, quests, drills, the list |
 | `assets/qday/` | art (1.8 MB), `card.jpg` is the preview of the link, `promo.webp` the picture on the homepage |
@@ -57,6 +60,11 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
   | Grandma Rose | Grandma Oxley |
   | Callers | Brian Erwin, Liam Callahan, Jessica |
 
+- **Sector 7**: `sector` in `config.js`. `goal` is the number of pixels, `opens` the day the door opens by itself, `ready` is `false` until
+  episode 2 is in the game: before that a finished picture says that the door is about to open.
+- **Games on the big screen and in the quests**: every game of the hub (`analytics/data/onchain.json`) is shown on the screen over the square,
+  gets its own "game of the day" in turn and stands in the list under it. A game without a banner gets one made of its logo, a game without a
+  website opens its page on X. `featured` in `config.js` gives one game the first place.
 - **Change the music**: replace a file and set its loop in `TRACKS` at the top of `sound.js` (`a` and `b` are seconds, `n` the notes the taps play).
   `m_story` bunker, `m_city` square and menus, `m_mimic` MIMIC and the calls, `m_battle` night, `m_boss` Machine Q, `m_fever` fever,
   `m_dawn` a night that was saved, `m_lullaby` the ending.

@@ -16,7 +16,9 @@
     // After `opens` all of it disappears by itself. on: false opens the game for everybody right away.
     list: { on: true, opens: "2026-12-22T17:00:00Z", early: "now", up: 5, gold: 100 },
     l1: { testnet: "2027-01-17", url: "https://www.starknet.io/L1/" },      // the planned testnet of Starknet L1 (45 days after December 3, 2026). Move it when starknet.io moves it
-    sector: 10000,                                      // proofs all players have to make together to open Sector 7
+    // Sector 7: a picture all players draw together, one proof for one pixel (sector.js). The last pixel opens the door to episode 2.
+    // On the day in `opens` the door opens anyway. ready: false keeps it shut until the episode itself is there.
+    sector: { goal: 10000, opens: "2027-01-17T17:00:00Z", ready: false },
 
     links: {
       x: "https://x.com/StarknetGaming",
@@ -41,12 +43,20 @@
     // put a slug into `featured` to give one game the screen and the quest (a slot for partners).
     registry: "../analytics/data/onchain.json",
     featured: "",
-    games: [
-      { slug: "loot-survivor", name: "Loot Survivor", website: "https://www.deathmountain.gg/", logo: "assets/logos/loot-survivor.png", art: "assets/art/loot.png" },
-      { slug: "realms-frontier", name: "Realms: Frontier", website: "https://play.realms.party/", logo: "assets/logos/realms-frontier.jpg", art: "assets/art/web/realms-frontier.webp" },
-      { slug: "corsair", name: "Corsair", website: "https://playcorsair.xyz/", logo: "assets/logos/corsair.jpg", art: "assets/art/web/corsair.webp" },
+    games: [                                            // the same games, for the case when the registry does not answer
+      { slug: "zap-football", name: "ZAP Football", website: "https://playzap.vercel.app/", logo: "assets/logos/zap-football.jpg", art: "assets/art/web/zap-football.webp" },
       { slug: "gaffer", name: "Gaffer", website: "https://playgaffer.xyz/", logo: "assets/logos/gaffer.jpg", art: "assets/art/web/gaffer.webp" },
-      { slug: "zap-football", name: "ZAP Football", website: "https://playzap.vercel.app/", logo: "assets/logos/zap-football.jpg", art: "assets/art/web/zap-football.webp" }
+      { slug: "realms-frontier", name: "Realms: Frontier", website: "https://play.realms.party/", logo: "assets/logos/realms-frontier.jpg", art: "assets/art/web/realms-frontier.webp" },
+      { slug: "realms-blitz", name: "Realms Blitz", website: "https://realms.world/blitz", logo: "assets/logos/realms-blitz.svg" },
+      { slug: "stakewars", name: "StakeWars", website: "https://stakewars.gg/", logo: "assets/logos/stakewars.jpg" },
+      { slug: "loot-survivor", name: "Loot Survivor", website: "https://www.deathmountain.gg/", logo: "assets/logos/loot-survivor.png", art: "assets/art/loot.png" },
+      { slug: "jokers-of-neon", name: "Jokers of Neon", website: "https://jokersofneon.com/", logo: "assets/logos/jokers-of-neon.jpg" },
+      { slug: "corsair", name: "Corsair", website: "https://playcorsair.xyz/", logo: "assets/logos/corsair.jpg", art: "assets/art/web/corsair.webp" },
+      { slug: "starkorbs", name: "StarkOrbs", website: "https://playstark.vercel.app/", logo: "assets/logos/starkorbs.jpg", art: "assets/art/starkorbs.png" },
+      { slug: "hidden", name: "Hidden", website: "https://hidden-starknet.vercel.app/", logo: "assets/logos/hidden.jpg", art: "assets/art/hidden.png" },
+      { slug: "escape-saylor", name: "Escape Saylor", website: "https://t.co/VUx9jwqIx2", logo: "assets/logos/saylor.jpg", art: "assets/art/escapesaylor.jpg" },
+      { slug: "realmofzee", name: "Realmofzee", website: "https://x.com/realmofzeegame", logo: "assets/logos/realms.jpg", art: "assets/art/realmsofzee.jpg" },
+      { slug: "axe-arcade", name: "Axe Arcade", website: "https://axe.schizod.io/", logo: "assets/logos/axe.jpg", art: "assets/art/web/axe.webp" }
     ],
 
     // Recorded lines live in assets/audio/qday/en/<line id>.mp3. Here are only the ones kept somewhere else.

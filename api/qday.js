@@ -37,7 +37,7 @@ const SECRET = process.env.QDAY_SECRET || process.env.QUEST_SECRET || RTOK;
 const ADMIN = process.env.QDAY_ADMIN || "";
 const SEASON = process.env.QDAY_SEASON || "0";
 const DAY = 86400, TOP = 20;
-const EVENTS = ["open", "ep_start", "ep_done", "night_start", "night_done", "again", "share", "duel_open", "quests", "board", "shop", "pass", "invite_copy", "lang_uk", "lang_en", "code_open", "code_ok", "card", "install", "drill_start", "drill_done", "pick", "list_name", "list_post", "list_done"];
+const EVENTS = ["open", "ep_start", "ep_done", "night_start", "night_done", "again", "share", "duel_open", "quests", "board", "shop", "pass", "invite_copy", "lang_uk", "lang_en", "code_open", "code_ok", "card", "install", "drill_start", "drill_done", "pick", "list_name", "list_post", "list_done", "sector", "ep2_start", "ep2_done"];
 const WANTS = ["pass", "pack1", "pack2", "pack3", "onchain"];
 const BAD = /(fuck|shit|cunt|nigg|fag|rape|nazi|hitler|porn|whore|slut|dick|pussy|хуй|хуе|хуї|пизд|єбан|ебан|підор|пидор|бляд)/;
 
