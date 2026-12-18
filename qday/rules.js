@@ -506,8 +506,10 @@
     "hat:santa": { price: 120 }, "hat:shades": { price: 150 }, "hat:party": { price: 90 }, "hat:cat": { price: 180 }, "hat:crown": { how: "pass" }, "hat:wizard": { how: "invite" }, "hat:halo": { how: "premium" },
     "aura:peach": { free: 1 }, "aura:ice": { price: 80 }, "aura:violet": { price: 80 }, "aura:toxic": { price: 110 }, "aura:gold": { how: "premium" }, "aura:dots": { how: "code" }, "aura:guard": { how: "list" },
     "blast:ring": { free: 1 }, "blast:stars": { price: 100 }, "blast:pixels": { how: "pass" }, "blast:petals": { price: 100 }, "blast:rainbow": { how: "premium" },
-    "pet:bot": { how: "invite" }, "pet:lock": { how: "pass" }, "pet:q": { how: "premium" }
+    "pet:bot": { how: "invite" }, "pet:lock": { how: "pass" }, "pet:q": { how: "premium" }, "pet:old": { how: "ep2" }
   };
+  // an episode seen to the end. After the second one its hero walks next to the player
+  function episode(p, n) { if (n !== 1 && n !== 2) return false; p.ep = Math.max(p.ep, n); if (n === 2 && !p.o.includes("pet:old")) { p.o.push("pet:old"); p.e.pet = "old"; return "pet:old"; } return true; }
   // season pass: [level, free reward, reward for holders of the pass]; a number means sparks
   const PASS = [
     [1, 15, 40], [2, 15, "aura:gold"], [3, 20, 40], [4, "blast:pixels", 50], [5, 20, "hat:halo"], [6, 20, 50], [7, 25, 60], [8, 25, "blast:rainbow"], [9, 25, 60], [10, "pet:lock", 80],
@@ -531,5 +533,5 @@
   const SHOP_AFTER = 3;                  // fun first: nothing is offered before this many finished nights
 
   return { VERSION, TPS, K, WAVES, ECHO, FOES, CARDS, MOODS, hash, rng, pick, shuffle, nightConfig, plan, create, tick, act, nextHit, level, fee, pack, unpack, replay, CALLS: SCAM.length, LIE, isScam,
-    PASS, PASS_XP, PASS_LEVELS, levelOf, nightPoints, runXp, runSparks, blankProfile, addRun, double, dayOf, DAILY, ONCE, INVITES, STREAK, opensAt, postId, guardian, DRILLS, READY, drill, dailyQuests, questState, visit, claim, secret, ITEMS, owns, buy, equip, passCollect, SHOP_AFTER };
+    PASS, PASS_XP, PASS_LEVELS, levelOf, nightPoints, runXp, runSparks, blankProfile, addRun, double, dayOf, DAILY, ONCE, INVITES, STREAK, opensAt, postId, guardian, DRILLS, READY, drill, dailyQuests, questState, visit, claim, secret, episode, ITEMS, owns, buy, equip, passCollect, SHOP_AFTER };
 });

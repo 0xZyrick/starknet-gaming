@@ -1,7 +1,7 @@
 /* Proofy: Q-Day — the game around the stage: input, the fight, the night watch, tables, quests, friends, looks. */
 (function (root) {
   "use strict";
-  const C = root.QConfig, R = root.QRules, T = root.QText, St = root.QStage, Snd = root.QSound, Story = root.QStory, D = root.QDots, D3 = root.QDrills, List = root.QList, QS = root.QSector;
+  const C = root.QConfig, R = root.QRules, T = root.QText, St = root.QStage, Snd = root.QSound, Story = root.QStory, D = root.QDots, D3 = root.QDrills, List = root.QList, QS = root.QSector, E2 = root.QEp2;
   const W = St.W, A = St.A, P = A.proofy, t = T.T, L = T.L;
   const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const sleep = ms => new Promise(r => setTimeout(r, ms)), buzz = v => { try { if (Snd.on && navigator.vibrate) navigator.vibrate(v); } catch {} };
@@ -44,7 +44,7 @@
     async greet(ref) {
       Net.tried = Date.now(); const r = await Net.call({ action: "hello", ref }), was = M.p; Net.on = true; M.me = r.me; take(r.p); inbox = inbox.concat(r.inbox || []); cityNow = r.city || cityNow; if (r.line) List.line = r.line; if (r.split) List.split = r.split;
       if (prof.k != null && M.pick == null) M.pick = prof.k; else if (prof.k == null && M.pick != null) owe("pick", { k: M.pick });
-      if (was && was.ep && !prof.ep) owe("episode", { n: 1 }); if (was) R.DRILLS.forEach((id, i) => { if (was.dr >> i & 1 && !(prof.dr >> i & 1)) owe("drill", { id }); }); keep();
+      if (was && (was.ep || 0) > (prof.ep || 0)) owe("episode", { n: was.ep }); if (was) R.DRILLS.forEach((id, i) => { if (was.dr >> i & 1 && !(prof.dr >> i & 1)) owe("drill", { id }); }); keep();
     },
     again() { return Net.busy ? Net.busy.catch(() => {}) : !C.api || Net.on || Date.now() - Net.tried < 12000 ? Promise.resolve() : Net.hello(refId).catch(() => {}); }      // perhaps it is back
   };
@@ -85,7 +85,7 @@
     if (action === "name") { const n = String(d.nick || "").replace(/[^\p{L}\p{N} _.\-]/gu, "").trim().slice(0, 16); if (n.length < 2) return { error: "bad_name" }; p.n = n; }
     else if (action === "visit") R.visit(p, d.id); else if (action === "claim") { const g = R.claim(p, k, d.id); if (!g) return { error: "not_ready" }; out.got = g; }
     else if (action === "collect") out.got = R.passCollect(p); else if (action === "buy") { if (p.r < R.SHOP_AFTER || !R.buy(p, d.id)) return { error: "cannot_buy" }; }
-    else if (action === "equip") { if (!R.equip(p, d.slot, d.id)) return { error: "cannot_wear" }; } else if (action === "episode") p.ep = Math.max(p.ep, 1); else if (action === "quiz") out.got = R.double(p); else if (action === "code") { out.got = R.secret(p, k, d.word); out.ok = !!out.got; } else if (action === "want") p.q["w" + d.what] = 1; else if (action === "drill") { const g = R.drill(p, d.id); if (!g) return { error: "bad_drill" }; out.got = g; }
+    else if (action === "equip") { if (!R.equip(p, d.slot, d.id)) return { error: "cannot_wear" }; } else if (action === "episode") out.got = R.episode(p, d.n); else if (action === "quiz") out.got = R.double(p); else if (action === "code") { out.got = R.secret(p, k, d.word); out.ok = !!out.got; } else if (action === "want") p.q["w" + d.what] = 1; else if (action === "drill") { const g = R.drill(p, d.id); if (!g) return { error: "bad_drill" }; out.got = g; }
     else if (action === "pick") { if (p.k == null) p.k = d.k ? 1 : 0; } else if (action === "list") { if (!p.g) p.g = { h: d.h, n: C.preview ? 1 : 0, t: Date.now() }; else if (!p.g.u) p.g.h = d.h; } else if (action === "listpost") { const g = p.g && R.postId(d.url, p.g.h); if (!g) return { error: "bad_link" }; p.g.u = g.id; out.line = { place: 1, total: 1 }; if (Date.now() >= R.opensAt(C.list, true) && R.guardian(p, 1, C.list)) inbox.push({ k: "gift" }); }
     return out;
   }
@@ -242,17 +242,33 @@
   /* ---------------------------------------------------------------- the episode */
   const G = {
     fight, note() {}, async call(id) { const r = await askCall(id); if (r.right) { St.cheer(1); } return r; }, async pick(ids) { return ids[await askCard(ids)]; },
-    choose(fn) { return Story.hold(res => { chooser = (x, y) => { chooser = null; res(fn(x, y)); }; }); }
+    choose(fn) { return Story.hold(res => { chooser = (x, y) => { chooser = null; res(fn(x, y)); }; }); }, unchoose() { chooser = null; }, nick: () => prof.n || myName() || "", city: () => cityNow,
+    ask(title, opts) {                                                   // two big buttons over the scene. Gives the number of the pressed one
+      Snd.play("reveal"); return Story.hold(res => { open(`<h2 class="center">${t(title)}</h2><div class="two ask">${opts.map(([k, c], i) => `<button class="btn ${c}" data-i="${i}">${t(k)}</button>`).join("")}</div>`, "small asks"); qa(".ask .btn").forEach(b => { b.onclick = () => { Snd.play("click"); shut(); res(+b.dataset.i); }; }); }).catch(e => { shut(); throw e; });
+    },
+    ring(who, txt) {                                                     // somebody with your own name is calling
+      Snd.play("ring"); buzz([60, 60, 60, 200, 60, 60, 60]); let tm = 0; return Story.hold(res => {
+        open(`<div class="phone"><p class="ph-top">${ico("phone")}${t("callIn")}</p><div class="ava odd"><span>${esc([...who][0].toUpperCase())}</span></div><h2>${esc(who)}</h2><p class="msg">${T.lang === "uk" ? "«" : "“"}${esc(txt)}${T.lang === "uk" ? "»" : "”"}</p><div class="two"><button class="btn no">${ico("phone")}${t("hang")}</button><button class="btn yes">${ico("check", 2.6)}${t("trust")}</button></div></div>`, "call");
+        const done = () => { clearInterval(tm); shut(); res(); }; qa(".two .btn").forEach(b => { b.onclick = done; }); let n = 0; tm = setInterval(() => { if (paused) return; if (++n % 3 === 0 && n < 9) Snd.play("ring"); if (n > 11) done(); }, 1000);
+      }).catch(e => { clearInterval(tm); shut(); throw e; });
+    }
   };
-  async function episode() {
-    hideHub(); ev("ep_start"); const full = await Story.play(G); if (!full) return; ev("ep_done"); const first = !prof.ep; await act("episode", { n: 1 }); Story.base(); W.day = 1; Snd.music("calm"); dress(); Object.assign(P, { pose: "wave" });
-    await factsGame(); if (first) { await unlocked(); await school(); } toHub();
+  async function episode(from) {
+    hideHub(); ev("ep_start"); const full = await Story.play(G, from); if (!full) return; ev("ep_done"); const first = !prof.ep; await act("episode", { n: 1 }); Story.base(); W.day = 1; Snd.music("calm"); dress(); Object.assign(P, { pose: "wave" });
+    await factsGame(T.FACTS, "facts"); if (first) { await unlocked(); await school(); } toHub();
   }
-  function factsGame() {                                                 // true or cartoon?
+  // behind Sector 7
+  const deep = () => !!(E2 && (C.preview || QS.open(cityNow.proofs)));
+  async function episode2(from) {
+    hideHub(); ev("ep2_start"); Story.tip("ep2Load"); await St.load(E2.art); Story.tip(); const full = await Story.play(G, from, E2); if (!full) return; ev("ep2_done"); const r = await act("episode", { n: 2 }); Story.base(); W.day = 1; Snd.music("calm"); dress(); Object.assign(P, { pose: "wave" });
+    await factsGame(E2.FACTS, "facts2"); if (r && r.got === "pet:old") await newFriend(); toHub();
+  }
+  function newFriend() { return new Promise(res => { Snd.play("level"); St.confetti(0, 420, 60); open(`<div class="glow">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg;--d:${(i % 5) * 0.16}s"></i>`).join("")}<img class="px8" alt="" src="${C.assets}qday/pet-old.webp"></div><h2 class="center">${t("oldT")}</h2><p class="center note">${t("oldN")}</p><div id="shot"></div><button class="btn amber wide" id="ok">${t("done")}</button>`, "small"); shotOf(() => ({ paint: logo => QS.poster(QS.GOAL, logo, true) }), t("shEp2")); q("#ok").onclick = () => { shut(); res(); }; }); }
+  function factsGame(FACTS, id) {                                        // true or cartoon?
     return new Promise(res => {
       let i = 0, right = 0; const close = () => { shut(); res(); };
-      const show = () => { const f = T.FACTS[i]; open(`<p class="kick">${t("factsT")}</p>${i === 0 ? `<p class="note">${t("factsN")}</p>` : ""}<h2 class="q">${esc(L(f.q))}</h2><div class="two"><button class="btn ghost" data-v="0">${t("cartoon")}</button><button class="btn amber" data-v="1">${t("yes")}</button></div><div class="dots">${T.FACTS.map((_, k) => `<i class="${k < i ? "on" : k === i ? "now" : ""}"></i>`).join("")}</div>${i === 0 ? `<button class="later" id="lt">${t("later")}</button>` : ""}`, "facts"); if (q("#lt")) q("#lt").onclick = () => { Snd.play("click"); close(); }; qa(".two .btn").forEach(b => { b.onclick = () => reply(+b.dataset.v); }); };
-      const reply = v => { const f = T.FACTS[i], ok = v === f.t; if (ok) right++; Snd.play(ok ? "ok" : "no"); q(".two").outerHTML = `<div class="verdict ${ok ? "good" : "bad"}"><b>${ok ? t("callRight") : t("callWrong")} ${f.t ? t("yes") : t("cartoon")}.</b><p>${esc(L(f.a))} <a href="${f.src[1]}" target="_blank" rel="noopener">${t("check")}: ${esc(f.src[0])}${ico("ext")}</a></p></div><button class="btn amber wide" id="nx">${i < T.FACTS.length - 1 ? t("next") : t("done")}</button>`; q("#nx").onclick = () => { q("#nx").onclick = null; Snd.play("click"); if (++i < T.FACTS.length) show(); else { act("visit", { id: "facts" }); close(); } }; };
+      const show = () => { const f = FACTS[i]; open(`<p class="kick">${t("factsT")}</p>${i === 0 ? `<p class="note">${t("factsN")}</p>` : ""}<h2 class="q">${esc(L(f.q))}</h2><div class="two"><button class="btn ghost" data-v="0">${t("cartoon")}</button><button class="btn amber" data-v="1">${t("yes")}</button></div><div class="dots">${FACTS.map((_, k) => `<i class="${k < i ? "on" : k === i ? "now" : ""}"></i>`).join("")}</div>${i === 0 ? `<button class="later" id="lt">${t("later")}</button>` : ""}`, "facts"); if (q("#lt")) q("#lt").onclick = () => { Snd.play("click"); close(); }; qa(".two .btn").forEach(b => { b.onclick = () => reply(+b.dataset.v); }); };
+      const reply = v => { const f = FACTS[i], ok = v === f.t; if (ok) right++; Snd.play(ok ? "ok" : "no"); q(".two").outerHTML = `<div class="verdict ${ok ? "good" : "bad"}"><b>${ok ? t("callRight") : t("callWrong")} ${f.t ? t("yes") : t("cartoon")}.</b><p>${esc(L(f.a))} <a href="${f.src[1]}" target="_blank" rel="noopener">${t("check")}: ${esc(f.src[0])}${ico("ext")}</a></p></div><button class="btn amber wide" id="nx">${i < FACTS.length - 1 ? t("next") : t("done")}</button>`; q("#nx").onclick = () => { q("#nx").onclick = null; Snd.play("click"); if (++i < FACTS.length) show(); else { if (id === "facts") act("visit", { id }); close(); } }; };
       show();
     });
   }
@@ -388,11 +404,11 @@
     if (!prof.r) return ""; const gap = prof.last ? dayDiff(prof.last, today()) : 9, n = gap <= 1 ? prof.streak : 0, k = n ? (n - 1) % 7 + 1 : 0, full = k === 7 && gap === 1 ? 0 : k;
     return `<div class="row7">${ico("flame")}<span><b>${n ? t("streakT", { n: `${n} ${T.plural(n, "days")}` }) : t("streak0")}</b><small>${t("streakN")}</small></span><div class="d7">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= full ? "on" : i === full + 1 && gap > 0 ? "now" : ""}">${R.STREAK[i] ? `+${R.STREAK[i]}` : ""}</i>`).join("")}</div></div>`;
   }
-  const vSector = () => `<button class="sector" id="sec"><canvas width="200" height="200"></canvas><span><b>${t("sector")}</b><em>${T.num(Math.min(QS.GOAL, cityNow.proofs))} <i>${t("secOf", { all: T.num(QS.GOAL) })}</i></em><small>${QS.full(cityNow.proofs) ? t("secDone") : `${t("secRule")} ${t("secWho")}`}</small></span>${ico("arrow", 2.2)}</button>`;
+  const vSector = () => `<button class="sector ${QS.open(cityNow.proofs) ? "open" : ""}" id="sec"><canvas width="200" height="200"></canvas><span><b>${t("sector")}</b><em>${T.num(Math.min(QS.GOAL, cityNow.proofs))} <i>${t("secOf", { all: T.num(QS.GOAL) })}</i></em><small>${QS.open(cityNow.proofs) ? `${t("secOpen")}. ${t("ep2")}` : QS.full(cityNow.proofs) ? t("secDone") : `${t("secRule")} ${t("secWho")}`}</small></span>${ico("arrow", 2.2)}</button>`;
   function vPlay() {
     const m = R.MOODS[moodNow()], k = T.MOODS[m.id], me = boards.night && boards.night.me, sig = T.SIGNALS.filter(x => x.r <= prof.r), nx = T.SIGNALS.find(x => x.r > prof.r);
     return `<div class="go"><div class="mood"><span class="mi">${ico("moon")}</span><div><small>${t("tonight")}</small><b>${esc(L(k[0]))}</b><span>${esc(L(k[1]))}</span></div>${me ? `<div class="mp"><small>${t("place")}</small><b>${me.r}</b><span>${T.num(me.s)}</span></div>` : ""}</div><button class="btn amber big wide" id="go">${t("watchGo")}${ico("arrow", 2.4)}</button></div>${passed().every(Boolean) ? vSector() + vRoad() : vRoad() + vSector()}${vCup()}${vRow()}
-      <div class="tiles"><button class="tile" id="rep">${ico("film")}<span><small>${t("q1cap")}</small><b>${prof.ep ? t("replay") : t("play")}</b></span></button><button class="tile off" id="sec2">${ico("lock")}<span><small>${t("ep2Cap")}</small><b>${t("ep2When")}</b></span></button></div>${inst && prof.r > 1 ? `<button class="tile one" id="inst">${ico("down")}<span><b>${t("instT")}</b><small>${t("instN")}</small></span></button>` : ""}
+      <div class="tiles"><button class="tile" id="rep">${ico("film")}<span><small>${t("q1cap")}</small><b>${prof.ep ? t("replay") : t("play")}</b></span></button><button class="tile ${deep() ? "" : "off"}" id="sec2">${ico(deep() ? "film" : "lock")}<span><small>${t("ep2Cap")}</small><b>${deep() ? t(prof.ep > 1 ? "replay" : "ep2Now") : t("ep2When")}</b></span></button></div>${inst && prof.r > 1 ? `<button class="tile one" id="inst">${ico("down")}<span><b>${t("instT")}</b><small>${t("instN")}</small></span></button>` : ""}
       ${sig.length ? `<div class="signal">${ico("wave")}<span><b>${t("signal")} ${sig.length}/${T.SIGNALS.length}</b>${esc(L(sig[sig.length - 1].t))}${nx ? `<small>${t("signalNext")}: ${nx.r - prof.r} ${T.plural(nx.r - prof.r, "nights")}</small>` : ""}</span></div>` : ""}${Net.on ? "" : `<p class="note">${t("offline")}</p>`}`;
   }
   function qRow(id, icon) {
@@ -410,7 +426,7 @@
   // Sector 7: the picture everybody draws together, and a poster with how far it is
   function sectorBox() {
     const n = cityNow.proofs, d = new Date(C.sector.opens).toLocaleDateString(T.lang === "uk" ? "uk-UA" : "en-US", { month: "long", day: "numeric" }); ev("sector");
-    open(`<div class="d-top"><p class="kick">${t("sector")}</p><button class="x" type="button" id="cx" aria-label="${t("close")}">${ico("close")}</button></div><h2>${t("secH")}</h2><canvas class="secbig" width="900" height="900" role="img" aria-label="${T.num(n)} ${t("secOf", { all: T.num(QS.GOAL) })}"></canvas><p class="secn"><b>${T.num(Math.min(QS.GOAL, n))}</b> ${t("secOf", { all: T.num(QS.GOAL) })}</p><p class="note">${QS.full(n) ? t("secDone") : `${t("secP")} ${t("secDay", { d })}`}</p><div id="shot"></div>`, "secw");
+    open(`<div class="d-top"><p class="kick">${t("sector")}</p><button class="x" type="button" id="cx" aria-label="${t("close")}">${ico("close")}</button></div><h2>${t("secH")}</h2><canvas class="secbig" width="900" height="900" role="img" aria-label="${T.num(n)} ${t("secOf", { all: T.num(QS.GOAL) })}"></canvas><p class="secn"><b>${T.num(Math.min(QS.GOAL, n))}</b> ${t("secOf", { all: T.num(QS.GOAL) })}</p><p class="note">${QS.full(n) && !deep() ? t("secDone") : QS.open(n) ? t("secOpen") : `${t("secP")} ${t("secDay", { d })}`}</p>${deep() ? `<button class="btn amber wide" id="down">${ico("down")}${t("ep2Go")}</button>` : ""}<div id="shot"></div>`, "secw"); if (q("#down")) q("#down").onclick = () => { Snd.play("card"); shut(); episode2(); };
     QS.drop(q(".secbig"), n, Math.min(60, n), true, i => { if (i % 4 === 1) Snd.play("tick", i >> 3); }); q("#cx").onclick = () => { Snd.play("click"); shut(); }; shotOf(() => ({ paint: logo => QS.poster(n, logo) }), t("shSector", { n: T.num(Math.min(QS.GOAL, n)) }));
   }
   let btab = "night";
@@ -438,7 +454,7 @@
   const wantRow = (k, name, price) => `<div class="want"><b>${esc(name)}</b><span>${price}</span><button class="btn ghost sm" data-want="${k}" ${prof.q["w" + k] ? "disabled" : ""}>${prof.q["w" + k] ? t("wanted") : t("want")}</button></div>`;
   function pic(id) { const [s, n] = id.split(":"); if (s === "hat" || s === "pet") return `<img alt="" loading="lazy" src="${C.assets}qday/${s}-${n}.webp">`; if (s === "aura") { const c = St.AURA[n]; return `<i class="dot" style="background:radial-gradient(circle at 40% 35%,${c[1]},${c[0]} 60%,transparent 72%)"></i>`; } return `<i class="bl bl-${n}"></i>`; }
   function wire() {
-    const on = (s, f) => SS(s).forEach(e => { e.onclick = () => f(e); }); if (S("#go")) S("#go").onclick = () => { Snd.play("card"); night(); }; if (S("#sec")) { QS.paint(S("#sec canvas"), cityNow.proofs); S("#sec").onclick = S("#sec2").onclick = () => { Snd.play("click"); sectorBox(); }; } if (S("#l1")) S("#l1").onclick = () => { Snd.play("click"); school().then(() => { if (hubOn) draw(); }); }; if (S("#inst")) S("#inst").onclick = async () => { Snd.play("click"); const i = inst; inst = null; ev("install"); try { i.prompt(); await i.userChoice; } catch {} draw(); }; if (S("#rep")) S("#rep").onclick = () => { Snd.play("click"); episode(); };
+    const on = (s, f) => SS(s).forEach(e => { e.onclick = () => f(e); }); if (S("#go")) S("#go").onclick = () => { Snd.play("card"); night(); }; if (S("#sec")) { QS.paint(S("#sec canvas"), cityNow.proofs); S("#sec").onclick = () => { Snd.play("click"); sectorBox(); }; S("#sec2").onclick = () => { Snd.play("click"); if (deep()) episode2(); else sectorBox(); }; } if (S("#l1")) S("#l1").onclick = () => { Snd.play("click"); school().then(() => { if (hubOn) draw(); }); }; if (S("#inst")) S("#inst").onclick = async () => { Snd.play("click"); const i = inst; inst = null; ev("install"); try { i.prompt(); await i.userChoice; } catch {} draw(); }; if (S("#rep")) S("#rep").onclick = () => { Snd.play("click"); episode(); };
     on("[data-claim]", async e => { e.disabled = true; const r = await act("claim", { id: e.dataset.claim }); if (r.lost) { Snd.play("no"); toast(t("offlineNow")); } if (r.got) { Snd.play("ok"); St.burst(P.x, P.y - 60, 24, { k: "star", c: "#ffd28a" }); Story.hop(P, 60); toast([r.got.xp ? `+${r.got.xp} XP` : "", r.got.sparks ? `+${r.got.sparks} ${t("sparks")}` : "", r.got.item ? nameOf(r.got.item) : ""].filter(Boolean).join(" · ")); } const a = prof.pl; if (R.levelOf(prof.x) > a) { await act("collect"); Snd.play("level"); toast(`${t("levelUp")} ${R.levelOf(prof.x)}`); } draw(); });
     on("[data-own]", e => { Snd.play("click"); if (e.dataset.own === "ep1") episode(); else (e.dataset.own === "code" ? codeBox() : e.dataset.own === "l1" ? school() : factsGame()).then(() => { if (hubOn) draw(); }); });
     SS("[data-visit]").forEach(e => { e.addEventListener("click", () => { act("visit", { id: e.dataset.visit }).then(() => setTimeout(() => { if (hubOn && tab === "quests") draw(); }, 1200)); }); });
@@ -458,6 +474,7 @@
     if (Story.on) { Story.tap(w.x, w.y); return; }
     if (hubOn && Math.hypot(w.x - P.x, w.y - P.y) < 190) { Snd.play("poke"); P.sqv = 7; P.eyes = ++pokes % 5 === 0 ? "star" : "happy"; P.mouth = "laugh"; clearTimeout(stage.k); stage.k = setTimeout(() => { if (hubOn) { P.eyes = "open"; P.mouth = "smile"; } }, 1300); St.burst(w.x, w.y, 8, { k: "star", c: "#ffe2c2", v1: 280 }); Story.bark("poke"); }
   }, { passive: false });
+  stage.addEventListener("pointermove", e => { if (W.torch && W.torch.on && !paused) { const w = St.toWorld(e.clientX, e.clientY); W.torch.to(w.x, w.y); } });      // the light in Sector 7 follows the finger
   stage.addEventListener("click", e => { if (!hubOn || !W.ad || !W.ad.url || W.screen.mode !== "ad") return; const w = St.toWorld(e.clientX, e.clientY); if (Math.abs(w.x) < 161 && w.y > 111 && w.y < 311) { Snd.play("click"); openPage(W.ad.url); } });      // a tap on the big screen opens the game that is on it
   const openPage = u => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); };
   HUD.prove.addEventListener("pointerdown", e => { e.preventDefault(); play("p"); });
@@ -517,14 +534,15 @@
     // the title can be tapped as soon as the two of them are there; everything else arrives while people read it and answer
     const all = (async () => { await St.load(St.FIRST, k => prog(0.3 + k * 0.2)); await St.load(St.REST, k => prog(0.5 + k * 0.4)); await Promise.race([prof.ep || duel ? Snd.tracks(["calm"]) : Promise.all([Snd.voices(Story.VOICED.slice(0, 6)), Snd.tracks(["story"])]), sleep(2500)]); prog(1); loaded = true; registry(); })();
     for (const n of [60, 94, 0]) { pixels(n); if (n) await sleep(70); } await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(700)]); D.relayout(); dress(); $("boot").classList.add("ready"); ready1 = true; ev("open"); if (!List.closed() || M.pick != null) titleLie(); else A.fake.square = true; if (List.closed()) List.title();
-    if (C.preview) { $("pv").hidden = false; $("pv").textContent = t("pvList"); $("pv").onclick = () => { Snd.play("click"); const on = List.preview(); $("pv").textContent = t(on ? "pvGame" : "pvList"); $("lie").textContent = t("lie"); if (on) { M.pick = null; prof.g = undefined; M.lj = {}; D.Title.show = 0; A.fake.square = true; List.title(); } else titleLie(); D.relayout(); }; }
+    if (C.preview && C.list && C.list.on) { $("pv").hidden = false; $("pv").textContent = t("pvList"); $("pv").onclick = () => { Snd.play("click"); const on = List.preview(); $("pv").textContent = t(on ? "pvGame" : "pvList"); $("lie").textContent = t("lie"); if (on) { M.pick = null; prof.g = undefined; M.lj = {}; D.Title.show = 0; A.fake.square = true; List.title(); } else titleLie(); D.relayout(); }; }
     $("code").innerHTML = bitsRow(); $("code").classList.toggle("ok", !!prof.q.ocode); $("code").onclick = codeBox;
     challenge();
     const go = $("boot-go"), start = async () => {
       go.onclick = null; Snd.start(); Snd.play("click"); if (!loaded) { $("boot").classList.remove("ready"); await all; }      // a slow network: the bar comes back until the pictures are in
-      $("boot").classList.add("out"); D.flash(() => { $("boot").hidden = true; titleOff(); if (duel) night(duel); else if (!prof.ep) episode(); else toHub(); }, { dark: !prof.ep && !duel });
-    }; go.onclick = start;
-    root.QGame = { start, night, episode, toHub, act, get F() { return F; }, get prof() { return prof; }, Net, St, Story, play, M, askCall, askCard, askLie, codeBox, school, result, pause, setLang, readDuel, duelLink };
+      $("boot").classList.add("out"); D.flash(() => { $("boot").hidden = true; titleOff(); if (straight) straight(); else if (duel) night(duel); else if (!prof.ep) episode(); else toHub(); }, { dark: !prof.ep && !duel });
+    }; let straight = null; go.onclick = start;
+    if (C.preview && E2) { const x = document.createElement("button"); x.type = "button"; x.id = "pv2"; x.className = "btn ghost wide"; x.textContent = t("ep2"); x.onclick = () => { straight = () => episode2(); start(); }; x.style.cssText = `display:flex;width:${go.offsetWidth}px;margin:10px ${getComputedStyle(go).marginLeft} 0`; go.after(x); D.relayout(); }      // the preview opens the second episode right away
+    root.QGame = { start, night, episode, episode2, toHub, act, get F() { return F; }, get prof() { return prof; }, Net, St, Story, play, M, askCall, askCard, askLie, codeBox, school, result, pause, setLang, readDuel, duelLink };
   }
   boot();
 })(window);

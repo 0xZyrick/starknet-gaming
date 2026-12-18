@@ -29,7 +29,7 @@
 // To remove a player: DEL qd:p:<pid>, HDEL qd:names <pid>, ZREM qd:n:<date> <pid>, ZREM qd:s:<season> <pid>.
 const crypto = require("crypto");
 const R = require("../qday/rules.js");
-const LIST = require("../qday/config.js").QConfig.list;
+const { list: LIST, sector: SECTOR } = require("../qday/config.js").QConfig;
 
 const RURL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/+$/, "");
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
@@ -116,6 +116,9 @@ async function city() {
 // At most 240 calls a minute from one address: phones of one mobile network often share it.
 // The first 40 are counted right here, so an ordinary player costs the database nothing; only a busy address gets a shared counter
 let minute = 0; const calls = new Map();
+// Sector 7 opens with the last pixel or on its day
+const door = async now => SECTOR.ready && (now >= Date.parse(SECTOR.opens) || (await city()).proofs >= SECTOR.goal);
+
 async function limited(req) {
   const ip = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "?").split(",")[0].trim().slice(0, 64), m = Math.floor(Date.now() / 60000);
   if (m !== minute) { minute = m; calls.clear(); }
@@ -302,7 +305,7 @@ module.exports = async function qday(req, res) {
     else if (body.action === "code") { extra.got = R.secret(p, today, body.word); extra.ok = !!p.q.vcode && !!extra.got; if (!extra.got) return send(res, 200, { p, ok: false, had: !!p.q.ocode || undefined }); }
     else if (body.action === "buy") { if (p.r < R.SHOP_AFTER || !R.buy(p, String(body.id))) return send(res, 400, { error: "cannot_buy", p }); }
     else if (body.action === "equip") { if (!R.equip(p, body.slot, body.id)) return send(res, 400, { error: "cannot_wear", p }); cmds.push(["HSET", "qd:names", pid, card(p)]); }
-    else if (body.action === "episode") { if (Number(body.n) === 1) p.ep = Math.max(p.ep, 1); }
+    else if (body.action === "episode") { const n = Number(body.n); if (n === 1 || (n === 2 && await door(now))) extra.got = R.episode(p, n); else return send(res, 400, { error: "closed", p }); if (n === 2) cmds.push(["HSET", "qd:names", pid, card(p)]); }
     else if (body.action === "want") { const w = String(body.what); if (!WANTS.includes(w)) return send(res, 400, { error: "bad_want" }); if (!p.q["w" + w]) { p.q["w" + w] = 1; cmds.push(["HINCRBY", "qd:want", w, 1]); } }
     else if (body.action === "pick") { if (p.k == null) { p.k = body.k ? 1 : 0; cmds.push(["HINCRBY", "qd:c", p.k ? "right" : "left", 1]); } }
     else if (body.action === "list" || body.action === "listpost") { const e = body.action === "list" ? await listJoin(p, body.h, now) : body.again ? await listAgain(p, body.h, body.url, cmds) : await listPost(p, body.url, now, cmds); if (e && e !== "done") return send(res, 400, { error: e, p }); }

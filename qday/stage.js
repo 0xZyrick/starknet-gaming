@@ -16,7 +16,7 @@
   const FIRST = ["bunker", "p-down", "p-up", "p-wave", "p-think", "p-thumbs", "eye-open", "eye-up", "eye-wide", "eye-happy", "mouth-smile", "mouth-line", "mouth-o", "mouth-laugh"];
   const REST = ["city-mid", "city-far", "tx", "bot", "dart", "tank", "gift", "gift-open", "mimic", "mimic-hand-open", "mimic-hand-point", "q-open", "q-half", "q-off", "lock-old", "lock-pq",
     ...["rose", "max", "kira", "leo"].flatMap(k => [`who-${k}-happy`, `who-${k}-scared`]), "city-mid-dawn", "city-far-dawn"];
-  const LATER = ["hat-santa", "hat-shades", "hat-party", "hat-cat", "hat-crown", "hat-wizard", "hat-halo", "pet-bot", "pet-lock", "pet-q"];
+  const LATER = ["hat-santa", "hat-shades", "hat-party", "hat-cat", "hat-crown", "hat-wizard", "hat-halo", "pet-bot", "pet-lock", "pet-q", "pet-old"];
   function img(name, src) {
     return new Promise(res => { const i = new Image(); i.onload = () => { IMG[name] = i; res(i); }; i.onerror = () => res(null); i.src = src || BASE + name + ".webp"; });
   }
@@ -85,7 +85,7 @@
   const AURA = { peach: ["#ffb072", "#ffe2c2"], ice: ["#5fd8ff", "#dff8ff"], violet: ["#a778ff", "#e6d8ff"], toxic: ["#8dff5a", "#e8ffd6"], gold: ["#ffc53d", "#fff2c4"], dots: ["#e07c42", "#fbe6c6"], guard: ["#49b6e0", "#e6faff"] };
 
   /* ---------------------------------------------------------------- the world */
-  const W = { scene: "black", day: 0, frost: 0, fog: 0, dark: 0, alarm: 0, tunnel: 0, screen: { mode: "chart", t: 0 }, charge: 0, ad: null, moon: 0, people: 1, padGlow: 1, feed: 0, cut: 0, chop: 0, iris: 1, irisX: 0, irisY: 540 };
+  const W = { scene: "black", day: 0, frost: 0, fog: 0, dark: 0, alarm: 0, tunnel: 0, screen: { mode: "chart", t: 0 }, charge: 0, ad: null, moon: 0, people: 1, padGlow: 1, feed: 0, cut: 0, chop: 0, iris: 1, irisX: 0, irisY: 540, lit: 0, pink: 0, beam: 0, wall: "", wallA: 1, count: 0 };
   const stars = (() => { const c = canvas(1000, 520), x = c.getContext("2d"); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 190; i++) { const y = r() * 500, a = 0.25 + r() * 0.75 * (1 - y / 620), q = r() < 0.1 ? 1.7 : 0.9; x.fillStyle = `rgba(${225 + r() * 30 | 0},${215 + r() * 30 | 0},255,${a})`; x.beginPath(); x.arc(r() * 1000, y, q, 0, TAU); x.fill(); } return c; })();
   const cloud = (() => { const c = canvas(420, 170), x = c.getContext("2d"); [[90, 105, 60], [160, 80, 72], [245, 88, 78], [325, 110, 56], [205, 115, 70]].forEach(([a, b, r]) => { const q = x.createRadialGradient(a, b, 0, a, b, r); q.addColorStop(0, "rgba(255,255,255,.55)"); q.addColorStop(0.6, "rgba(255,255,255,.25)"); q.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = q; x.fillRect(0, 0, 420, 170); }); return c; })();
   const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(",")})`;
@@ -356,12 +356,16 @@
     g.globalAlpha = 1; spot(0, 0, 260, "#fff0d8", 0.9); g.globalCompositeOperation = "source-over";
   }
 
+  // places and people of other episodes: name -> function (g, dt, fight, t). They draw with the same brush
+  const SCENES = {}, brush = { view, spot, pic, rr, wrap, glow, canvas, frost, reflect, proofy: drawProofy, mimic: drawMimic, q: drawQ, fx: drawFx, ring: drawRing, foes: drawFoes, stepQ: () => {}, FD, FM, E, mix };
+
   /* ---------------------------------------------------------------- one frame */
   function frame(dtReal) {
     if (slowT > 0) { slowT -= dtReal; if (slowT <= 0) slow = 1; }
     const dt = dtReal * slow; clock += dt; stepTweens(dtReal); hand(); trauma = Math.max(0, trauma - dtReal * 1.7); flash = Math.max(0, flash - dtReal * 3.4); stepFx(dt); stepProofy(A.proofy, dt); stepProofy(A.fake, dt); PEOPLE.forEach(p => { p.jump = Math.max(0, p.jump - dt); });
     const s = B.sim, t = s ? s.t + (B.lead || 0) : 0;
-    if (W.scene === "title") { root.QDots.draw(g, dt); view(1); drawProofy(A.proofy); drawProofy(A.fake); drawFx(); }
+    const own = SCENES[W.scene];
+    if (own) own(g, dt, s, t); else if (W.scene === "title") { root.QDots.draw(g, dt); view(1); drawProofy(A.proofy); drawProofy(A.fake); drawFx(); }
     else if (W.scene === "tunnel") { tunnel(dt); view(1); drawProofy(A.proofy); drawFx(); }
     else if (W.scene === "bunker") {
       g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#0c0718"; g.fillRect(0, 0, V.W, V.H); view(1); if (IMG.bunker) g.drawImage(IMG.bunker, -1000, 0, 2000, 1000); g.fillStyle = "#150b26"; g.fillRect(-1200, 998, 2400, 400);
@@ -371,7 +375,7 @@
     } else if (W.scene === "city") {
       sky(); pair("city-far", "city-far-dawn", 0.82); pair("city-mid", "city-mid-dawn", 1); g.fillStyle = mix([40, 22, 78], [186, 130, 176], W.day); g.fillRect(-1200, 997, 2400, 600); drawScreen(dt);
       if (W.dark > 0) { g.globalAlpha = W.dark * 0.6; g.fillStyle = "#05020c"; g.fillRect(-1100, -100, 2200, 1200); g.globalAlpha = 1; if (W.screen.mode === "mimic" || W.screen.mode === "old") { drawScreen(0); g.globalCompositeOperation = "lighter"; spot(0, 212, 420, "#ff2d8a", W.dark * 0.35); g.globalCompositeOperation = "source-over"; } }
-      reflect(A.proofy, false); reflect(A.fake, true); if (W.people) drawPeople(); drawMimicBack(); drawQ(A.q, dt); if (A.mask.show) drawMask();
+      reflect(A.proofy, false); reflect(A.fake, true); if (W.people) drawPeople(); if (A.old && A.old.show) SCENES.old(g, dt); drawMimicBack(); drawQ(A.q, dt); if (A.mask.show) drawMask();
       if (s && !B.off) drawRing(s, t); drawProofy(A.proofy); drawProofy(A.fake); if (s && !B.off) drawFoes(s, t); if (!A.mimic.back) drawMimic(A.mimic); drawFx();
       if (W.fog > 0) { g.globalAlpha = W.fog * 0.5; for (let i = 0; i < 5; i++) { const x = ((i * 430 + clock * (14 + i * 5)) % 2200) - 1100; g.drawImage(cloud, x, 330 + i * 70, 820, 300); } g.globalAlpha = 1; }
       if (W.frost > 0) frost();
@@ -410,7 +414,7 @@
 
   root.QStage = {
     IMG, img, load, TITLE, FIRST, REST, LATER, V, cam, resize, frame, toWorld, toScreen, tween, goal, halt, moving, settle, W, A, PEOPLE, B, AURA, RM, PAD, PX, PY, RING, foeAt, foeUnder, waveU, bodyOf,
-    shake, flash: flashNow, slowmo, burst, part, shock, pop, confetti, speed: v => { lines = Math.max(lines, v); }, clearFx() { parts = []; pops = []; rings = []; lines = 0; }, pixelFace, face, rnd, clamp, lerp, get clock() { return clock; }, get slow() { return slow; },
+    shake, flash: flashNow, slowmo, burst, part, shock, pop, confetti, speed: v => { lines = Math.max(lines, v); }, clearFx() { parts = []; pops = []; rings = []; lines = 0; }, pixelFace, face, rnd, clamp, lerp, SCENES, brush, OLD, get clock() { return clock; }, get slow() { return slow; },
     people(m) { PEOPLE.forEach(p => { p.mood = m; }); }, cheer(t) { PEOPLE.forEach(p => { p.mood = "happy"; p.jump = t; }); }
   };
 })(window);

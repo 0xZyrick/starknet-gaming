@@ -4,6 +4,9 @@ A one-finger cartoon that gets people ready for Starknet L1, at `/qday/`. Proofy
 and protects Starknet from MIMIC (an AI that copies faces and voices) and Machine Q (a quantum computer).
 
 - **Episode 1**: about four minutes, 19 scenes, nine of them played rather than watched, then "True or cartoon?" with sources.
+- **Episode 2, "Version 0.1"**: about four minutes, 13 scenes, behind the door of Sector 7. The first Proofy is 22 pixels wide and lives in the store of
+  old versions. MIMIC came in through his old lock, and the player decides: delete him or change the lock. The address stays, the lock changes.
+  Then five facts with sources, and version 0.1 walks next to the player's Proofy.
 - **The road to Starknet L1**: six drills of about twenty seconds. Four are the design rules of the L1 (simplicity, deliberation, agility, vigilance),
   two are about AI and quantum machines. Every drill ends with what it means in real life and a link to starknet.io. Whoever passes all six
   gets "L1" next to the name in the table and a picture to share.
@@ -14,7 +17,7 @@ and protects Starknet from MIMIC (an AI that copies faces and voices) and Machin
 - Duels by link, invites, daily and one-time quests, days in a row, a season pass, looks.
 - **Sector 7**: a picture of 100 × 100 pixels that all players draw together, one pixel for every proof of a counted night. The face comes last.
   Episode 2 opens with the last pixel, or on the date in `config.js` if that comes first.
-- **The list before the start**: "who is lying?", a numbered ticket for X, and the game opens at once.
+- **The list before the start**: "who is lying?", a numbered ticket for X, and the game opens at once. Switched off on December 18, 2026: the game is open for everybody.
 - A word hidden in the teaser on X opens a glow that cannot be bought.
 
 No build step, no new services: static files plus one serverless function on the Redis that `/start` already uses.
@@ -27,6 +30,7 @@ No build step, no new services: static files plus one serverless function on the
 | `qday/text.js` | every word, as `[English, Ukrainian]` |
 | `qday/rules.js` | the rules: waves, bots, cards, score, quests, pass, shop. Used by the page **and** by the server |
 | `qday/story.js` | episode 1, scene by scene |
+| `qday/ep2.js` | episode 2: its words, places, scenes and facts, all in one file |
 | `qday/stage.js`, `sound.js`, `game.js`, `style.css` | picture, sound, screens |
 | `qday/drills.js` | the six drills and the screen made of dots they are played on |
 | `qday/list.js` | the list before the start |
@@ -34,7 +38,7 @@ No build step, no new services: static files plus one serverless function on the
 | `qday/sector.js` | the picture of Sector 7: 32 colours and 10,000 pixels in the order they appear, and the code that draws it |
 | `qday/manifest.webmanifest` | lets a phone put the game on the home screen |
 | `api/qday.js` | tables, duels, invites, quests, drills, the list |
-| `assets/qday/` | art (1.8 MB), `card.jpg` is the preview of the link, `promo.webp` the picture on the homepage |
+| `assets/qday/` | art (2.1 MB), `card.jpg` is the preview of the link, `promo.webp` the picture on the homepage |
 | `assets/audio/qday/` | eight music tracks (`m_*.mp3`, 2.2 MB) and the recorded lines in `en/` (85 files, 2.2 MB) |
 
 ## Scores cannot be sent by hand
@@ -60,8 +64,11 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
   | Grandma Rose | Grandma Oxley |
   | Callers | Brian Erwin, Liam Callahan, Jessica |
 
-- **Sector 7**: `sector` in `config.js`. `goal` is the number of pixels, `opens` the day the door opens by itself, `ready` is `false` until
-  episode 2 is in the game: before that a finished picture says that the door is about to open.
+- **Sector 7**: `sector` in `config.js`. `goal` is the number of pixels and `opens` the day the door opens by itself; the server reads
+  the same lines. `ready: true` lets people in once the door is open, `false` keeps it shut: then a finished picture says that
+  the door is about to open. On a preview the episode can be started from the first screen.
+- **Episode 2**: every word is at the top of `ep2.js`, the recordings are `assets/audio/qday/en/2a1.mp3` … `2l6.mp3`. If the words
+  of a line change, record it again or take its id out of `voiced` at the end of the file: then it is babbled.
 - **Games on the big screen and in the quests**: every game of the hub (`analytics/data/onchain.json`) is shown on the screen over the square,
   gets its own "game of the day" in turn and stands in the list under it. A game without a banner gets one made of its logo, a game without a
   website opens its page on X. `featured` in `config.js` gives one game the first place.
@@ -70,7 +77,7 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
   `m_dawn` a night that was saved, `m_lullaby` the ending.
 - **Partner slot**: `featured: "<slug>"` in `config.js` puts that game first on the screen over the square and makes it the
   game of the day. Without it the game of the day rotates through the registry.
-- **The list before the start**: `list` in `config.js`. Until `opens` the page on starknet-gaming.com shows the list instead of the game.
+- **The list before the start** (switched off, `on: false`): `list` in `config.js`. With `on: true`, until `opens` the page on starknet-gaming.com shows the list instead of the game.
   With `early: "now"` the game opens for a person right after the last step: a name on X, a follow, a post with the ticket, the link to it.
   They get a number in the table, 100 sparks, a glow and, if they are among the first `gold`, a crown. Everybody else gets in at `opens`, then the list disappears by itself.
   A number in `early` means so many hours before `opens` instead; then there is a line, and every friend moves its owner `up` places.
