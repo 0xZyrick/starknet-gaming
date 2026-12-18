@@ -17,7 +17,7 @@ and protects Starknet from MIMIC (an AI that copies faces and voices) and Machin
 - Duels by link, invites, daily and one-time quests, days in a row, a season pass, looks.
 - **Sector 7**: a picture of 100 × 100 pixels that all players draw together, one pixel for every proof of a counted night. The face comes last.
   Episode 2 opens with the last pixel, or on the date in `config.js` if that comes first.
-- **The list before the start**: "who is lying?", a numbered ticket for X, and the game opens at once.
+- **The list before the start**: "who is lying?", a numbered ticket for X, and the game opens at once. Switched off on December 18, 2026: the game is open for everybody.
 - A word hidden in the teaser on X opens a glow that cannot be bought.
 
 No build step, no new services: static files plus one serverless function on the Redis that `/start` already uses.
@@ -77,7 +77,7 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
   `m_dawn` a night that was saved, `m_lullaby` the ending.
 - **Partner slot**: `featured: "<slug>"` in `config.js` puts that game first on the screen over the square and makes it the
   game of the day. Without it the game of the day rotates through the registry.
-- **The list before the start**: `list` in `config.js`. Until `opens` the page on starknet-gaming.com shows the list instead of the game.
+- **The list before the start** (switched off, `on: false`): `list` in `config.js`. With `on: true`, until `opens` the page on starknet-gaming.com shows the list instead of the game.
   With `early: "now"` the game opens for a person right after the last step: a name on X, a follow, a post with the ticket, the link to it.
   They get a number in the table, 100 sparks, a glow and, if they are among the first `gold`, a crown. Everybody else gets in at `opens`, then the list disappears by itself.
   A number in `early` means so many hours before `opens` instead; then there is a line, and every friend moves its owner `up` places.

@@ -534,7 +534,7 @@
     // the title can be tapped as soon as the two of them are there; everything else arrives while people read it and answer
     const all = (async () => { await St.load(St.FIRST, k => prog(0.3 + k * 0.2)); await St.load(St.REST, k => prog(0.5 + k * 0.4)); await Promise.race([prof.ep || duel ? Snd.tracks(["calm"]) : Promise.all([Snd.voices(Story.VOICED.slice(0, 6)), Snd.tracks(["story"])]), sleep(2500)]); prog(1); loaded = true; registry(); })();
     for (const n of [60, 94, 0]) { pixels(n); if (n) await sleep(70); } await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(700)]); D.relayout(); dress(); $("boot").classList.add("ready"); ready1 = true; ev("open"); if (!List.closed() || M.pick != null) titleLie(); else A.fake.square = true; if (List.closed()) List.title();
-    if (C.preview) { $("pv").hidden = false; $("pv").textContent = t("pvList"); $("pv").onclick = () => { Snd.play("click"); const on = List.preview(); $("pv").textContent = t(on ? "pvGame" : "pvList"); $("lie").textContent = t("lie"); if (on) { M.pick = null; prof.g = undefined; M.lj = {}; D.Title.show = 0; A.fake.square = true; List.title(); } else titleLie(); D.relayout(); }; }
+    if (C.preview && C.list && C.list.on) { $("pv").hidden = false; $("pv").textContent = t("pvList"); $("pv").onclick = () => { Snd.play("click"); const on = List.preview(); $("pv").textContent = t(on ? "pvGame" : "pvList"); $("lie").textContent = t("lie"); if (on) { M.pick = null; prof.g = undefined; M.lj = {}; D.Title.show = 0; A.fake.square = true; List.title(); } else titleLie(); D.relayout(); }; }
     $("code").innerHTML = bitsRow(); $("code").classList.toggle("ok", !!prof.q.ocode); $("code").onclick = codeBox;
     challenge();
     const go = $("boot-go"), start = async () => {

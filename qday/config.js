@@ -14,7 +14,8 @@
     // then there is a line too: every friend moves its owner `up` places. The first `gold` people get a crown.
     // Everywhere else (a Vercel preview, your computer) the game is open, and ?list at the end of the address shows the list.
     // After `opens` all of it disappears by itself. on: false opens the game for everybody right away.
-    list: { on: true, opens: "2026-12-22T17:00:00Z", early: "now", up: 5, gold: 100 },
+    // Switched off on December 18, 2026: the game is open. Keep this line: the people who are on the list get their gifts by its numbers.
+    list: { on: false, opens: "2026-12-22T17:00:00Z", early: "now", up: 5, gold: 100 },
     l1: { testnet: "2027-01-17", url: "https://www.starknet.io/L1/" },      // the planned testnet of Starknet L1 (45 days after December 3, 2026). Move it when starknet.io moves it
     // Sector 7: a picture all players draw together, one proof for one pixel (sector.js). The last pixel opens the door to episode 2.
     // On the day in `opens` the door opens anyway. ready: false keeps it shut.
