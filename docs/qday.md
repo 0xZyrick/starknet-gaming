@@ -67,8 +67,8 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
 - **Sector 7**: `sector` in `config.js`. `goal` is the number of pixels and `opens` the day the door opens by itself; the server reads
   the same lines. `ready: true` lets people in once the door is open, `false` keeps it shut: then a finished picture says that
   the door is about to open. On a preview the episode can be started from the first screen.
-- **Episode 2**: every word is at the top of `ep2.js`. Put a recording into `assets/audio/qday/en/<id>.mp3` (`2a1`, `2b1`, …) and add its id to `voiced`
-  at the end of the file; a line that is not there is babbled.
+- **Episode 2**: every word is at the top of `ep2.js`, the recordings are `assets/audio/qday/en/2a1.mp3` … `2l6.mp3`. If the words
+  of a line change, record it again or take its id out of `voiced` at the end of the file: then it is babbled.
 - **Games on the big screen and in the quests**: every game of the hub (`analytics/data/onchain.json`) is shown on the screen over the square,
   gets its own "game of the day" in turn and stands in the list under it. A game without a banner gets one made of its logo, a game without a
   website opens its page on X. `featured` in `config.js` gives one game the first place.

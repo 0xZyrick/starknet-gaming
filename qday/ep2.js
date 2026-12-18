@@ -53,7 +53,7 @@
     "2k2": ["He wasn't breaking in. He was knocking.", "Він не вламувався. Він стукав."],
     "2k3": ["At minus 273, I'd knock too.", "При мінус 273 я б теж стукав."],
     "2k4": ["Here. Count proofs, not keys. It's warmer.", "Тримай. Рахуй докази, а не ключі. Так тепліше."],
-    "2k5": ["ONE… TWO… WARM…", "ОДИН… ДВА… ТЕПЛО…"],
+    "2k5": ["ONE… TWO… SO WARM…", "ОДИН… ДВА… ЯК ТЕПЛО…"],
     "2l1": ["And who's this little square?", "А це хто такий квадратненький?"],
     "2l2": ["Version 0.1. I'm a bit late.", "Версія 0.1. Я трохи запізнився."],
     "2l3": ["Then sit down. The soup is still warm.", "То сідай. Суп іще теплий."],
@@ -339,7 +339,7 @@
   St.SCENES.mirror = g => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#050309"; g.fillRect(0, 0, V.W, V.H); b.view(1); if (MR.a) St.face("grin", 0, 450, 360, 360, 0.6, true); b.fx(); };
 
   root.QEp2 = {
-    list: ["gate", "lift", "dark", "meet", "oldlock", "mask", "choice", "swap", "duo", "finish", "warm", "home", "you"], SC, FACTS, voiced: ["lol"], tracks: ["story", "calm", "sad", "tense", "boss", "battle", "fever", "dawn"],
+    list: ["gate", "lift", "dark", "meet", "oldlock", "mask", "choice", "swap", "duo", "finish", "warm", "home", "you"], SC, FACTS, voiced: ["lol", ...Object.keys(T.LINES).filter(k => /^2[a-l]\d$/.test(k))], tracks: ["story", "calm", "sad", "tense", "boss", "battle", "fever", "dawn"],
     SW, LT, GT, LF, art: ["gate", "cabin", "sector-dark", "sector-lit", ...FLOORS.map(f => "fl-" + f)], O, wallTo
   };
 })(window);
