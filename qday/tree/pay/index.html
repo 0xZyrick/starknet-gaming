@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<!-- The owner's page: who has caught coins, one signature that pays everybody, and what has been said under the tree. Everything is checked on the server (QDAY_ADMIN). -->
+<meta charset="UTF-8"><base href="/qday/"><title>Ялинка: виплати</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark">
+<link rel="icon" href="../assets/brand/favicon-64.png"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c20;--ink:#f2f2f3;--ink2:rgba(242,242,243,.7);--line:rgba(255,255,255,.14);--amber:#f3b27a;--live:#7ddca6;--bad:#ff7a8a}*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;padding:28px 18px 80px}main{max-width:920px;margin:0 auto}h1{font:800 32px/1.1 "Inter Tight",sans-serif;letter-spacing:-.03em}h2{font:700 20px "Inter Tight",sans-serif;margin:34px 0 10px}p{color:var(--ink2);max-width:62ch}input,button{font:inherit}input[type=text],input[type=password]{height:46px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);min-width:0;width:100%;max-width:340px}button{min-height:46px;padding:0 18px;border:0;border-radius:13px;font:700 15px "Inter Tight",sans-serif;cursor:pointer;background:var(--amber);color:#1a0f07}button.g{background:rgba(255,255,255,.1);color:var(--ink)}button:disabled{opacity:.5}.r{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}.n{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}.n div{padding:14px;border-radius:15px;background:rgba(255,255,255,.06)}.n small{display:block;color:var(--ink2);font-size:13px}.n b{font:800 23px "Inter Tight",sans-serif}.t{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.500px}td,th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--ink2);font-weight:500;font-size:13px}td code{font:500 12.500px "JetBrains Mono",monospace;color:var(--ink2)}a{color:var(--amber)}#m{min-height:26px;margin-top:12px;font-weight:600}#m.bad{color:var(--bad)}#m.ok{color:var(--live)}.w{color:var(--amber);font-size:13px}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<h1>Ялинка: виплати</h1><p>Монети з гілок записані на сервері. Тут вони одним підписом ідуть із твого гаманця всім, хто їх витрусив. Приватний ключ нікуди вводити не треба.</p>
+<form class="r" id="in"><input type="password" id="key" placeholder="Пароль QDAY_ADMIN" autocomplete="current-password"><button>Увійти</button></form><p id="m" role="status"></p>
+<div id="all" hidden>
+  <div class="n" id="n"></div>
+  <h2>Кому платити</h2><p>Знімеш галочку, і людина почекає наступного разу. Жовтим позначено дуже нові чи порожні акаунти: глянь на них уважніше.</p><div class="r"><label><input type="checkbox" id="few"> показати й тих, у кого менше за мінімум</label></div>
+  <div class="t"><table><thead><tr><th></th><th>Хто</th><th>STRK</th><th>Вже виплачено</th><th>Акаунту X</th><th>Підписників</th><th>Адреса</th></tr></thead><tbody id="b"></tbody></table></div>
+  <div class="r"><button id="pay">Підписати й заплатити</button><button class="g" id="csv">Скопіювати список</button></div>
+  <div class="r"><input type="text" id="tx" placeholder="0x… транзакція, якщо платити вручну"><button class="g" id="chk">Зарахувати транзакцію</button></div>
+  <h2>Порядок під ялинкою</h2><div class="r"><input type="text" id="who" placeholder="@ім'я в X"><button class="g" id="hide">Прибрати його слова</button><button class="g" id="ban">Прибрати й не пускати</button></div>
+  <h2>Подарунки від людей</h2><div class="t"><table><tbody id="g"></tbody></table></div>
+  <h2>Виплати</h2><div class="t"><table><tbody id="p"></tbody></table></div>
+</div>
+</main>
+<script>
+(function () {
+  "use strict"; const $ = s => document.querySelector(s), esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[x])), strk = v => (v / 100).toLocaleString("uk-UA", { maximumFractionDigits: 2 }), sleep = ms => new Promise(r => setTimeout(r, ms)), day = ms => new Date(ms).toLocaleString("uk-UA", { dateStyle: "short", timeStyle: "short" }), tx = h => `<a href="https://voyager.online/tx/${esc(h)}" target="_blank" rel="noopener">${esc(h.slice(0, 10))}…</a>`;
+  let key = "", due = [], token = "", unit = 1n; const say = (s, c) => { $("#m").textContent = s; $("#m").className = c || ""; };
+  async function ask(o) { const r = await fetch("/api/tree", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action: "admin", key }, o)) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; }
+  async function load() {
+    const [d, s] = [await ask({ do: "due", all: $("#few").checked }), await ask({ do: "stats" })]; due = d.due; token = d.token; unit = BigInt(d.unit); const c = s.c, sum = due.reduce((a, u) => a + u.v, 0); $("#n").innerHTML = [["Привітань", c.balls || 0], ["Людей зайшло", c.people || 0], ["Витрушено STRK", strk(+c.given || 0)], ["До виплати STRK", strk(sum)], ["Подарунків", c.gifts || 0]].map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+    $("#b").innerHTML = due.map((u, i) => { const age = Math.floor((Date.now() - u.c) / 864e5), odd = age < 150 || u.f < 5; return `<tr><td><input type="checkbox" data-i="${i}" checked></td><td><a href="https://x.com/${esc(u.h)}" target="_blank" rel="noopener">@${esc(u.h)}</a>${u.ball ? "" : ' <span class="w">без привітання</span>'}</td><td><b>${strk(u.v)}</b></td><td>${strk(u.paid)}</td><td class="${odd ? "w" : ""}">${age} дн.</td><td class="${odd ? "w" : ""}">${u.f}</td><td><code>${esc(u.ad.slice(0, 8))}…${esc(u.ad.slice(-6))}</code></td></tr>`; }).join("") || `<tr><td>Поки нікому.</td></tr>`;
+    $("#g").innerHTML = s.gifts.map(g => `<tr><td>${day(g.at)}</td><td>@${esc(g.by)}</td><td>${esc(g.v)} ${esc(g.t)} × ${g.to.length}</td><td>${g.to.map(h => "@" + esc(h)).join(", ")}</td><td>${tx(g.tx)}</td></tr>`).join("") || "<tr><td>Ще не було.</td></tr>"; $("#p").innerHTML = s.paid.map(p => `<tr><td>${day(p.at)}</td><td>людей: ${p.n}</td><td>${strk(p.v)} STRK</td><td>${tx(p.tx)}</td></tr>`).join("") || "<tr><td>Ще не було.</td></tr>";
+  }
+  const chosen = () => [...document.querySelectorAll("#b input:checked")].map(x => due[+x.dataset.i]), run = f => async e => { if (e && e.preventDefault) e.preventDefault(); try { await f(); } catch (x) { say(({ not_found: "Не той пароль, або QDAY_ADMIN ще не додано у Vercel.", used: "Цю транзакцію вже зараховано.", failed: "Транзакція не пройшла.", tx: "Це не транзакція." })[x && x.message] || "Не вийшло: " + (x && (x.message || x.code) || x), "bad"); } };
+  async function count(h) { for (let i = 0; i < 60; i++) { say("Чекаю, поки Starknet підтвердить…"); const r = await ask({ do: "paid", tx: h }); if (r.ok) { await load(); return say(`Готово. Людей: ${r.n}, отримали ${strk(r.v)} STRK.`, "ok"); } await sleep(4000); } say("Транзакції поки не видно. Встав її нижче за кілька хвилин.", "bad"); }
+  $("#in").onsubmit = run(async () => { key = $("#key").value; say("Дивлюся…"); await load(); $("#all").hidden = false; $("#in").hidden = true; say(""); }); $("#few").onchange = run(load);
+  $("#pay").onclick = run(async () => {
+    const list = chosen(); if (!list.length) return say("Нікого не обрано.", "bad"); const w = Object.keys(window).filter(k => /^starknet_/.test(k)).map(k => window[k]).find(x => x && typeof x.request === "function"); if (!w) return say("У цьому браузері немає гаманця Starknet. Відкрий сторінку там, де він є.", "bad"); $("#pay").disabled = true;
+    try { await w.request({ type: "wallet_requestAccounts" }); const ch = String(await w.request({ type: "wallet_requestChainId" })); if (!/^(0x534e5f4d41494e|SN_MAIN)$/i.test(ch)) return say("Перемкни гаманець на Starknet Mainnet.", "bad"); say("Перевір суму в гаманці й підпиши."); const r = await w.request({ type: "wallet_addInvokeTransaction", params: { calls: list.slice(0, 80).map(u => ({ contract_address: token, entry_point: "transfer", calldata: [u.ad, "0x" + (BigInt(u.v) * unit).toString(16), "0x0"] })) } }); await count(r.transaction_hash); } finally { $("#pay").disabled = false; }
+  });
+  $("#chk").onclick = run(() => count($("#tx").value.trim())); $("#csv").onclick = run(async () => { await navigator.clipboard.writeText(chosen().map(u => `${u.ad},${u.v / 100}`).join("\n")); say("Скопійовано: адреса, сума.", "ok"); });
+  const cut = ban => run(async () => { const h = $("#who").value.trim(); if (!h) return; const r = await ask({ do: "hide", h, ban }); await load(); say(`Прибрано: повідомлень ${r.chat}, привітань ${r.balls}.`, "ok"); }); $("#hide").onclick = cut(false); $("#ban").onclick = cut(true);
+})();
+</script>
+</body></html>

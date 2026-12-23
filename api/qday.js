@@ -29,7 +29,7 @@
 // To remove a player: DEL qd:p:<pid>, HDEL qd:names <pid>, ZREM qd:n:<date> <pid>, ZREM qd:s:<season> <pid>.
 const crypto = require("crypto");
 const R = require("../qday/rules.js");
-const { list: LIST, sector: SECTOR } = require("../qday/config.js").QConfig;
+const { list: LIST, sector: SECTOR, tree: TREE } = require("../qday/config.js").QConfig;
 
 const RURL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/+$/, "");
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
@@ -37,7 +37,7 @@ const SECRET = process.env.QDAY_SECRET || process.env.QUEST_SECRET || RTOK;
 const ADMIN = process.env.QDAY_ADMIN || "";
 const SEASON = process.env.QDAY_SEASON || "0";
 const DAY = 86400, TOP = 20;
-const EVENTS = ["open", "ep_start", "ep_done", "night_start", "night_done", "again", "share", "duel_open", "quests", "board", "shop", "pass", "invite_copy", "lang_uk", "lang_en", "code_open", "code_ok", "card", "install", "drill_start", "drill_done", "pick", "list_name", "list_post", "list_done", "sector", "ep2_start", "ep2_done"];
+const EVENTS = ["open", "ep_start", "ep_done", "night_start", "night_done", "again", "share", "duel_open", "quests", "board", "shop", "pass", "invite_copy", "lang_uk", "lang_en", "lang_tr", "about", "code_open", "code_ok", "card", "install", "drill_start", "drill_done", "pick", "list_name", "list_post", "list_done", "sector", "ep2_start", "ep2_done"];
 const WANTS = ["pass", "pack1", "pack2", "pack3", "onchain"];
 const BAD = /(fuck|shit|cunt|nigg|fag|rape|nazi|hitler|porn|whore|slut|dick|pussy|хуй|хуе|хуї|пизд|єбан|ебан|підор|пидор|бляд)/;
 
@@ -110,14 +110,14 @@ async function board(tab, pid, key) {
   return { tab, total: Number(total) || 0, top, me };
 }
 async function city() {
-  const [c] = await redis([["HMGET", "qd:c", "proofs", "nights", "players", "ready"]]);
-  return { proofs: Number(c[0]) || 0, nights: Number(c[1]) || 0, players: Number(c[2]) || 0, ready: Number(c[3]) || 0 };      // ready: passed all six drills for Starknet L1
+  const [c, b] = await redis([["HMGET", "qd:c", "proofs", "nights", "players", "ready"], ["HGET", "xt:c", "balls"]]);
+  return { tree: Number(b) || 0, proofs: Number(c[0]) || 0, nights: Number(c[1]) || 0, players: Number(c[2]) || 0, ready: Number(c[3]) || 0 };      // ready: passed all six drills for Starknet L1
 }
 // At most 240 calls a minute from one address: phones of one mobile network often share it.
 // The first 40 are counted right here, so an ordinary player costs the database nothing; only a busy address gets a shared counter
 let minute = 0; const calls = new Map();
-// Sector 7 opens with the last pixel or on its day
-const door = async now => SECTOR.ready && (now >= Date.parse(SECTOR.opens) || (await city()).proofs >= SECTOR.goal);
+// Sector 7 opens with the last pixel, on its day, or with the key from the box under the winter tree (tree/: all seven locks are open and the party is over)
+const door = async now => { if (!SECTOR.ready) return false; if (now >= Date.parse(SECTOR.opens)) return true; const c = await city(); return c.proofs >= SECTOR.goal || !!(TREE && TREE.key && now >= Date.parse(TREE.end) && c.tree >= TREE.locks[TREE.locks.length - 1]); };
 
 async function limited(req) {
   const ip = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "?").split(",")[0].trim().slice(0, 64), m = Math.floor(Date.now() / 60000);

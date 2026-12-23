@@ -110,10 +110,37 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
 
 Optional environment variables: `QDAY_SECRET` (signs tickets), `QDAY_ADMIN`, `QDAY_SEASON` (change it together with `season.id`).
 
+## The winter tree (`/qday/tree/`)
+
+A party for all of Starknet, December 23, 2026 – January 7, 2027. Everybody hangs one greeting, the greetings open the seven locks of a box, and the box holds the key to Sector 7.
+
+| File | What is in it |
+| --- | --- |
+| `qday/tree/index.html`, `tree.css`, `tree.js` | the page |
+| `qday/tree/scene.js` | the picture: tree, lamps, balls with people, box, Proofy |
+| `qday/tree/words.js` | every word in English, Ukrainian, Turkish and Spanish |
+| `qday/tree/pay/` | the owner's page: payouts, order in the chat, statistics |
+| `api/tree.js`, `api/_clean.js` | the server and the filter for greetings and chat |
+| `qday/config.js`, block `tree` | dates, locks, how many coins fall, which coins can be given |
+
+**What has to be set in Vercel (Production):** `X_CLIENT_ID` and `X_CLIENT_SECRET` from console.x.com (Web App, OAuth 2.0, read only, callback `https://starknet-gaming.com/api/tree`), and `QDAY_ADMIN`, the password of the payout page. Until the X variables are there the page works, but nobody can log in and it says so. X charges for every login (one read of a user), so the app needs a few dollars of credits.
+
+**Coins.** `coins.day` STRK fall a day for everybody together and grow back `coins.rounds` times a day; one person gets at most `coins.person`. X accounts younger than `coins.age` days catch nothing. The server only writes down who caught how much. Every few days open `/qday/tree/pay/` in the browser with the gift wallet, look through the list and sign one transaction. Balances go down only by what the chain shows. No private key is stored anywhere.
+
+**Gifts** go straight from the giver's wallet to random people who saved an address. The server checks the transaction by its receipt. A giver gets a golden star and leaves the draw for good.
+
+**Order.** The chat and the greetings are in English, without links, addresses, insults and scams. Three reports hide a message. On the payout page a name can be hidden or banned.
+
+**The key.** If all seven locks are open when the party ends, episode 2 opens for everybody at that minute (`tree.key`), ten days before its own date. If the locks are opening too slowly, lower the last numbers in `tree.locks`.
+
+**Rules of X.** The game gives nothing for posts, follows or likes. Do not add such rewards: X switches off apps that do. A person can delete the greeting and all the data on the page (My coins → Delete my greeting).
+
+Look at the page without a server or an account: add `?demo=1` to the address. Links that help: `?c=ProjectName` fills in a project, `?b=12` opens greeting No. 12.
+
 ## What is not real yet
 
 - **Payments.** Nothing is charged. The shop opens after three nights and only counts who would buy. Paid things change looks, never the score.
-- **Follow quests** (X, Telegram, YouTube) count when the link is opened. Telegram can be checked with a bot (`getChatMember`); X has no free check.
+- **Follow quests** (Telegram, YouTube) count when the link is opened. Telegram can be checked with a bot (`getChatMember`). Following on X gives nothing: the rules of X forbid rewards for it.
   Posting is asked for once, for the ticket of the list, and without X's API. Do not turn it into a daily task with points or money:
   since January 2026 X cuts off apps that pay for posts.
 - **Saving looks to a Starknet wallet** is announced as an optional bonus and has no contract yet.

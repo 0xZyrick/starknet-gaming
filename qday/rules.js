@@ -456,8 +456,8 @@
     ko: { need: 1, xp: 60, sparks: 15 }, duel: { need: 1, xp: 60, sparks: 15 }, gold: { need: 6, xp: 40, sparks: 10 }
   };
   function dailyQuests(key) { return shuffle(rng("daily|" + key), Object.keys(DAILY).filter(k => k !== "duel")).slice(0, 2).concat("duel"); }
-  const ONCE = {                         // one-time quests; "link" ones are counted on click, see docs/qday.md
-    x: { xp: 30, sparks: 25, link: 1 }, tgc: { xp: 30, sparks: 25, link: 1 }, tgg: { xp: 30, sparks: 25, link: 1 }, yt: { xp: 30, sparks: 25, link: 1 }, stickers: { xp: 20, sparks: 15, link: 1 },
+  const ONCE = {                         // one-time quests; "link" ones are counted on click, see docs/qday.md. There is no reward for anything on X: its rules for apps forbid that
+    tgc: { xp: 30, sparks: 25, link: 1 }, tgg: { xp: 30, sparks: 25, link: 1 }, yt: { xp: 30, sparks: 25, link: 1 }, stickers: { xp: 20, sparks: 15, link: 1 },
     start: { xp: 30, sparks: 20, link: 1 }, ep1: { xp: 60, sparks: 30 }, facts: { xp: 40, sparks: 20 }, code: { xp: 50, sparks: 40, item: "aura:dots" }, l1: { xp: 80, sparks: 60 }
   };
   const INVITES = [{ n: 1, sparks: 40 }, { n: 3, item: "pet:bot" }, { n: 5, sparks: 120 }, { n: 10, item: "hat:wizard" }];
