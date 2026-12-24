@@ -33,7 +33,7 @@
     },
 
     // The winter tree (/qday/tree/). Everybody can play; whoever connects a Starknet wallet hangs a ball, and the tree grows with every one of them.
-    // levels: how many people it takes for the next size and the next decoration. Every level opens a lock on the box, the seventh opens by itself at `end`.
+    // levels: how many people it takes for the next size and the next decoration. Nothing depends on them but the beauty.
     // key: true puts the key to Sector 7 into the box: at `end` episode 2 opens for everybody.
     // free: how many cards without coins one person may send a day, and how many of them to the same person. many: to how many strangers at once.
     // tokens: what the page offers as a gift by itself; any other token goes by its address. Checked against the lists of StarkGate, Circle and Realms (December 23, 2026).
@@ -42,6 +42,11 @@
       free: { day: 30, same: 4 }, many: [1, 3, 10, 25],
       faces: ["proofy", "santa", "deer", "snowman", "ginger", "duck", "fish", "kira", "leo", "max", "rose", "bot", "lock", "quantum", "mimic", "biter"],
       skins: ["santa", "proofy", "tree", "snowman", "ginger", "cocoa", "year", "duck"], tunes: ["jingle", "bells", "wish", "silent", "plum", "hall", "syne", "none"], fx: ["snow", "gold", "fireworks", "hearts", "confetti", "stars", "ducks", "aurora"], occ: ["xmas", "ny", "you", "thanks", "love", "luck"],
+      // Proofy's safe. Seven words, one a day (UTC); the seventh needs `crowd` shakes from everybody together. Whoever has all seven gets a key;
+      // at `draw` one key fits, chosen by the hash of the first Starknet block after that minute. `nonce`: how many transactions a wallet must have sent.
+      // The words, the answers and the prize are NOT here: they live in the variable QDAY_SAFE on the server (see docs/qday.md). `also`: projects that put something in too, ["@Name"].
+      safe: { on: true, open: ["2026-12-25T00:00:00Z", "2026-12-26T16:00:00Z", "2026-12-27T16:00:00Z", "2026-12-28T16:00:00Z", "2026-12-29T16:00:00Z", "2026-12-30T16:00:00Z", "2026-12-31T08:00:00Z"], draw: "2026-12-31T17:00:00Z", crowd: 7777, nonce: 3, score: 40, also: [],
+        mix: ["cane", "coin", "sock", "star", "fish", "bow", "ginger", "ball"] },
       tokens: [
         { s: "STRK", d: 18, a: "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d" },
         { s: "USDC", d: 6, a: "0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb" },

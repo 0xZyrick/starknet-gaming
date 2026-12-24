@@ -1,6 +1,7 @@
 // The winter tree (/qday/tree/): one ball for one Starknet wallet, cards with greetings, coins and NFTs, a chat.
 // Vercel function on the same Upstash Redis as api/qday.js. Everything lives under the prefix w:  Nothing has to be set up.
 //
+// The safe with the seven words lives in _safe.js and needs one variable, QDAY_SAFE; without it the rest of the party works.
 // Optional variables: STARKNET_RPC_URL, QDAY_SECRET, QDAY_ADMIN (the password of /qday/tree/keeper/, where a name or a line can be hidden).
 // No private key and no coin is ever kept here. Whoever gives something signs one transfer in the wallet, straight to the person who gets it;
 // this file prepares that transfer and then reads the receipt from the chain.
@@ -24,13 +25,13 @@
 // w:el who can get a card from a stranger, w:card:<id>, w:p:<id> a card that waits for its transaction, w:in:<address> cards that came, w:ev stories for the globe, w:av:<number> an uploaded picture, w:tx used transactions
 const crypto = require("crypto");
 const { clean } = require("./_clean.js");
-const { typed, digest } = require("./_sig.js");
+const { typed, digest } = require("./_sig.js"), SAFE = require("./_safe.js");
 const { tree: TREE, games: GAMES } = require("../qday/config.js").QConfig;
 
 const RURL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/+$/, "");
 const RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
 const SECRET = process.env.QDAY_SECRET || process.env.QUEST_SECRET || RTOK, ADMIN = process.env.QDAY_ADMIN || "";
-const RPCS = (process.env.STARKNET_RPC_URL || "https://api.cartridge.gg/x/starknet/mainnet,https://starknet-rpc.publicnode.com").split(",").map(s => s.trim()).filter(Boolean);
+const RPCS = (process.env.STARKNET_RPC_URL || "https://starknet-rpc.publicnode.com,https://starknet.publicnode.com,https://api.cartridge.gg/x/starknet/mainnet").split(",").map(s => s.trim()).filter(Boolean);
 const DAY = 86400, P = 2n ** 251n + 17n * 2n ** 192n + 1n;
 const SEL = { sig: "0x28420862938116cb3bbdbedee07451ccc54d4e9412dbef71142ad1980a30941", sigOld: "0x213dfe25e2ca309c4d615a09cfc95fdb2fc7dc73fbcad12c450fe93b1f2ff9e", owner: "0x3552df12bdc6089cf963c40c4cf56fbfd4bd14680c244d1c5494c2790f1ea5c", ownerOld: "0x2962ba17806af798afa6eaf4aa8c93a9fb60a3e305045b6eea33435086cae9", uri: "0x226ad7e84c1fe08eb4c525ed93cccadf9517670341304571e66f7c4f95cbe54", uriOld: "0x12a7823b0c6bee58f8c694888f32f862c6584caa8afa0242de046d298ba684d", symbol: "0x216b05c387bab9ac31918a3e61672f4618601f3c598a2f3f2710f37053e1ea4", decimals: "0x4c4fb1ab068f6039d5780c68dd0fa2f8742cceb3426d19667778ca7f3518a9", name: "0x361458367e696363fbcc70777d07ebbd2394e89fd0adcaf147faccd1d294d60", transfer: "0x99cd8bde557814842a3121e8ddfd433a539b8c9f14bf31ebf108d12e6196e9" };
 const TAKEN = /stark ?net|stark ?ware|proofy|official|admin|support|moderator|helpdesk|cartridge|braavos|argent|xverse|santa ?claus/i;      // nobody may speak for them
@@ -58,7 +59,7 @@ function who(req, now) { const m = /^(0x[0-9a-f]{1,64})\.([a-z0-9]+)\.([0-9a-f]{
 const passFor = (a, now) => { const t = Math.floor(now / 1000).toString(16).padStart(9, "0"); return "0x1" + t + sign(`p|${a}|${t}`); };                    // the number carries its own time and seal, so nothing has to be kept
 const passOk = (a, p, now) => { const m = /^0x1([0-9a-f]{9})([0-9a-f]{40})$/.exec(String(p || "")); return !!m && same(sign(`p|${a}|${m[1]}`), m[2]) && Math.abs(now / 1000 - parseInt(m[1], 16)) < 900; };
 const land = v => /^[A-Z]{2}$/.test(v || "") ? v : "", tongue = v => /^(en|uk|tr|es)$/.test(v || "") ? v : "en", from = req => land(String(req.headers["x-vercel-ip-country"] || "").toUpperCase());
-const face = u => ({ i: Number(u.i), n: u.n, f: u.f, c: u.c || undefined, v: Number(u.v) || undefined }), show = u => ({ a: u.a, i: Number(u.i) || 0, n: u.n, f: u.f, m: u.m, k: u.k || undefined, c: u.c || undefined, l: u.l || undefined, v: Number(u.v) || undefined, sent: Number(u.sent) || 0, got: Number(u.got) || 0, seen: Number(u.seen) || 0 });
+const face = u => ({ i: Number(u.i), n: u.n, f: u.f, c: u.c || undefined, v: Number(u.v) || undefined }), show = u => ({ a: u.a, i: Number(u.i) || 0, n: u.n, f: u.f, m: u.m, k: u.k || undefined, c: u.c || undefined, l: u.l || undefined, v: Number(u.v) || undefined, sent: Number(u.sent) || 0, got: Number(u.got) || 0, seen: Number(u.seen) || 0, key: Number(u.key) || undefined });
 async function load(a) { const u = obj((await redis([["HGETALL", "w:u:" + a]]))[0]); return Object.assign(u, { a }); }
 
 // a face from a photo: a small square that the page has already cut. Only real JPEG, PNG or WebP, never bigger than 16 KB
@@ -68,8 +69,8 @@ function photo(d) { const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/
 const levelOf = n => TREE.levels.filter(v => n >= v).length;
 let pubAt = 0;
 async function publish(now) {
-  pubAt = now; const [c, ch, last] = await redis([["HMGET", "w:c", "people", "cards", "gifts"], ["LRANGE", "w:ch", 0, 49], ["LRANGE", "w:last", 0, 11]]);
-  const pub = { t: now, n: Number(c[0]) || 0, cards: Number(c[1]) || 0, gifts: Number(c[2]) || 0, chat: (ch || []).map(parse).filter(Boolean).reverse(), last: (last || []).map(parse).filter(Boolean) };
+  pubAt = now; await SAFE.crown(now, H); const [c, ch, last, ...sf] = await redis([["HMGET", "w:c", "people", "cards", "gifts"], ["LRANGE", "w:ch", 0, 49], ["LRANGE", "w:last", 0, 11], ...SAFE.PUB]);
+  const pub = { t: now, n: Number(c[0]) || 0, cards: Number(c[1]) || 0, gifts: Number(c[2]) || 0, chat: (ch || []).map(parse).filter(Boolean).reverse(), last: (last || []).map(parse).filter(Boolean), sf: SAFE.pub(sf, now, H) };
   await redis([["SET", "w:pub", JSON.stringify(pub)]]); return pub;
 }
 const say = o => [["LPUSH", "w:ch", JSON.stringify(Object.assign({ i: newId(6), t: Date.now() }, o))], ["LTRIM", "w:ch", 0, 79]];
@@ -124,6 +125,8 @@ async function nft(c, id) {                                                     
   t.name = t.name || `${t.col || "NFT"} #${t.id.length > 12 ? t.id.slice(0, 6) + "…" : t.id}`; await redis([["SET", key, JSON.stringify(t), "EX", 3 * DAY]]); return { ...t, owner };
 }
 
+const H = { redis, parse, obj, face, say, story, load, sign, same, ask, publish }, DRAW = Date.parse(TREE.safe.draw);
+
 /* ---------------------------------------------------------------- how often */
 let minute = 0; const calls = new Map();
 async function limited(req) { const ip = ipOf(req), m = Math.floor(Date.now() / 60000); if (m !== minute) { minute = m; calls.clear(); } const here = (calls.get(ip) || 0) + 1; calls.set(ip, here); if (here <= 30) return false; const key = `w:rl:${ip}:${m}`, [n] = await redis([["INCR", key], ["EXPIRE", key, 120]]); return n > 90; }
@@ -146,7 +149,8 @@ module.exports = async function tree(req, res) {
       if (q.get("balls")) { const [a] = await redis([["HGETALL", "w:b"]]); return send(res, 200, { balls: Object.values(obj(a)).map(parse).filter(Boolean).sort((x, y) => x.i - y.i) }, "public, max-age=0, s-maxage=30, stale-while-revalidate=120"); }
       if (q.get("av")) { const i = q.get("av"), x = /^\d{1,7}$/.test(i) ? (await redis([["GET", "w:av:" + i]]))[0] : null, m = /^(jpeg|png|webp)\|(.+)$/.exec(x || ""); if (!m) return send(res, 404, { error: "no" }, "public, max-age=0, s-maxage=60"); res.setHeader("Content-Type", "image/" + m[1]); res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox"); res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400"); res.statusCode = 200; return res.end(Buffer.from(m[2], "base64")); }
       if (q.get("map")) { const [a] = await redis([["LRANGE", "w:ev", 0, 89]]); return send(res, 200, { ev: (a || []).map(parse).filter(Boolean) }, "public, max-age=0, s-maxage=20, stale-while-revalidate=120"); }
-      const pub = parse((await redis([["GET", "w:pub"]]))[0]) || await publish(now); return send(res, 200, pub, "public, max-age=0, s-maxage=6, stale-while-revalidate=30");
+      if (q.get("live") || q.get("top") || q.get("year")) { const [st, body, cache] = await SAFE.read(q, now, H); return send(res, st, body, cache); }
+      let pub = parse((await redis([["GET", "w:pub"]]))[0]) || await publish(now); if (now > DRAW && pub.sf && !pub.sf.off && !pub.sf.win && await SAFE.draw(now, H).catch(() => 0)) pub = await publish(now); return send(res, 200, pub, "public, max-age=0, s-maxage=6, stale-while-revalidate=30");
     }
     if (req.method !== "POST") return send(res, 405, { error: "method" }); if (!/json/.test(String(req.headers["content-type"] || ""))) return send(res, 400, { error: "json" });      // a form on somebody else's page cannot send this
     const b = typeof req.body === "string" ? (parse(req.body) || {}) : (req.body || {}), act = b.action, live = TREE.on && now >= Date.parse(TREE.start) && now < Date.parse(TREE.end); if (await limited(req)) return send(res, 429, { error: "slow_down" });
@@ -159,10 +163,10 @@ module.exports = async function tree(req, res) {
     }
     const a = who(req, now), u = a ? await load(a) : null; if (!u || u.ban) return send(res, 401, { error: u ? "ban" : "who" }); const key = "w:u:" + a, day = dayOf(now);
 
-    if (act === "me") { const [ids] = await redis([["LRANGE", "w:in:" + a, 0, 29]]), cards = (ids || []).length ? (await redis([["MGET", ...ids.map(i => "w:card:" + i)]]))[0].map(parse).filter(Boolean) : []; return send(res, 200, { me: show(u), cards, cc: from(req) || undefined }); }
+    if (act === "me") { const [ids] = await redis([["LRANGE", "w:in:" + a, 0, 29]]), cards = (ids || []).length ? (await redis([["MGET", ...ids.map(i => "w:card:" + i)]]))[0].map(parse).filter(Boolean) : []; return send(res, 200, { me: show(u), cards, cc: from(req) || undefined, sf: u.i ? SAFE.mine(u, now) : undefined }); }
     if (act === "seen") { await redis([["HSET", key, "seen", now]]); return send(res, 200, {}); }
     if (act === "forget") {                                                      // the ball, the name and the words go. The number stays, so that nobody hangs a hundred balls from one wallet
-      if (u.i) { await redis([["HDEL", "w:b", u.i], ["HDEL", "w:a", u.i], ["SREM", "w:el", a], ["HDEL", "w:nm", String(u.n).toLowerCase()], ["DEL", "w:in:" + a, key, "w:av:" + u.i], ...(u.n ? [["HINCRBY", "w:c", "people", -1]] : [])]); const [ch, la, ev] = await redis([["LRANGE", "w:ch", 0, 79], ["LRANGE", "w:last", 0, 11], ["LRANGE", "w:ev", 0, 89]]), of = x => { const o = parse(x); return o && (o.i === Number(u.i) || o.by === Number(u.i) || (o.to || []).some(r => r.i === Number(u.i))); }, mine = [...(ch || []).filter(x => { const o = parse(x); return o && (o.p === Number(u.i) || of(x)); }).map(x => ["LREM", "w:ch", 0, x]), ...(la || []).filter(of).map(x => ["LREM", "w:last", 0, x]), ...(ev || []).filter(x => { const o = parse(x); return o && (o.by && o.by.i === Number(u.i) || of(x)); }).map(x => ["LREM", "w:ev", 0, x])]; if (mine.length) await redis(mine); await publish(now); }
+      if (u.i) { await redis([["HDEL", "w:b", u.i], ["HDEL", "w:a", u.i], ["SREM", "w:el", a], ["HDEL", "w:nm", String(u.n).toLowerCase()], ["DEL", "w:in:" + a, key, "w:av:" + u.i], ...SAFE.leave(u), ...(u.n ? [["HINCRBY", "w:c", "people", -1]] : [])]); const [ch, la, ev] = await redis([["LRANGE", "w:ch", 0, 79], ["LRANGE", "w:last", 0, 11], ["LRANGE", "w:ev", 0, 89]]), of = x => { const o = parse(x); return o && (o.i === Number(u.i) || o.by === Number(u.i) || (o.to || []).some(r => r.i === Number(u.i))); }, mine = [...(ch || []).filter(x => { const o = parse(x); return o && (o.p === Number(u.i) || of(x)); }).map(x => ["LREM", "w:ch", 0, x]), ...(la || []).filter(of).map(x => ["LREM", "w:last", 0, x]), ...(ev || []).filter(x => { const o = parse(x); return o && (o.by && o.by.i === Number(u.i) || of(x)); }).map(x => ["LREM", "w:ev", 0, x])]; if (mine.length) await redis(mine); await publish(now); }
       res.setHeader("Set-Cookie", cookie(req, "", 0)); return send(res, 200, {});
     }
     if (act === "token") { const c = hex(b.c), t = c ? await token(c) : null; return t ? send(res, 200, { t }) : send(res, 400, { error: "token" }); }
@@ -187,6 +191,7 @@ module.exports = async function tree(req, res) {
       await redis([...(im ? [["SET", "w:av:" + i, im]] : []), ...story({ y: "ball", by: { i, n: n.text, f, c: c || undefined, v: v || undefined }, m: m.text }), ...say({ y: "ball", p: i, n: n.text, f, v: v || undefined, m: m.text }), ...(up >= 0 ? say({ y: "level", v: up + 1 }) : [])]); await publish(now); return send(res, 200, { me: show({ ...u, i, n: n.text, f, m: m.text, k, c, l, v }), i, n: cnt, level: up >= 0 ? up + 1 : undefined });
     }
     if (!u.i) return send(res, 401, { error: "join" });
+    if (SAFE.ACTS.includes(act)) { const [st, body] = await SAFE.act(act, b, u, now, { ...H, ip: ipOf(req) }); return send(res, st, body); }
     if (act === "card") {
       const pick = (v, list) => list.includes(v) ? v : list[0], m = String(b.m || "").trim() ? clean(b.m, { min: 1, max: TREE.card }) : { ok: 1, text: "" }; if (!m.ok) return send(res, 400, { error: m.why }); const nm = String(b.name || "").trim() ? clean(b.name, { min: 1, max: 24 }) : { ok: 1, text: "" }; if (!nm.ok) return send(res, 400, { error: nm.why });
       const g = b.gift && typeof b.gift === "object" ? b.gift : null, raw = String(b.to == null ? "" : b.to).trim(); let to = [];
@@ -234,7 +239,7 @@ async function admin(req, res, b, now) {
   const k = "w:at:" + ipOf(req), [tries] = await redis([["INCR", k], ["EXPIRE", k, 600]]); if (tries > 40 || !ADMIN || !same(b.key || "", ADMIN)) return send(res, 404, { error: "not_found" }); await redis([["DEL", k]]);
   if (b.do === "hide" || b.do === "ban") {                                        // a line by its id, or a person by the number of the ball
     const p = Number(b.p) || 0, [ch, ball, la, x] = await redis([["LRANGE", "w:ch", 0, 79], ["HGET", "w:b", p], ["LRANGE", "w:last", 0, 11], ["HGET", "w:a", p]]), cut = (ch || []).filter(r => { const o = parse(r); return o && (b.id ? o.i === b.id : p && (o.p === p || o.i === p)); });
-    await redis([...cut.map(r => ["LREM", "w:ch", 0, r]), ...(ball && !b.id ? [["HDEL", "w:b", p], ["HINCRBY", "w:c", "people", -1], ["SREM", "w:el", x], ["DEL", "w:av:" + p], ...(la || []).filter(r => (parse(r) || {}).i === p).map(r => ["LREM", "w:last", 0, r])] : []), ...(b.do === "ban" && x ? [["HSET", "w:u:" + x, "ban", 1]] : [])]); await publish(now); return send(res, 200, { chat: cut.length, ball: ball && !b.id ? 1 : 0 });
+    await redis([...cut.map(r => ["LREM", "w:ch", 0, r]), ...(ball && !b.id ? [["HDEL", "w:b", p], ["HINCRBY", "w:c", "people", -1], ["SREM", "w:el", x], ["DEL", "w:av:" + p], ...(x ? SAFE.leave({ i: p, a: x }) : []), ...(la || []).filter(r => (parse(r) || {}).i === p).map(r => ["LREM", "w:last", 0, r])] : []), ...(b.do === "ban" && x ? [["HSET", "w:u:" + x, "ban", 1]] : [])]); await publish(now); return send(res, 200, { chat: cut.length, ball: ball && !b.id ? 1 : 0 });
   }
-  const [c, balls] = await redis([["HGETALL", "w:c"], ["HGETALL", "w:b"]]), pub = await publish(now); return send(res, 200, { c: obj(c), balls: Object.values(obj(balls)).map(parse).filter(Boolean).sort((x, y) => y.i - x.i).slice(0, 300), chat: pub.chat });
+  const [c, balls, keys, win] = await redis([["HGETALL", "w:c"], ["HGETALL", "w:b"], ["HGETALL", "w:keys"], ["GET", "w:win"]]), pub = await publish(now), s = SAFE.secrets(); return send(res, 200, { safe: s ? { on: 1, prize: s.prize, words: s.words, seal: SAFE.seal(s), found: pub.sf.c, shakes: pub.sf.cr, keys: Object.entries(obj(keys)).map(([i, v]) => ({ i: Number(i), t: Number(v.split("|")[0]), from: v.split("|")[1] })), win: parse(win) || undefined } : { on: 0 }, c: obj(c), balls: Object.values(obj(balls)).map(parse).filter(Boolean).sort((x, y) => y.i - x.i).slice(0, 300), chat: pub.chat });
 }

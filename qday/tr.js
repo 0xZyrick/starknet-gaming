@@ -768,7 +768,7 @@ window.QTr = {
   "Standards for quantum-safe locks already exist.": "Kuantuma dayanıklı kilitler için standartlar şimdiden var.",
   "The US institute NIST published the first three in August 2024. Now networks are moving over, step by step.": "ABD'deki NIST ilk üçünü Ağustos 2024'te yayımladı. Şimdi ağlar adım adım onlara geçiyor.",
   "Language": "Dil",
-  "The tree that wasn't here": "Dün burada olmayan ağaç",
-  "The Starknet winter party. Shake it, send cards, watch it grow.": "Starknet kış partisi. Salla, kart gönder, büyüyüşünü izle.",
+  "Proofy forgot his password": "Proofy şifresini unuttu",
+  "There is STRK in his safe. Seven words open it, one a day until New Year.": "Kasasında STRK var. Kasayı yedi kelime açıyor, yılbaşına kadar her gün bir tane.",
   "The party is over, the greetings stay.": "Şenlik bitti, tebrikler kaldı."
 };
