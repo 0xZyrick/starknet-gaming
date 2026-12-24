@@ -52,6 +52,8 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
 
 - **Change a line**: `text.js`. Phone calls must stay in the same order as `SCAM` in `rules.js`. Record the line again too, or delete its
   file: a line without a recording is babbled in syllables cut from Proofy's own voice.
+  At the winter party (`/qday/tree/`) nothing is babbled: every joke (`j0`…), every thing on the wall (`w-…`) and every surprise (`f-…`)
+  has its own file in `assets/audio/qday/en/`. A new line there needs a new recording.
 - **Record a line again**: replace `assets/audio/qday/en/<id>.mp3`; the id is the name of the line in `text.js` (`b1`, `c3`, …),
   `k0`–`k21` are the phone calls in the order of `SCAM`, `d_ai` … `d_watch` the last words of the drills. The balloon and the mouth follow the length and the loudness of the file by themselves.
   The voices are in Lumean (Eleven v3), templates "Proofy Q-Day" and "Q-Day cast":
