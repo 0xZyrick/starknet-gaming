@@ -25,11 +25,13 @@ function rude(text, chat) {
   if (run.length > 2) list.push(run);
   return list.some(w => { const one = w.replace(/(.)\1{2,}/g, "$1$1"), two = w.replace(/(.)\1+/g, "$1"); return [w, one, two].some(v => INSIDE.test(v) || (WHOLE.test(v) && !(SKIP_CHAT.has(v)))); });
 }
+// the same in Cyrillic: roots that stand in no decent word, so that a card in Ukrainian stays a card
+const CYR = /(ху[йяїєюе]|хуи|пизд|пізд|бля(?!х|ш)|[єеї]бат|[єе]бан|[єе]буч|йоб|муда[кч]|підор|пидор|підар|пидар|гандон|шлюх|курв|залуп|сука(?!ч)|суки(?!ч))/iu;
 function clean(raw, { chat = false, min = 2, max = 140 } = {}) {
   const text = String(raw || "").normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, " ").replace(/\p{M}{3,}/gu, "").replace(/\s+/g, " ").trim();
   const n = [...text].length; if (n < min || !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(text)) return { why: "short" }; if (n > max) return { why: "long" };
   if (LINK.test(text) || ADDR.test(text)) return { why: "link" }; if (SCAM.test(text)) return { why: "scam" };
-  if (rude(text, chat)) return { why: "rude" }; if (chat && !ENGLISH.test(text)) return { why: "english" };
+  if (rude(text, chat) || CYR.test(text)) return { why: "rude" }; if (chat && !ENGLISH.test(text)) return { why: "english" };
   return { ok: true, text };
 }
 module.exports = { clean, rude };

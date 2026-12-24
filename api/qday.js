@@ -110,14 +110,14 @@ async function board(tab, pid, key) {
   return { tab, total: Number(total) || 0, top, me };
 }
 async function city() {
-  const [c, b] = await redis([["HMGET", "qd:c", "proofs", "nights", "players", "ready"], ["HGET", "xt:c", "balls"]]);
+  const [c, b] = await redis([["HMGET", "qd:c", "proofs", "nights", "players", "ready"], ["HGET", "w:c", "people"]]);
   return { tree: Number(b) || 0, proofs: Number(c[0]) || 0, nights: Number(c[1]) || 0, players: Number(c[2]) || 0, ready: Number(c[3]) || 0 };      // ready: passed all six drills for Starknet L1
 }
 // At most 240 calls a minute from one address: phones of one mobile network often share it.
 // The first 40 are counted right here, so an ordinary player costs the database nothing; only a busy address gets a shared counter
 let minute = 0; const calls = new Map();
-// Sector 7 opens with the last pixel, on its day, or with the key from the box under the winter tree (tree/: all seven locks are open and the party is over)
-const door = async now => { if (!SECTOR.ready) return false; if (now >= Date.parse(SECTOR.opens)) return true; const c = await city(); return c.proofs >= SECTOR.goal || !!(TREE && TREE.key && now >= Date.parse(TREE.end) && c.tree >= TREE.locks[TREE.locks.length - 1]); };
+// Sector 7 opens with the last pixel, on its day, or with the key from the box under the winter tree (tree/), when the party is over
+const door = async now => { if (!SECTOR.ready) return false; if (now >= Date.parse(SECTOR.opens) || TREE && TREE.key && now >= Date.parse(TREE.end)) return true; const c = await city(); return c.proofs >= SECTOR.goal; };
 
 async function limited(req) {
   const ip = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "?").split(",")[0].trim().slice(0, 64), m = Math.floor(Date.now() / 60000);

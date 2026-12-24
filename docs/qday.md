@@ -112,30 +112,38 @@ Optional environment variables: `QDAY_SECRET` (signs tickets), `QDAY_ADMIN`, `QD
 
 ## The winter tree (`/qday/tree/`)
 
-A party for all of Starknet, December 23, 2026 – January 7, 2027. Everybody hangs one greeting, the greetings open the seven locks of a box, and the box holds the key to Sector 7.
+A party for all of Starknet, December 23, 2026 – January 7, 2027: Christmas, New Year and a lot of silliness in one festive hall. Anybody can come in and shake the tree. Whoever connects a Starknet wallet hangs a ball with a name, a face and a greeting, sends cards and writes in the chat.
 
 | File | What is in it |
 | --- | --- |
-| `qday/tree/index.html`, `tree.css`, `tree.js` | the page |
-| `qday/tree/scene.js` | the picture: tree, lamps, balls with people, box, Proofy |
+| `qday/tree/index.html`, `tree.css`, `tree.js` | the page: profile, wallet door, panels, chat, countdown |
+| `qday/tree/scene.js` | the picture: hall, tree in five ages, balls with people, box, Proofy |
+| `qday/tree/fun.js` | the 25 scenes that fall out of the tree, Santa, fireworks |
+| `qday/tree/card.js`, `card.css` | the card: envelope, seal, design, melody, effect, what is inside; and the workshop |
+| `qday/tree/globe.js` | the globe with the stories: who sent what to whom |
+| `qday/tree/wallet.js` | every Starknet wallet behind one door |
 | `qday/tree/words.js` | every word in English, Ukrainian, Turkish and Spanish |
-| `qday/tree/pay/` | the owner's page: payouts, order in the chat, statistics |
-| `api/tree.js`, `api/_clean.js` | the server and the filter for greetings and chat |
-| `qday/config.js`, block `tree` | dates, locks, how many coins fall, which coins can be given |
+| `qday/tree/keeper/` | the owner's page: hide a line, take a ball off, ban a wallet |
+| `api/tree.js`, `api/_sig.js`, `api/_clean.js` | the server, the hash that a wallet signs, the filter for names, greetings and chat |
+| `qday/config.js`, block `tree` | dates, sizes of the tree, limits, designs, melodies, effects, coins |
 
-**What has to be set in Vercel (Production):** `X_CLIENT_ID` and `X_CLIENT_SECRET` from console.x.com (Web App, OAuth 2.0, read only, callback `https://starknet-gaming.com/api/tree`), and `QDAY_ADMIN`, the password of the payout page. Until the X variables are there the page works, but nobody can log in and it says so. X charges for every login (one read of a user), so the app needs a few dollars of credits.
+**Nothing has to be set.** The page works on the same Redis as the game. Optional variables in Vercel: `QDAY_ADMIN`, the password of `/qday/tree/keeper/`; `STARKNET_RPC_URL`, your own node instead of the public ones.
 
-**Coins.** `coins.day` STRK fall a day for everybody together and grow back `coins.rounds` times a day; one person gets at most `coins.person`. X accounts younger than `coins.age` days catch nothing. The server only writes down who caught how much. Every few days open `/qday/tree/pay/` in the browser with the gift wallet, look through the list and sign one transaction. Balances go down only by what the chain shows. No private key is stored anywhere.
+**The door.** The wallet signs words (SNIP-12), not a transaction: nothing can be spent with it. The server checks the signature on the chain (`is_valid_signature`) and gives a cookie for thirty days. A wallet that has never sent a transaction has no contract yet and cannot sign; the page says so.
 
-**Gifts** go straight from the giver's wallet to random people who saved an address. The server checks the transaction by its receipt. A giver gets a golden star and leaves the draw for good.
+**The tree** grows with every ball: 3, 10, 25, 45, 80 and 130 people bring garlands, candy canes, bows, gingerbread men, the star and a train (`tree.levels`).
 
-**Order.** The chat and the greetings are in English, without links, addresses, insults and scams. Three reports hide a message. On the payout page a name can be hidden or banned.
+**Cards.** To a person on the tree, to strangers, to an address, or as a link for anybody. Inside: words, any coin of Starknet or an NFT. A card with a gift is one transfer that the sender signs, straight from wallet to wallet; the server prepares it, the page checks it once more, and the card arrives when the receipt is on the chain. No coin and no private key is ever kept here. Cards by link carry only words. Free cards: 30 a day, 4 to the same person. To give coins to the community, send cards to strangers: 1, 3, 10 or 25 people in one signature, first those who got nothing today.
 
-**The key.** If all seven locks are open when the party ends, episode 2 opens for everybody at that minute (`tree.key`), ten days before its own date. If the locks are opening too slowly, lower the last numbers in `tree.locks`.
+**The globe** shows balls and cards between countries. The words of a card are shown only when the sender leaves the tick on. Wallet addresses are never shown on the page; whoever gets a coin can see the sender on the chain, and the page says so.
 
-**Rules of X.** The game gives nothing for posts, follows or likes. Do not add such rewards: X switches off apps that do. A person can delete the greeting and all the data on the page (My coins → Delete my greeting).
+**Order.** Names, greetings and cards go through the filter: no links, addresses, insults and scams; the chat is in English. Three reports hide a line, take away an uploaded photo or silence a sender of cards. A person can delete the ball and all the data on the page (My place → Delete my ball and data).
 
-Look at the page without a server or an account: add `?demo=1` to the address. Links that help: `?c=ProjectName` fills in a project, `?b=12` opens greeting No. 12.
+**The key.** When the party ends, the box opens and episode 2 opens for everybody at that minute (`tree.key`), ten days before its own date.
+
+**The two files in `tree/vendor/`** are built from npm packages with `esbuild --bundle --minify --format=iife`: `wallets.js` from `createStore` of `@starknet-io/get-starknet-discovery` 5 and `wallets` of `@starknet-io/get-starknet-wallets` 5, put into `window.StarknetWallets = { createStore, known }`; `cartridge.js` from the default export of `@cartridge/controller` 0.14.2, put into `window.CartridgeController`.
+
+Look at the page without a server or a wallet: add `?demo=1` to the address. Links that help: `?c=ProjectName` fills in a project, `?b=12` opens ball No. 12, `?card=…` opens a card.
 
 ## What is not real yet
 

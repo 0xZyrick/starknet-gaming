@@ -769,6 +769,6 @@ window.QTr = {
   "The US institute NIST published the first three in August 2024. Now networks are moving over, step by step.": "ABD'deki NIST ilk üçünü Ağustos 2024'te yayımladı. Şimdi ağlar adım adım onlara geçiyor.",
   "Language": "Dil",
   "The tree that wasn't here": "Dün burada olmayan ağaç",
-  "Until January 7. There is a box under it. It knocks.": "7 Ocak'a kadar. Altında bir kutu var. Tıklıyor.",
+  "The Starknet winter party. Shake it, send cards, watch it grow.": "Starknet kış partisi. Salla, kart gönder, büyüyüşünü izle.",
   "The party is over, the greetings stay.": "Şenlik bitti, tebrikler kaldı."
 };
