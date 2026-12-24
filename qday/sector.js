@@ -14,7 +14,7 @@
     const b = atob(PIX); colour = new Uint8Array(ALL); for (let i = 0, k = 0, v = 0, n = 0; i < ALL; i++) { while (n < 5) { v = (v << 8 | b.charCodeAt(k++)) & 0xffff; n += 8; } n -= 5; colour[i] = v >> n & 31; }
   }
   const shown = n => Math.max(0, Math.min(ALL, Math.floor(n * ALL / GOAL)));
-  const full = n => n >= GOAL, open = n => !!C.sector.ready && (full(n) || Date.now() >= Date.parse(C.sector.opens));
+  const full = n => n >= GOAL, W = C.tree, key = () => !!(W && W.key && Date.now() >= Date.parse(W.end) && API.tree() >= W.locks[W.locks.length - 1]), open = n => !!C.sector.ready && (full(n) || Date.now() >= Date.parse(C.sector.opens) || key());      // key: the one from the box under the winter tree
 
   /* the picture with n proofs in it. `hot(i)` 0..1 makes a pixel white for a moment, `grid` shows the empty places */
   function paint(cv, n, o) {
@@ -43,5 +43,5 @@
     x.fillStyle = "#e9e7ec"; x.font = `700 44px ${FD}`; x.fillText(done ? en("pt2") : en("secOf").replace("{all}", GOAL.toLocaleString("en-US")), 80, 556); x.fillStyle = "#b9b5c4"; x.font = `500 32px ${FD}`; x.fillText(en(done ? "pt3" : "secRule"), 80, 608);
     x.fillStyle = "#ffd9ac"; x.font = `800 52px ${FD}`; x.fillText(en(done ? "pt4" : "secWho"), 80, 762); x.fillStyle = "#9a97a3"; x.font = `500 21px ${FM}`; x.fillText(C.url.replace(/^https:\/\/|\/$/g, ""), 82, 812); return c;
   }
-  root.QSector = { GOAL, SIDE, ALL, paint, drop, poster, shown, full, open, get order() { unpack(); return order; }, colour: i => { unpack(); return rgb[colour[i]]; } };
+  const API = root.QSector = { tree: () => 0, GOAL, SIDE, ALL, paint, drop, poster, shown, full, open, get order() { unpack(); return order; }, colour: i => { unpack(); return rgb[colour[i]]; } };
 })(window);

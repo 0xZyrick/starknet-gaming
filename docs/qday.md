@@ -110,10 +110,73 @@ the player and that it is used once. If you change numbers in `rules.js`, deploy
 
 Optional environment variables: `QDAY_SECRET` (signs tickets), `QDAY_ADMIN`, `QDAY_SEASON` (change it together with `season.id`).
 
+## The winter tree (`/qday/tree/`)
+
+A party for all of Starknet, until January 7, 2027: Christmas, New Year and a lot of silliness in one festive hall. The reason to come every day is **Proofy's safe**: there is STRK inside, he forgot the password, and seven words open it. Anybody can come in and shake the tree. Whoever connects a Starknet wallet hangs a ball with a name, a face and a greeting, looks for the words, sends cards and writes in the chat.
+
+| File | What is in it |
+| --- | --- |
+| `qday/tree/index.html`, `tree.css`, `tree.js` | the page: profile, wallet door, panels, chat, countdown |
+| `qday/tree/scene.js` | the picture: hall, tree in five ages, balls with people, safe, Proofy |
+| `qday/tree/fun.js` | the 25 scenes that fall out of the tree, Santa, fireworks |
+| `qday/tree/card.js`, `card.css` | the card: envelope, seal, design, melody, effect, what is inside; and the workshop |
+| `qday/tree/globe.js` | the globe with the stories: who sent what to whom |
+| `qday/tree/safe.js`, `safe.css` | Proofy's safe: the label, the panel, seven small games, the key, the evening when it opens |
+| `qday/tree/year.js`, `days.js` | a year of a wallet as a tree of 365 lamps, and the first block of every day of 2026 |
+| `qday/tree/wallet.js` | every Starknet wallet behind one door |
+| `qday/tree/words.js` | every word in English, Ukrainian, Turkish and Spanish |
+| `qday/tree/keeper/` | the owner's page: hide a line, take a ball off, ban a wallet, see the safe, the keys and the wallet of the winner |
+| `api/tree.js`, `api/_safe.js`, `api/_sig.js`, `api/_clean.js` | the server, the safe, the hash that a wallet signs, the filter for names, greetings and chat |
+| `qday/config.js`, block `tree` | dates, sizes of the tree, limits, designs, melodies, effects, coins |
+
+**One variable has to be set for the safe: `QDAY_SAFE`** (Vercel, Settings, Environment Variables, Production). Without it the party works, but the safe only says that Proofy is still thinking. The page uses the same Redis as the game. Optional variables: `QDAY_ADMIN`, the password of `/qday/tree/keeper/`; `STARKNET_RPC_URL`, your own node instead of the public ones.
+
+**The door.** The wallet signs words (SNIP-12), not a transaction: nothing can be spent with it. The server checks the signature on the chain (`is_valid_signature`) and gives a cookie for thirty days. A wallet that has never sent a transaction has no contract yet and cannot sign; the page says so.
+
+**The safe.** Seven words, seven days, seven small games. All dates are UTC and stand in `tree.safe` of the config.
+
+| Day | Opens | How to find the word |
+| --- | --- | --- |
+| 1 | Dec 25, 00:00 | guess how many days of 2026 the wallet was on Starknet; then the year lights up as a tree and can be shared as a picture |
+| 2 | Dec 26, 16:00 | every ball on the tree hides letters: tap the balls of other people |
+| 3 | Dec 27, 16:00 | count the ducks and the candy canes on a photo that is only on our X |
+| 4 | Dec 28, 16:00 | make the cocoa by the recipe that is only in our Telegram |
+| 5 | Dec 29, 16:00 | 30 seconds of catching coins; the fish is phishing |
+| 6 | Dec 30, 16:00 | the star on the tree blinks in Morse code |
+| 7 | Dec 31, 08:00 | everybody together: 7,777 shakes |
+
+Earlier words stay open, so whoever comes later can catch up. Whoever has all seven puts them in order and gets a key. On **December 31, 17:00** the keys are tried, one of them opens the safe, and its owner gets everything that is inside.
+
+*Which key fits.* The first block of Starknet after that minute decides: its hash divided by the number of keys, the remainder is the place of the key in the list (the keys go by the number of the ball). Nobody can know the hash before. The prize is sealed from the beginning: the page shows the SHA-256 of the note in the safe, and shows the note itself when the safe is open. If nobody has a key by that minute, the first one who gets a key opens the safe.
+
+*What stays secret.* The prize, the words, the counts of the photo and the recipe are only in `QDAY_SAFE`, never in this repository. A word is sent to a person only after that person has found it. The line looks like this: `prize=100 STRK; password=seven words in the right order; words=the same seven words, day by day; photo=12,34; cocoa=five,things,in,this,order; salt=anything long`. Do not change it after the first word is out: the seal would change too.
+
+*One person, one wallet.* A key needs a wallet with at least 3 transactions. The owner's page shows keys that came from one connection; extra ones can be taken off before the evening.
+
+*The prize is sent by hand.* The site holds no coins. The owner's page shows the wallet of the winner; the promise on the page is one day.
+
+*The year of a wallet* is counted by the page itself: it asks a public node for the number of transactions at the first block of every day (`starknet_getNonce`). The server believes nothing and checks six random days and the total. Transactions that an app pays for do not raise that number, so a wallet that only plays with Cartridge starts with one lamp. Others see only how many lamps a person has; the whole year is shown by a link only after its owner has pressed "Share".
+
+*The name on top of the tree* belongs to the community whose people found the most words. At New Year it is written down and stays until the end.
+
+**The tree** grows with every ball: 3, 10, 25, 45, 80 and 130 people bring garlands, candy canes, bows, gingerbread men, the star and a train (`tree.levels`).
+
+**Cards.** To a person on the tree, to strangers, to an address, or as a link for anybody. Inside: words, any coin of Starknet or an NFT. A card with a gift is one transfer that the sender signs, straight from wallet to wallet; the server prepares it, the page checks it once more, and the card arrives when the receipt is on the chain. No coin and no private key is ever kept here. Cards by link carry only words. Free cards: 30 a day, 4 to the same person. To give coins to the community, send cards to strangers: 1, 3, 10 or 25 people in one signature, first those who got nothing today.
+
+**The globe** shows balls and cards between countries. The words of a card are shown only when the sender leaves the tick on. Wallet addresses are never shown on the page; whoever gets a coin can see the sender on the chain, and the page says so.
+
+**Order.** Names, greetings and cards go through the filter: no links, addresses, insults and scams; the chat is in English. Three reports hide a line, take away an uploaded photo or silence a sender of cards. A person can delete the ball and all the data on the page (My place → Delete my ball and data).
+
+**The end.** When the party ends, episode 2 opens for everybody at that minute (`tree.key`), ten days before its own date.
+
+**The two files in `tree/vendor/`** are built from npm packages with `esbuild --bundle --minify --format=iife`: `wallets.js` from `createStore` of `@starknet-io/get-starknet-discovery` 5 and `wallets` of `@starknet-io/get-starknet-wallets` 5, put into `window.StarknetWallets = { createStore, known }`; `cartridge.js` from the default export of `@cartridge/controller` 0.14.2, put into `window.CartridgeController`.
+
+Look at the page without a server or a wallet: add `?demo=1` to the address. Links that help: `?c=ProjectName` fills in a project, `?b=12` opens ball No. 12, `?y=12` shows the year of its owner, `?card=…` opens a card.
+
 ## What is not real yet
 
 - **Payments.** Nothing is charged. The shop opens after three nights and only counts who would buy. Paid things change looks, never the score.
-- **Follow quests** (X, Telegram, YouTube) count when the link is opened. Telegram can be checked with a bot (`getChatMember`); X has no free check.
+- **Follow quests** (Telegram, YouTube) count when the link is opened. Telegram can be checked with a bot (`getChatMember`). Following on X gives nothing: the rules of X forbid rewards for it.
   Posting is asked for once, for the ticket of the list, and without X's API. Do not turn it into a daily task with points or money:
   since January 2026 X cuts off apps that pay for posts.
 - **Saving looks to a Starknet wallet** is announced as an optional bonus and has no contract yet.

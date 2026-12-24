@@ -10,7 +10,7 @@
   const closed = () => !!L && (force || (L.on && (live || asked))) && ((force && !member()) || Date.now() < R.opensAt(L, member()));
   const now = !!L && L.early === "now", w = k => now && T.UI[k + "Now"] ? k + "Now" : k;      // early: "now" lets a person in right after the last step, and some words change with it
   const num = n => "#" + (n || "—"), when = member => { const ms = R.opensAt(L, member) - Date.now(), h = Math.max(0, Math.ceil(ms / 36e5)), m = Math.max(1, Math.ceil(ms / 6e4)); return m < 60 ? `${m} ${T.plural(m, "mins")}` : h > 47 ? `${Math.floor(h / 24)} ${T.plural(Math.floor(h / 24), "days")}` : `${h} ${T.plural(h, "hours")}`; };
-  const day = member => new Date(R.opensAt(L, member)).toLocaleString(T.lang === "uk" ? "uk-UA" : "en-US", { month: T.lang === "uk" ? "long" : "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const day = member => new Date(R.opensAt(L, member)).toLocaleString(T.locale, { month: T.lang === "en" ? "short" : "long", day: "numeric", hour: "numeric", minute: "2-digit" });
 
   /* ---------------------------------------------------------------- the title screen */
   function title() {                                                     // the two buttons instead of Play; called again after a change of the language

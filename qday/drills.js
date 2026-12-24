@@ -72,7 +72,7 @@
       const d = T.DRILLS.qc, P = api.pen, x = api.x, NEED = 7, HARD = 9; let n = 0, ph = 0, hit = 0, open = 0, slide = 0, sleepy = 0; api.label(L(d.old));
       const tap = () => {
         if (ph === 0) { n++; hit = 1; Snd.play("charge", n / NEED); Snd.play("tap", n); if (n >= NEED) { ph = 1; Snd.play("clank"); Snd.play("burn"); api.label(L(d.broke), "bad"); api.after(1500, () => { ph = 2; n = 0; Snd.play("whoosh", 0); api.label(L(d.fresh)); api.after(380, () => { ph = 3; }); }); } }
-        else if (ph === 3) { n++; hit = 1; Snd.play("fizz"); api.label(`${L(d.guess).replace("{n}", n)} ${T.lang === "uk" ? "340 282 366 920 938 463 463 374 607 431 768 211 456" : "340,282,366,920,938,463,463,374,607,431,768,211,456"}`); if (n >= HARD) { ph = 4; Snd.play("frost"); api.after(1100, api.win); } }
+        else if (ph === 3) { n++; hit = 1; Snd.play("fizz"); api.label(`${L(d.guess).replace("{n}", n)} ${"340,282,366,920,938,463,463,374,607,431,768,211,456".replace(/,/g, T.lang === "uk" ? "\u00a0" : T.lang === "tr" ? "." : ",")}`); if (n >= HARD) { ph = 4; Snd.play("frost"); api.after(1100, api.win); } }
       };
       return { tap, key: tap, draw(dt, c) {
         hit = Math.max(0, hit - dt * 3.4); if (ph === 1) open = Math.min(1, open + dt * 4); if (ph >= 2) slide = Math.min(1, slide + dt * 2.8); sleepy += ((ph >= 4 ? 1 : ph === 3 ? n / HARD * 0.72 : 0) - sleepy) * Math.min(1, dt * 5); const sh = hit * 3 * Math.sin(c * 60) * (RM ? 0 : 1);

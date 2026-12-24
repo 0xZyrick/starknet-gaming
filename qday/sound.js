@@ -13,7 +13,10 @@
     boss: { f: "qday/m_boss", v: 0.5, a: 0.12, b: 15.3628, n: PENT, c: [52, 59, 64] },
     fever: { f: "qday/m_fever", v: 0.52, a: 0.12, b: 15.3581, n: PENT, c: [52, 59, 67] },
     dawn: { f: "qday/m_dawn", v: 0.8, once: true, n: [67, 69, 72, 74, 76, 79, 81, 84, 86], c: [48, 55, 64] },
-    sad: { f: "qday/m_lullaby", v: 1, once: true, n: PENT, c: [48, 55, 63] }
+    sad: { f: "qday/m_lullaby", v: 1, once: true, n: PENT, c: [48, 55, 63] },
+    // one recording for the winter tree: steps in the snow, and the feast that comes when somebody shakes
+    snow: { f: "qday/m_tree", v: 0.4, a: 0.045, b: 11.447, n: [76, 79, 81, 83, 86, 88, 91, 93, 95], c: [52, 59, 67] },
+    feast: { f: "qday/m_tree", v: 0.5, a: 11.447, b: 26.65, n: [76, 79, 81, 83, 86, 88, 91, 93, 95], c: [52, 59, 67], anew: true }
   };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -114,7 +117,27 @@
     siren() { if (!ready()) return; for (let i = 0; i < 3; i++) { const a = ctx.currentTime + i * 0.62; tone({ f: 520, to: 780, t: 0.3, type: "triangle", v: 0.07, at: a, a: 0.06 }); tone({ f: 780, to: 520, t: 0.3, type: "triangle", v: 0.07, at: a + 0.3, a: 0.04 }); } },
     charge(k) { if (ready()) { tone({ f: 180 + 900 * k, to: 260 + 1300 * k, t: 0.12, type: "triangle", v: 0.14 }); tone({ f: 60 + 60 * k, t: 0.12, type: "sine", v: 0.2 }); } },
     frost() { if (!ready()) return; for (let i = 0; i < 12; i++) tone({ f: 2400 + Math.random() * 3600, t: 0.3 + Math.random() * 0.4, type: "sine", v: 0.03, at: ctx.currentTime + Math.random() * 1.2, wet: true }); noise({ t: 1.6, v: 0.08, f: 6000, type: "highpass" }); },
+    bells(k) { if (!ready()) return; const n = ctx.currentTime, v = 0.5 + 0.5 * Math.min(1, k || 0); [5200, 6700, 8300, 9900].forEach((f, i) => tone({ f: f * (0.98 + Math.random() * 0.04), t: 0.16 + i * 0.02, type: "sine", v: 0.028 * v, at: n + i * 0.006, wet: true })); noise({ t: 0.09, v: 0.12 * v, f: 7600, type: "highpass" }); noise({ t: 0.12, v: 0.09 * v, f: 2600, q: 0.5 }); },
+    knock(k) { if (!ready()) return; const n = ctx.currentTime; for (let i = 0; i < (k || 1); i++) { const a = n + i * 0.24; tone({ f: 150, to: 52, t: 0.15, type: "sine", v: 0.5, at: a, wet: true }); tone({ f: 330, to: 170, t: 0.06, type: "triangle", v: 0.2, at: a }); noise({ t: 0.04, v: 0.3, f: 1100, at: a }); } },
+    coin() { if (!ready()) return; const n = ctx.currentTime; [88, 93].forEach((m, i) => { tone({ f: hz(m), t: 0.5 - i * 0.05, type: "square", v: 0.05, at: n + i * 0.07, wet: true }); tone({ f: hz(m + 12), t: 0.6, type: "sine", v: 0.13, at: n + i * 0.07, wet: true }); }); },
+    avalanche() { if (ready()) { noise({ t: 0.9, v: 0.45, f: 2200, to: 120, q: 0.4, wet: true }); tone({ f: 110, to: 32, t: 0.6, type: "sine", v: 0.5 }); } },
+    note(m) { if (ready()) { tone({ f: hz(m), t: 0.75, type: "triangle", v: 0.1, wet: true }); tone({ f: hz(m + 12), t: 0.28, type: "sine", v: 0.045, wet: true }); } },
+    dud() { if (ready()) { tone({ f: 190, t: 0.05, type: "square", v: 0.05 }); tone({ f: 120, t: 0.09, type: "triangle", v: 0.12, at: ctx.currentTime + 0.07 }); } },
+    lamp(i) { if (ready()) { const m = [76, 79, 81, 83, 86, 88, 91][(i || 0) % 7]; tone({ f: hz(m + 12), t: 0.9, type: "sine", v: 0.12, wet: true }); tone({ f: hz(m + 24), t: 0.4, type: "sine", v: 0.05, wet: true }); } },
+    lock() { if (!ready()) return; const n = ctx.currentTime; noise({ t: 0.05, v: 0.5, f: 2400, at: n }); tone({ f: 900, to: 300, t: 0.1, type: "square", v: 0.12, at: n + 0.02 }); [76, 83, 88, 91, 95, 100].forEach((m, i) => tone({ f: hz(m), t: 1.1, type: "triangle", v: 0.13, at: n + 0.16 + i * 0.06, wet: true })); },
     blip(k) { if (ready()) { tone({ f: hz(67 + (k || 0)), t: 0.07, type: "square", v: 0.085 }); tone({ f: hz(79 + (k || 0)), t: 0.04, type: "square", v: 0.03 }); } },      // a step of somebody made of 22 pixels
+    quack() { if (!ready()) return; const n = ctx.currentTime; for (let i = 0; i < 2; i++) { const a = n + i * 0.17; tone({ f: 420, to: 260, t: 0.13, type: "sawtooth", v: 0.2, at: a }); tone({ f: 840, to: 540, t: 0.12, type: "square", v: 0.07, at: a }); noise({ t: 0.1, v: 0.1, f: 1100, q: 5, at: a }); } },
+    splat() { if (!ready()) return; noise({ t: 0.16, v: 0.6, f: 1500, to: 260, q: 0.5 }); tone({ f: 210, to: 60, t: 0.16, type: "sine", v: 0.4 }); },
+    throw() { if (ready()) noise({ t: 0.3, v: 0.3, f: 700, to: 2600, q: 1.4 }); },
+    jingle() { if (!ready()) return; const n = ctx.currentTime; for (let i = 0; i < 14; i++) { const a = n + i * 0.16 + (i % 2) * 0.03; [6200, 7900, 9700].forEach((f, k) => tone({ f: f * (0.985 + Math.random() * 0.03), t: 0.13, type: "sine", v: (0.05 - k * 0.012) * (i % 2 ? 0.6 : 1), at: a, wet: true })); } },
+    harp() { if (!ready()) return; const n = ctx.currentTime; [60, 64, 67, 71, 72, 76, 79, 83, 84, 88, 91, 95].forEach((m, i) => tone({ f: hz(m), t: 1.2, type: "triangle", v: 0.09, at: n + i * 0.05, wet: true })); },
+    rocket() { if (!ready()) return; noise({ t: 3.2, v: 0.75, f: 160, to: 1500, q: 0.4, a: 0.4, wet: true }); tone({ f: 46, to: 190, t: 3, type: "sawtooth", v: 0.2, a: 0.5 }); },
+    whistle() { if (ready()) tone({ f: 700 + Math.random() * 200, to: 2300, t: 0.5, type: "sine", v: 0.05, wet: true }); },
+    boom() { if (!ready()) return; const n = ctx.currentTime; tone({ f: 130, to: 34, t: 0.5, type: "sine", v: 0.5 }); noise({ t: 0.7, v: 0.35, f: 2600, to: 160, q: 0.4, wet: true }); for (let i = 0; i < 9; i++) noise({ t: 0.04, v: 0.14, f: 5200 + Math.random() * 3000, q: 2, at: n + 0.35 + Math.random() * 0.8 }); },
+    paper() { if (!ready()) return; const n = ctx.currentTime; for (let i = 0; i < 9; i++) noise({ t: 0.05 + Math.random() * 0.06, v: 0.16, f: 2600 + Math.random() * 3600, q: 0.8, at: n + i * 0.035 + Math.random() * 0.02 }); },
+    seal() { if (!ready()) return; const n = ctx.currentTime; noise({ t: 0.05, v: 0.7, f: 1800, q: 0.7, at: n }); tone({ f: 330, to: 90, t: 0.12, type: "triangle", v: 0.3, at: n }); [84, 88, 91, 96, 100].forEach((m, i) => tone({ f: hz(m), t: 1.1, type: "sine", v: 0.09, at: n + 0.08 + i * 0.05, wet: true })); },
+    shine() { if (!ready()) return; const n = ctx.currentTime; [88, 93, 96, 100, 105].forEach((m, i) => tone({ f: hz(m), t: 0.9, type: "sine", v: 0.07, at: n + i * 0.045, wet: true })); },
+    tick10(k) { if (ready()) { tone({ f: hz(k ? 88 : 76), t: 0.3, type: "square", v: 0.09, wet: true }); tone({ f: 70, t: 0.16, type: "sine", v: 0.4 }); } },
     card() { sample("sfx_select", 0.6); }, ok() { sample("sfx_quest", 0.55); }, no() { sample("sfx_nope", 0.6); }, click() { sample("sfx_click", 0.6); }, level() { sample("sfx_badge", 0.7); }, reveal() { sample("sfx_reveal", 0.6); }, warp() { sample("sfx_evolve", 0.7); }, poke() { sample("sfx_poke", 0.7, 0.95 + Math.random() * 0.2); }, tx() { sample("sfx_tx", 0.35); }, victory() { duck(4); load("music_victory").then(() => sample("music_victory", 0.8)); }
   };
 
@@ -129,7 +152,7 @@
     }
     if (!T || cur) return;
     load(T.f).then(b => {
-      if (!b || level !== l || cur) return; const n = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(), off = T.once || T.anew ? 0 : pos[l] || T.a;
+      if (!b || level !== l || cur) return; const n = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(), off = T.once ? 0 : T.anew ? (l === "feast" ? T.a : 0) : pos[l] || T.a;
       s.buffer = b; if (!T.once) { s.loop = true; s.loopStart = T.a; s.loopEnd = T.b; } g.gain.setValueAtTime(0.0001, n); g.gain.setTargetAtTime(T.v, n, T.once ? 0.12 : fade * 0.6); s.connect(g); g.connect(mus); s.start(n, off); cur = { k: l, s, g, t: n, off };
     });
   }
@@ -157,15 +180,20 @@
   const file = id => C.voices[id] || `qday/en/${id}`;      // the cartoon speaks English; other languages are in the balloons
   function say(id) {                       // a recorded line. Returns its length in seconds, or 0 when it is not there (then the line is babbled)
     if (!ready() || typeof id !== "string") return 0; const b = bufs[file(id)]; if (!b) { load(file(id)); return 0; }
-    hush(); const s = ctx.createBufferSource(), g = gain(1, vox), v = { s, g }; s.buffer = b; s.connect(g); s.start(); voiceEl = v; lower(0.42, b.duration); s.onended = () => { if (voiceEl === v) voiceEl = null; }; return b.duration;
+    hush(); const s = ctx.createBufferSource(), g = gain(1, vox), v = { s, g }; s.buffer = b; s.connect(g); s.start(); voiceEl = v; if (!song) lower(0.42, b.duration); s.onended = () => { if (voiceEl === v) voiceEl = null; }; return b.duration;
   }
-  function hush() { if (voiceEl) { const v = voiceEl, t = ctx.currentTime; voiceEl = null; v.g.gain.setTargetAtTime(0, t, 0.02); try { v.s.stop(t + 0.12); } catch {} lower(1); } }
+  function hush() { if (voiceEl) { const v = voiceEl, t = ctx.currentTime; voiceEl = null; v.g.gain.setTargetAtTime(0, t, 0.02); try { v.s.stop(t + 0.12); } catch {} if (!song) lower(1); } }
   function loud() { if (!voiceEl || !ear) return 0; ear.getFloatTimeDomainData(earBuf); let e = 0; for (let i = 0; i < 512; i += 2) e += earBuf[i] * earBuf[i]; return Math.min(1, Math.sqrt(e / 256) * 7); }
   const voices = ids => queue(ids.map(file)), tracks = ids => queue(ids.map(k => TRACKS[k].f));
   function enable(v) { on = v; if (ctx) { master.gain.setTargetAtTime(v ? 0.82 : 0.0001, ctx.currentTime, 0.05); if (v) ctx.resume().catch(() => {}); } }
+  // the melody of a card plays instead of the music and stops with the card
+  let song = null; function tune(name, loop) {
+    if (song) { const o = song; song = null; o.off = 1; if (o.g && ctx) { o.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12); try { o.s.stop(ctx.currentTime + 0.8); } catch {} } lower(1); }
+    if (!name || name === "none") return Promise.resolve(0); const me = song = {}; return load("qday/cards/" + name).then(b => { if (!b || me.off || !ctx) return 0; const s = ctx.createBufferSource(), g = gain(0.95, master); s.buffer = b; s.loop = !!loop; s.connect(g); s.start(); me.s = s; me.g = g; lower(0); s.onended = () => { if (song === me) { song = null; lower(1); } }; return b.duration; });
+  }
   let asleep = false;
   function wake() { if (ctx && on && !asleep && ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {}); }      // iPhones put the sound to sleep on their own
   function sleep(v) { asleep = !!v; if (!ctx) return; if (v) ctx.suspend().catch(() => {}); else if (on) ctx.resume().catch(() => {}); }
   ["pointerdown", "pointerup", "click", "keydown"].forEach(n => document.addEventListener(n, wake, true));      // any touch wakes it, also in the windows
-  root.QSound = { start, enable, sleep, wake, music, fresh, duck, babble, say, hush, loud, voices, tracks, get on() { return on; }, fx: S, play: (k, ...a) => { try { if (S[k]) S[k](...a); } catch {} } };
+  root.QSound = { start, enable, sleep, wake, music, fresh, duck, babble, say, hush, loud, voices, tracks, tune, get on() { return on; }, fx: S, play: (k, ...a) => { try { if (S[k]) S[k](...a); } catch {} } };
 })(window);
